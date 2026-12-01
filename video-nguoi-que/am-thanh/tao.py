@@ -5,10 +5,11 @@ import numpy as np, wave, os, re, json
 
 SR = 44100
 # Các mốc trong file này viết theo bản dựng gốc (CU). Nếu có ../moc.js từ giong.py thì dồn theo mốc mới.
-CU = [0, 4.6, 10.0, 15.6, 25.6, 28.6, 32.0, 40.4, 44.6, 52.4, 62.6, 64.6, 69.8]
+CU = None  # không còn dùng: mốc lấy thẳng từ moc.js qua hàm c(cảnh, u)
 _m = re.search(r'window\.MOC = (\[[^\]]*\])', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'moc.js'), encoding='utf-8').read())
-MOI = json.loads(_m.group(1)) if _m else CU
-def doi(t): return float(np.interp(t, CU, MOI))
+MOI = json.loads(_m.group(1))
+def doi(t): return t
+def c(i, u=0.0): return MOI[i] + (u * (MOI[i + 1] - MOI[i]) if i + 1 < len(MOI) else 0)   # thời điểm ở phần u (0..1) của cảnh i
 T = MOI[-1]
 N = int(SR * T)
 rng = np.random.default_rng(7)
@@ -39,7 +40,7 @@ def dem(notes, dur, vao=0.6):
     return loc(x, 60, 1800) * np.minimum(1, t / vao) * np.minimum(1, (dur - t) / 0.8) / len(notes)
 
 Dm, Bb, A, F, C, Gm = [50, 53, 57], [46, 50, 53], [45, 49, 52], [53, 57, 60], [48, 52, 55], [43, 46, 50]
-nhac = np.zeros((N, 2)); P = 60 / 104  # một phách
+nhac = np.zeros((N, 2)); P = 60 / 108  # một phách
 
 def doan(t0, t1, hop_am, kieu, am=1.0):
     """Chơi vòng hợp âm (mỗi hợp âm một ô 4 phách) từ t0 tới t1."""
@@ -64,17 +65,17 @@ def doan(t0, t1, hop_am, kieu, am=1.0):
                 if ph == 0: dat(nhac, t, bass(h[0] - 12, 1.2), 0.22 * am)
         o += 1
 
-doan(0.0, 28.5, [Dm, Dm, Bb, A], 'nhun')                              # mở đầu nhún nhảy, giọng thứ
-for i, m in enumerate([62, 65, 69, 67, 65, 62, 60, 62]): dat(nhac, 4.6 + i * P * 1.5 + 9.3, marimba(m + 12, 0.9), 0.2)
-doan(28.6, 44.5, [Dm, Dm, Gm, A], 'cang')                             # căng dần
-dat(nhac, 28.6, dem([38, 45, 50], 16.0, 3.0), 0.16)
-dat(nhac, 44.6, dem([46, 53, 58, 62], 6.7, 4.5), 0.035)                 # dâng lên rồi cắt
-for i in range(8): dat(nhac, 44.8 + i * 0.84, kalimba(58 + (i % 3) * 5, 0.8), 0.07)
-# 51.3 → 52.4 im lặng: "the room goes silent"
-doan(52.4, 62.5, [F, C, Dm, Bb], 'nhe')                               # giải thích, nhẹ
-doan(62.6, 68.1, [F, C, Bb, C], 'nhun', 1.1)                          # kết, giọng trưởng
-for m in (41, 53, 57, 60, 65, 69): dat(nhac, 68.2, kalimba(m, 1.6), 0.3)
-dat(nhac, 68.2, dem([53, 57, 60], 1.6, 0.05), 0.2)
+doan(c(0), c(4), [Dm, Dm, Bb, A], 'nhun')                    # mở đầu nhún nhảy, giọng thứ
+doan(c(4), c(7), [Dm, Gm, Dm, A], 'cang')                    # anh giáo làm ngược, tướng nổi giận, cá cược
+dat(nhac, c(7), dem([38, 45, 50], c(8) - c(7), 1.5), 0.2)    # nửa đêm: nền trầm
+for i in range(int((c(8) - c(7)) / (P * 2))): dat(nhac, c(7) + i * P * 2, kalimba(62 + (i % 2) * 3, 1.4), 0.12)
+doan(c(8), c(9), [Dm, Dm, Gm, A], 'cang', 1.15)              # lời thách
+dat(nhac, c(9), dem([45, 52, 57], c(10) - c(9), 1.0), 0.18)  # chờ cả ngày: gần như im
+dat(nhac, c(10), dem([41, 48, 53, 57], c(11) - c(10), 2.5), 0.22); doan(c(10, 0.25), c(11), [F, C, Bb, C], 'nhun', 1.1)   # từng chiếc về: giọng trưởng
+# cảnh 11 (bầu trời trống): im lặng, chỉ còn gió
+doan(c(12), c(13), [Dm, Bb], 'nhe')                          # lời giải thích
+for m in (38, 50, 53, 57): dat(nhac, c(13, 0.15), kalimba(m, 3.0), 0.3)   # hợp âm thứ ngân dài, kết lửng
+dat(nhac, c(13), dem([38, 45, 50], MOI[14] - c(13), 0.8), 0.2)
 
 # ── hiệu ứng ──
 def vut(dur=0.5, cao=1.0):
@@ -109,25 +110,44 @@ def coi(): t = tg(0.4); return loc(np.sign(np.sin(2 * np.pi * 150 * t)), 100, 16
 def ha_canh():
     t = tg(0.5); x = np.sin(2 * np.pi * 62 * t) * np.exp(-t * 12); k = tg(0.1); x[: len(k)] += np.sin(2 * np.pi * (2600 - 7000 * k) * k) * np.exp(-k * 25) * 0.35; return x
 
-sfx = np.zeros((N, 2))
-for t0 in (4.6, 10.0, 15.6, 25.6, 28.6, 32.0, 40.4, 44.6, 52.4, 62.6, 64.6): dat(sfx, t0 - 0.18, vut(0.5), 0.5)   # mỗi lần đổi cảnh
-dat(sfx, 0.2, xich(2.5), 0.22, -0.3); dat(sfx, 2.85, keng(), 0.6, -0.2)                                          # 1: thép hạ xuống động cơ
-dat(sfx, 4.6, dong_co(5.4), 0.6)                                                                                  # 2: đội hình
-for i, t0 in enumerate((5.9, 7.0, 8.1)): dat(sfx, t0, no(), 0.5, (i - 1) * 0.6); dat(sfx, t0 + 0.2, roi(1.5), 0.3, (i - 1) * 0.6)
-dat(sfx, 10.0, dong_co(5.6, 48, 17), 0.85); dat(sfx, 14.9, keng(120, 0.6), 0.3)                                   # 3: chạy đà nặng nề
-dat(sfx, 15.6, de(13.0), 0.035, 0.3)                                                                              # 4-5: đêm, dế kêu
-for i in range(13): dat(sfx, 16.4 + i * 0.52, phan(), 0.2, (i % 3 - 1) * 0.4)
-for t0 in (25.9, 26.5, 27.1, 27.7): dat(sfx, t0, dinh(), 0.3, 0.2)
-for i in range(12): dat(sfx, 28.9 + i * 0.24, phan(0.2), 0.3, -0.2)                                               # 6: gạch chéo trên bảng
-for i in range(6): dat(sfx, 32.2 + i * 0.36, buoc(), 0.5, 0.5 - i * 0.12)                                         # 7: bước vào
-for i in range(10): dat(sfx, 35.4 + i * 0.31, go(0.05, 1500 if i % 2 else 1200), 0.1)                             #    đồng hồ tích tắc
-dat(sfx, 40.4, trong(), 0.7); dat(sfx, 40.9, hoi(1.4), 0.3); dat(sfx, 42.6, hoi(1.2), 0.22)                       # 8: tím mặt
-dat(sfx, 47.4, vut(1.6, 0.6), 0.3)                                                                                # 9: bay lên
-for i in range(30): dat(sfx, 52.7 + i * 0.09, bip(1100 + (i % 5) * 90), 0.1, (i % 7 - 3) * 0.2)                   # 10: chấm đạn
-dat(sfx, 55.5, dong_co(7.0, 70, 12), 0.3); dat(sfx, 57.2, chuong(), 0.3, 0.3)
-dat(sfx, 58.3, no(1.0), 0.45, -0.3); dat(sfx, 58.6, roi(2.2), 0.4, -0.3); dat(sfx, 60.2, coi(), 0.3)
-dat(sfx, 62.7, xich(0.9), 0.2); dat(sfx, 63.6, keng(), 0.6)                                                        # 11: thép lên động cơ
-for i, t0 in enumerate((66.3, 67.1, 68.0)): dat(sfx, t0 - 0.9, vut(0.9, 0.7), 0.4, (i - 1) * 0.5); dat(sfx, t0, ha_canh(), 0.7, (i - 1) * 0.5)
+def gio(dur): t = tg(dur); return on(dur, 120, 900) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.3 * t)) * np.minimum(1, t / 0.6) * np.minimum(1, (dur - t) / 0.6)
+def bong_bong(dur):
+    x = np.zeros(int(SR * dur))
+    for _ in range(int(dur * 7)):
+        i = rng.integers(0, len(x) - 4000); t = tg(0.07); x[i:i + len(t)] += np.sin(2 * np.pi * (500 + 2600 * t / 0.07) * t) * np.sin(np.pi * t / 0.07) * rng.uniform(0.2, 0.8)
+    return x + on(dur, 40, 260) * 0.5
+def cuoi(dur=1.3):
+    x = np.zeros(int(SR * dur))
+    for k in range(7): i = int(k * 0.16 * SR); t = tg(0.11); x[i:i + len(t)] += np.sin(2 * np.pi * (300 - k * 14) * t * (1 + 0.3 * np.sin(2 * np.pi * 30 * t))) * np.sin(np.pi * t / 0.11)
+    return loc(x, 200, 2500)
+
+sfx = np.zeros((N, 2)); L = lambda i: c(i + 1) - c(i)   # độ dài cảnh i
+for i in range(1, 14): dat(sfx, c(i) - 0.18, vut(0.5), 0.45)                                   # mỗi lần đổi cảnh
+def tan_dinh(i, a=0.0, b=1.0, am=0.3, pan=-0.2):                                               # tiếng bắn đinh tán rải trong cảnh
+    t = c(i, a)
+    while t < c(i, b) - 0.3: dat(sfx, t, dinh(), am, pan); t += 0.62
+tan_dinh(0, 0.02, 0.9); dat(sfx, c(0, 0.05), keng(), 0.4, -0.2)                                # 1: bắt thép lên động cơ
+dat(sfx, c(1), dong_co(L(1)), 0.6)                                                             # 2: đội hình, ba chiếc rơi
+for k, u in enumerate((0.3, 0.52, 0.74)): dat(sfx, c(1, u), no(), 0.5, (k - 1) * 0.6); dat(sfx, c(1, u) + 0.2, roi(1.2), 0.3, (k - 1) * 0.6)
+dat(sfx, c(2), de(L(2)), 0.035, 0.3)                                                           # 3: đêm, dế, phấn khoanh lỗ
+for k in range(int(L(2) / 0.55)): dat(sfx, c(2, 0.03) + k * 0.55, phan(), 0.2, (k % 3 - 1) * 0.4)
+tan_dinh(3, 0.1, 0.95, 0.3, 0.2)                                                               # 4: bắt thép lên cánh
+dat(sfx, c(4, 0.08), keng(160, 0.8), 0.45, 0.3)                                                # 5: giật thép khỏi cánh, vác đi
+for k in range(int(L(4) * 0.6 / 0.36)): dat(sfx, c(4, 0.12) + k * 0.36, buoc(), 0.45, 0.5 - k * 0.07)
+dat(sfx, c(4, 0.74), keng(), 0.6, -0.2); tan_dinh(4, 0.8, 1.0)
+dat(sfx, c(5), trong(), 0.7); dat(sfx, c(5, 0.2), hoi(1.4), 0.3); dat(sfx, c(5, 0.65), hoi(1.0), 0.2)   # 6: tím mặt
+dat(sfx, c(6, 0.1), cuoi(), 0.3, 0.3); dat(sfx, c(6, 0.55), cuoi(1.1), 0.25, -0.2)             # 7: cười cá cược
+for k in range(3): dat(sfx, c(6, 0.3) + k * 0.12, chuong(), 0.12, 0.2)
+dat(sfx, c(7), de(L(7)), 0.04, 0.3); tan_dinh(7, 0.05, 0.95, 0.26)                             # 8: nửa đêm
+for k in range(int(L(7) / 0.5)): dat(sfx, c(7) + k * 0.5, go(0.05, 1500 if k % 2 else 1200), 0.07)
+dat(sfx, c(8, 0.3), dong_co(L(8) * 0.7, 70, 13), 0.5); dat(sfx, c(8, 0.5), vut(1.6, 0.6), 0.35)   # 9: máy bay cất cánh qua đầu
+dat(sfx, c(9), gio(L(9)), 0.4)                                                                 # 10: chờ, gió
+for k in range(int(L(9) / 0.5)): dat(sfx, c(9) + k * 0.5, go(0.05, 1500 if k % 2 else 1200), 0.09)
+dat(sfx, c(10), dong_co(L(10) * 0.8, 58, 9), 0.4)                                              # 11: sáu chiếc về
+for k in range(6): u = 0.42 + k * 0.095; dat(sfx, c(10, u) - 0.7, vut(0.8, 0.7), 0.3, (k % 2 - 0.5)); dat(sfx, c(10, u), ha_canh(), 0.6, (k % 2 - 0.5))
+dat(sfx, c(11), gio(L(11)), 0.55)                                                              # 12: bầu trời trống
+for k in range(int(L(12) / 0.5)): dat(sfx, c(12, 0.05) + k * 0.5, phan(), 0.14, 0.2)           # 13: lỗ đạn
+dat(sfx, c(13), bong_bong(L(13)), 0.5); dat(sfx, c(13, 0.02), trong(), 0.5)                    # 14: đáy biển
 
 def ghi(ten, x):
     x = x / max(1e-9, np.abs(x).max()) * 0.89

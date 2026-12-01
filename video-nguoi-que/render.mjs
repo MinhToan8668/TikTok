@@ -7,7 +7,7 @@ const KIEU={'.woff2':'font/woff2','.html':'text/html','.js':'text/javascript','.
 const may=http.createServer((q,s)=>{ const f=path.join(goc,decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(goc)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); }
   s.writeHead(200,{'Content-Type':KIEU[path.extname(f)]||'application/octet-stream'}); fs.createReadStream(f).pipe(s); });
 await new Promise(r=>may.listen(0,'127.0.0.1',r)); const cong=may.address().port;
-const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
 const p=await b.newPage({viewport:{width:1080,height:1920}}); p.on('pageerror',e=>console.log('LỖI TRANG',e.message)); p.on('console',m=>{ if(m.type()==='error') console.log('console:',m.text()); });
 await p.goto(`http://127.0.0.1:${cong}/${trang}?render=1`); await p.waitForFunction('window.veKhung&&window.TONG&&(window.SAN_SANG||!document.fonts||document.title.startsWith("Cảnh thử"))',null,{timeout:60000});
 const tong=await p.evaluate('window.TONG'), chi=process.env.CHI_KHUNG, tu=+(process.env.TU||0), den=+(process.env.DEN||tong);

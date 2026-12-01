@@ -7,13 +7,13 @@ from kokoro_onnx import Kokoro
 from faster_whisper import WhisperModel
 
 GOC = os.path.dirname(os.path.abspath(__file__)); D = os.environ.get('KOKORO_DIR', '.')
-GIONG = sys.argv[1] if len(sys.argv) > 1 else 'am_michael'; NHANH = float(sys.argv[2]) if len(sys.argv) > 2 else 1.15
+GIONG = sys.argv[1] if len(sys.argv) > 1 else 'am_fenrir'; NHANH = float(sys.argv[2]) if len(sys.argv) > 2 else 1.2
 # Lời đọc lấy thẳng từ bảng LOI trong phim01.js để hai nơi không lệch nhau
 js = open(os.path.join(GOC, '..', 'phim01.js'), encoding='utf-8').read()
 khoi = js[js.index('const LOI = ['):js.index('];', js.index('const LOI = ['))]
 LOI = [bytes(m.group(2), 'utf-8').decode('unicode_escape').encode('latin-1').decode('utf-8') for m in re.finditer(r"\[[\d.]+, [\d.]+, (['\"])((?:\\.|(?!\1).)*)\1\]", khoi)]
-assert len(LOI) == 12, len(LOI)
-NGHI = [0.18, 0.12, 0.2, 0.2, 0.3, 0.25, 0.2, 0.2, 0.55, 0.3, 0.3]   # khoảng lặng sau mỗi đoạn; 0.55 = "the room goes silent"
+assert len(LOI) == 14, len(LOI)
+NGHI = [0.15, 0.15, 0.2, 0.15, 0.2, 0.2, 0.3, 0.3, 0.35, 0.45, 0.4, 0.6, 0.3]   # khoảng lặng sau mỗi đoạn
 
 k = Kokoro(os.path.join(D, 'kokoro-v1.0.onnx'), os.path.join(D, 'voices-v1.0.bin')); w = WhisperModel('small', device='cpu', compute_type='int8')
 def cat_lang(x, sr):  # cắt khoảng lặng đầu cuối
@@ -26,7 +26,7 @@ for i, s in enumerate(LOI):
     ws = [(t + a.start, t + a.end) for sg in segs for a in sg.words]
     tu_all.append(ws if len(ws) == len(s.split(' ')) else None)
     doan.append(x); t += len(x) / sr
-    if i < 11: g = NGHI[i]; doan.append(np.zeros(int(g * sr), np.float32)); t += g
+    if i < len(LOI) - 1: g = NGHI[i]; doan.append(np.zeros(int(g * sr), np.float32)); t += g
     moc.append(round(t, 3))
 moc[-1] = round(t + 1.2, 3)   # giữ hình cuối thêm 1,2 giây
 x = np.concatenate(doan + [np.zeros(int(1.2 * SR), np.float32)]); x = x / np.abs(x).max() * 0.9
@@ -35,4 +35,4 @@ with wave.open(os.path.join(GOC, '..', 'out', 'giong.wav'), 'wb') as f: f.setnch
 with open(os.path.join(GOC, '..', 'moc.js'), 'w', encoding='utf-8') as f:
     f.write(f'// Mốc thời gian theo giọng đọc ({GIONG}, tốc độ {NHANH}); do am-thanh/giong.py ghi, đừng sửa tay.\n')
     f.write('window.MOC = ' + json.dumps(moc) + ';\nwindow.TU = ' + json.dumps([[[round(a, 2), round(b, 2)] for a, b in ws] if ws else None for ws in tu_all]) + ';\n')
-print('tổng', moc[-1], 'giây; đoạn khớp từng chữ:', sum(1 for a in tu_all if a), '/ 12'); print(moc)
+print('tổng', moc[-1], 'giây; đoạn khớp từng chữ:', sum(1 for a in tu_all if a), '/', len(LOI)); print(moc)
