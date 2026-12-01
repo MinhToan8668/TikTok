@@ -71,3 +71,31 @@ Chốt cho mình: 210–235 từ, 60–66 giây, gần như không cắt cứng.
 | Nhân vật phụ | đám đông | 3 người | dùng đủ 12 người làm khách xếp hàng |
 | Phụ đề | 1–3 từ, viền đen | chưa có | làm sau khi có giọng |
 | Nét vẽ | hơi run tay | đều, sạch | thêm độ run cho viền |
+
+## 7. Đọc lại 5 kịch bản mẫu: chỗ mình đã hiểu sai (2026-12-01)
+
+Người dùng chê ba kịch bản của mình (bọc giáp, nuôi chuột, bán tháp Eiffel) chưa đủ cuốn. Đọc lại
+lời 5 video mẫu thì thấy mình đi sai hướng: mình kể lại **giai thoại có thật**, còn họ viết
+**truyện ngụ ngôn dựng quanh một nguyên lý** (vật lý hoặc tâm lý) mà người xem chưa biết.
+
+| Video mẫu | Nguyên lý giấu trong truyện | Đối thủ làm "đúng" | Cú trả giá ở câu cuối |
+|---|---|---|---|
+| Tàu lượn | vòng lộn hình giọt nước, không phải hình tròn | chép y hệt rồi bóp méo vòng của anh ta | xe của đối thủ lao xuống đáy vòng tròn hoàn hảo |
+| Đường ray | sắt nở vì nhiệt, phải chừa khe | đặt ray khít, êm ru, về đích trước | ray "hoàn hảo" bật ngang đúng lúc tàu chạy lên |
+| Xe tên lửa | thuốc súng + mũi tên | cả đồn mài kiếm | 82 mũi tên bắn ra cùng lúc |
+| Cái cây | mắt nhìn đâu tay lái theo đó | gắn mũi tên nhấp nháy, rồi chặt cây | cảnh sát trưởng đâm vào gốc cây |
+| Chuông mộ | (không có: truyện đen thuần tuý) | cả phố đùn nhau đi xem | chuông ngừng kêu; căn nhà thuộc về bà vợ |
+
+Công thức đúng:
+
+1. Một nguyên lý phản trực giác, **có hậu quả nhìn thấy được** (gãy, sập, nổ, đâm).
+2. Nhân vật chính là kẻ yếu thế, làm một việc **trông ngu ngốc**; người xem không biết vì sao.
+3. Một đối thủ hoặc ông sếp làm phiên bản **hoàn hảo, hợp lý**, và suốt truyện có vẻ thắng.
+4. Nhân vật chính bị bẽ mặt bằng chi tiết cụ thể, buồn cười ("the clickety-clack line").
+5. Một ngày hẹn: khai trương, quân địch tới, ngày nóng nhất.
+6. Lời giải thích là **một phép so sánh đời thường**, một hai câu, đặt ngay trước cú trả giá.
+7. Câu cuối rơi vào đối thủ, cắt đúng khoảnh khắc va chạm. Không bài học.
+8. Giọng kể có câu chêm tự giễu ("Does he know what he's doing? Not really.") và một hai câu thoại mỉa.
+
+Ba kịch bản cũ của mình thiếu mục 1, 3, 6, 7: không có nguyên lý nhìn thấy được, không có đối thủ
+làm bản hoàn hảo, giải thích dài, kết bằng ý thông minh chứ không bằng sự việc.
