@@ -232,7 +232,7 @@ const CANH = [
       hangHH(f, t, x0, 'ngacnhien', x => yCau(x, t) + 0.06 - u * 0.25); veNV(nDoi, f, x0 + 2.4, 0.2, 'ngacnhien', { y: yCau(x0 + 2.4, t) + 0.06 }); khanGia(f, t, 'ngacnhien', false); } },
   // 13. …là nhảy: cả ban tung mình ra hai bên thành cầu
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(0, 0, 0)); cauA = 5.0; lanRung = 3; const x0 = 4, k = Math.min(1, u * 1.5);
-      const [p, l] = quaDiem([[0, [-17, 3.2, 0.6], [2, 3.4, 0]], [1, [-22, 6.5, 1.5], [2, 3.0, 0]]], u, vao); datCam(p, l, 56, 0.05);
+      const [p, l] = quaDiem([[0, [-5.5, 2.6, 0.5], [4, 3.6, 0]], [1, [-9.5, 5.2, 1.2], [4, 3.2, 0]]], u, vao); datCam(p, l, 58, 0.05);
       hangHH(f, t, x0, 'ngacnhien', (x, r, c) => yCau(x, 0) * 0.3 + 0.5 + Math.sin(Math.min(1, k * (0.8 + (r % 3) * 0.12)) * 3.14) * (4.6 + c * 0.5) - k * k * 5.5);
       nHH.forEach((o, c) => { [o, ...o.ban].forEach((e, r) => { e.m.position.z += (c < 2 ? -1 : 1) * k * (2.4 + (c % 2) * 2.2 + (r % 4) * 0.9); e.m.rotation.z = (c < 2 ? 1 : -1) * k * 0.7; }); });
       veNV(nDoi, f, x0 + 2.4 + k * 2, 0.2 + k * 5.2, 'ngacnhien', { y: 0.5 + Math.sin(k * 3.14) * 5.4 - k * k * 5.5 }); } },
