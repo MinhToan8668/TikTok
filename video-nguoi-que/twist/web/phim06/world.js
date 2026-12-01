@@ -176,8 +176,10 @@ export function build(E) {
   const lightsB = [denTH(gearB, e, e, Math.PI, -2.6), denTH(gearB, -e, -e, 0, -2.6), denTH(gearB, -e, e, Math.PI / 2, -2.6), denTH(gearB, e, -e, -Math.PI / 2, -2.6), denTH(gearB, e + 6, e, Math.PI), denTH(gearB, -e - 6, -e, 0)];
   let ki = 0; const signsB = [];
   for (const sz of [-1, 1]) for (let i = 0; i < 20; i++) { // 40 biển dọc hai bên đường chính, quay về phía xe tới (từ -x)
-    const x = -30 + i * 1.55 + (i > 9 ? 12 : 0), k = KINDS[ki % KINDS.length], num = ki + 1; ki++;
-    const t = bien(gearB, x, sz * (RW + 0.55), -Math.PI / 2, k[0], num === 37 ? '37' : k[1], 2.2 + (i % 3) * 0.75, 1.05); signsB.push(t);
+    const x = -52 + i * 2.3, k = KINDS[ki % KINDS.length], num = ki + 1; ki++;
+    const hgt = 2.2 + (i % 3) * 0.75, t = bien(gearB, x, sz * (RW + 0.55), -Math.PI / 2, k[0], k[1], hgt, 1.05); signsB.push(t);
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), new THREE.MeshBasicMaterial({ map: P.tex(cv(128, 76, (g, w, h) => { g.fillStyle = '#fbf6e6'; g.fillRect(0, 0, w, h); g.strokeStyle = INK; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = INK; g.font = '900 50px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('No.' + num, w / 2, h / 2 + 3); })) }));
+    tag.position.set(0, hgt - 0.72, 0.075); t.add(tag);
   }
   const arrows = []; for (let i = 0; i < 6; i++) { const m = add(box(1.5, 0.9, 0.12), basic('#ffd23a'), -8 - i * 2.2, 5.6, -RW - 0.6, gearB, { cast: false }); const tip = add(new THREE.ConeGeometry(0.75, 0.9, 3), basic('#ffd23a'), 1.1, 0, 0, m, { cast: false }); tip.rotation.z = -Math.PI / 2; add(new THREE.CylinderGeometry(0.06, 0.06, 5.2, 6), M.pole, 0, -3.0, 0, m); arrows.push(m); }
   for (const s of [-1, 1]) { const c = new THREE.Group(); c.position.set(s * (e + 2.4), 0.16, -s * e); gearB.add(c); add(new THREE.CylinderGeometry(0.07, 0.09, 5.4, 6), M.pole, 0, 2.7, 0, c); add(box(0.7, 0.36, 0.36), M.white, s * -0.3, 5.3, 0, c); add(new THREE.CylinderGeometry(0.12, 0.14, 0.2, 10), M.dark, s * -0.72, 5.3, 0, c).rotation.z = Math.PI / 2; }
