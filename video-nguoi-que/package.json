@@ -1,0 +1,8 @@
+{
+  "name": "video-nguoi-que",
+  "private": true,
+  "description": "Dựng video người que 2D trong cảnh 3D (three.js), render bằng trình duyệt không giao diện",
+  "type": "module",
+  "scripts": { "render": "node render.mjs" },
+  "dependencies": { "three": "0.170.0" }
+}

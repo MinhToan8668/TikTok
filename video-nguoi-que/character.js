@@ -67,6 +67,14 @@ function veDau(c, nv, bc) { // tâm đầu ở (0,0), R = 0.5
   c.beginPath(); c.arc(0,0,0.5,0,7); c.fillStyle = g; c.fill();
   if (nv.ma) { c.fillStyle='rgba(240,120,120,.28)'; c.beginPath(); c.ellipse(-0.31,0.12,0.075,0.05,0,0,7); c.ellipse(0.31,0.12,0.075,0.05,0,0,7); c.fill(); }
   c.save(); c.scale(1.16,1.16); veMat(c, bc); c.restore(); // mắt mày to hơn cho đậm nét
+  if (nv._nham) { // chớp mắt: che mắt bằng màu da rồi vẽ một nét
+    [-1,1].forEach(k=>{ c.beginPath(); c.ellipse(k*0.203,-0.03,0.115,0.105,0,0,7); c.fillStyle='#f4efed'; c.fill();
+      c.beginPath(); c.moveTo(k*0.203-0.085,-0.02); c.lineTo(k*0.203+0.085,-0.02); c.lineWidth=0.034; c.lineCap='round'; c.strokeStyle=VIEN; c.stroke(); });
+  }
+  if (nv._noi > 0) { // khẩu hình khi nói: _noi từ 0 tới 1
+    c.beginPath(); c.ellipse(0,0.25,0.19,0.13,0,0,7); c.fillStyle='#f1ebe9'; c.fill();
+    c.beginPath(); c.ellipse(0,0.245,0.05+0.06*nv._noi,0.02+0.075*nv._noi,0,0,7); c.fillStyle='#7a1f2b'; c.fill(); c.lineWidth=0.026; c.strokeStyle=VIEN; c.stroke();
+  }
   if (nv.toc) nv.toc(c, bc);
 }
 
