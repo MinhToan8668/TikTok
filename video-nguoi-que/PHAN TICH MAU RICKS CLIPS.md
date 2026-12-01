@@ -35,6 +35,9 @@ Chốt cho mình: 210–235 từ, 60–66 giây, gần như không cắt cứng.
 
 ## 3. Hình
 
+- Cảnh mở đầu nào cũng có một người đang làm một hành động (đóng búa, khoan, cưa, nằm trong quan tài)
+  ngay ở khung đầu tiên; đó là thứ giữ người xem, không mở bằng đồ vật hay toàn cảnh trống.
+
 - Nhân vật: đầu tròn trắng rất to, viền đen dày hơi run tay, mắt là chấm / bầu dục đen với mí sụp,
   mày dày, thân hình viên thuốc, tay chân que. Quần áo có hoạ tiết và đường may, luôn có mũ hoặc
   phụ kiện theo thời đại. Có ký hiệu cảm xúc: giọt mồ hôi, khói bốc, mặt đổi màu khi tức.

@@ -17,7 +17,9 @@ const TUONG = bienThe('DON', { ao: OLIU,
   tay: [{k:[-1.0,0.95],b:[-0.6,1.2]},{k:[0.95,1.15],b:[0.9,0.84]}],
   cam(c) { net(c,()=>{ c.moveTo(0.9,0.9); c.lineTo(1.12,0.38); },0.05); } });
 
-const TOAN = bienThe('MR. COLE', { ao: ['#a87a4e', '#6e4d2e'] });
+const TOAN = bienThe('MR. COLE', { ao: ['#a87a4e', '#6e4d2e'],
+  cam(c) { const b = this._tayB || [-0.9, 0.62]; const dx = -0.16 - (this._tayB ? 0.1 : 0), dy = -0.6; // que chỉ đi theo bàn tay
+    net(c,()=>{ c.moveTo(b[0], b[1] + 0.04); c.lineTo(b[0] + dx, b[1] + dy); },0.03); c.beginPath(); c.arc(b[0] + dx, b[1] + dy - 0.02, 0.04, 0, 7); c.fillStyle='#ff5a4d'; c.fill(); c.lineWidth=0.016; c.strokeStyle=VIEN; c.stroke(); } });
 
 const THO1 = _goc('DUKE');
 const THO2 = bienThe('LEO', { ao: OLIU,
