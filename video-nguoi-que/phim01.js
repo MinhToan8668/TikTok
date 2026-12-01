@@ -230,13 +230,13 @@ const CANH = [
       for (let k = 0; k < 6; k++) phunKhoi(V(40 + (k % 2 ? 2.6 : -2.6), 0.5 + k * 0.25, z - 2 - k * 1.7), 1.6 + k * 0.7, '#cfc6b4', 0.4 - k * 0.06);
       const [p, l] = quaDiem([[0, [56, 1.1, z + 22], [40, 2.4, z + 2]], [0.55, [54, 0.8, z + 17], [40, 2.2, z]], [1, [52, 1.4, z + 13], [40, 2.4, z + 1]]], u, vao); datCam(p, l, 50, -0.04); } },
   // 4. Đêm: đếm lỗ đạn — cánh, đuôi, rồi động cơ
-  { a: 15.6, b: 25.6, ve(u, t, f) { datTD('nhaDem', TAM_NC); denNhaChua(4.5); const n = Math.floor(kep(u, 0.02, 0.62) * mbA.vong.length); mbA.vong.forEach((v, i) => v.visible = i < n);
-      const [p, l] = quaDiem([[0, [7.0, 4.3, 5.4], [5.2, 2.2, 0.9]], [0.3, [2.2, 4.3, 3.6], [3.4, 2.15, 0.9]], [0.36, [2.2, 4.3, 3.2], [3.2, 2.15, 0.9]], [0.6, [2.6, 4.6, -8.4], [0, 3.1, -4.6]], [0.68, [2.9, 4.4, -8.6], [0, 3.1, -4.6]], [0.9, [-3.6, 2.5, 6.6], [-2.6, 2.2, 3.4]], [1, [-3.3, 2.45, 6.1], [-2.6, 2.2, 3.4]]], u); datCam(p, l, 44, Math.sin(u * 6) * 0.03);
-      veNV(nTho2, f, 6.4, 3.9, 'ngacnhien'); veNV(nTho3, f, -1.4, -7.4, 'lolang'); veNV(nTho1, f, -4.9, 4.3, u > 0.8 ? 'ngacnhien' : 'binhthuong'); veNV(nPhu, f, 3.4, -8.2, 'binhthuong'); veNV(nTuong, f, -5.4, 7.4, 'dacy', { co: 0.95 }); } },
+  { a: 15.6, b: 25.6, ve(u, t, f) { datTD('nhaDem', TAM_NC); denNhaChua(7); const n = Math.floor(kep(u, 0.02, 0.62) * mbA.vong.length); mbA.vong.forEach((v, i) => v.visible = i < n);
+      const [p, l] = quaDiem([[0, [8.3, 2.7, 6.6], [5.6, 2.0, 1.6]], [0.3, [7.4, 3.3, 5.6], [4.6, 2.1, 1.0]], [0.46, [6.9, 3.3, -3.4], [0.8, 2.6, -3.4]], [0.62, [4.4, 2.5, -10.4], [-0.3, 2.8, -5.2]], [0.72, [4.0, 2.45, -10.2], [-0.3, 2.8, -5.2]], [0.9, [-4.0, 2.3, 7.6], [-3.3, 2.05, 3.2]], [1, [-3.8, 2.25, 7.0], [-3.3, 2.05, 3.2]]], u); datCam(p, l, 44, Math.sin(u * 6) * 0.03);
+      veNV(nTho2, f, 6.6, 2.9, 'ngacnhien'); veNV(nTho3, f, 1.5, -7.2, 'lolang'); veNV(nTho1, f, -4.9, 4.3, u > 0.8 ? 'ngacnhien' : 'binhthuong'); veNV(nPhu, f, 3.4, -8.2, 'binhthuong'); veNV(nTuong, f, -5.4, 7.4, 'dacy', { co: 0.95 }); } },
   // 5. Bắt thép lên cánh và đuôi
   { a: 25.6, b: 28.6, ve(u, t, f) { datTD('nhaDem', TAM_NC); denNhaChua(6); mbA.vong.forEach(v => v.visible = true); const n = Math.floor(kep(u, 0.05, 0.75) * 4.99); mbA.giapCanh.forEach((p, i) => p.visible = i <= n && i < 4 || (i >= 4 && u > 0.8));
       const gx = [-5.3, -3.6, 3.6, 5.3][Math.min(3, n)]; tia.visible = u < 0.82; const a = tiaG.attributes.position.array; for (let i = 0; i < 120; i++) { const k = ((f * 7 + i * 13) % 17) / 17; a[i * 3] = gx + Math.sin(i * 12.9 + f) * 0.9 * k; a[i * 3 + 1] = 2.35 + Math.abs(Math.sin(i * 7.1 + f * 0.7)) * 1.1 * k - k * k * 0.9; a[i * 3 + 2] = 1.2 + Math.cos(i * 5.3 + f) * 0.9 * k; } tiaG.attributes.position.needsUpdate = true;
-      const [p, l] = quaDiem([[0, [-9.4, 4.2, 6.4], [-4.6, 2.3, 1]], [1, [8.6, 3.6, 6.2], [4.4, 2.3, 1]]], u, vao); datCam(p, l, 44, 0.05 - u * 0.1);
+      const [p, l] = quaDiem([[0, [-7.6, 2.4, 9.6], [-4.4, 2.0, 1.6]], [1, [7.4, 2.3, 9.6], [4.2, 2.0, 1.6]]], u, vao); datCam(p, l, 46, 0.05 - u * 0.1);
       veNV(nTuong, f, 0.9, 6.9, 'dacy', { co: 0.95 }); veNV(nTho1, f, -6.4, 3.8, 'binhthuong'); veNV(nTho2, f, 6.6, 3.8, 'vui'); } },
   // 6. Thiệt hại không giảm: bảng phấn thêm dấu gạch
   { a: 28.6, b: 32.0, ve(u, t, f) { datTD('phong', TAM_PH); denPhong.intensity = 10; veBang(9 + Math.floor(nay(u) * 12));
@@ -249,12 +249,12 @@ const CANH = [
       veNV(nTuong, f, PX + 0.55, -1.6, noi ? 'ngacnhien' : 'dacy'); veNV(nSiQuan, f, PX - 1.3, -2.6, 'binhthuong', { co: 0.95 }); veNV(nThuKy, f, PX + 3.6, -2.9, 'binhthuong'); veNV(nTho1, f, PX - 4.2, -2.4, 'binhthuong'); } },
   // 8. Viên tướng tím mặt
   { a: 40.4, b: 44.6, ve(u, t, f) { datTD('phong', TAM_PH); denPhong.intensity = 10; const k = kep(u, 0, 0.3), tim = new THREE.Color('#ffffff').lerp(new THREE.Color('#b06adf'), k), tim2 = new THREE.Color('#cfc3cf').lerp(new THREE.Color('#7a3aa8'), k);
-      const [p, l] = quaDiem([[0, [PX + 2.4, 1.7, 2.4], [PX + 0.55, 1.75, -1.6]], [1, [PX + 1.2, 1.95, 0.5], [PX + 0.55, 1.98, -1.6]]], u, vao); datCam(p, l, 44, 0.07);
+      const [p, l] = quaDiem([[0, [PX + 2.4, 1.6, 2.4], [PX + 0.55, 1.45, -1.6]], [1, [PX + 1.25, 1.7, 0.55], [PX + 0.55, 1.5, -1.6]]], u, vao); datCam(p, l, 44, 0.07);
       veNV(nTuong, f, PX + 0.55, -1.6, 'tucgian', { noi: u > 0.3, mat: ['#' + tim.getHexString(), '#' + tim2.getHexString()], khoi: u > 0.2, rung: true }); veNV(nSiQuan, f, PX - 0.4, -2.6, 'lolang', { co: 0.95 }); veNV(nTho1, f, PX - 4.2, -2.4, 'lolang'); } },
   // 9. Chỉ ra cửa nhà chứa: những ô trống trên sân
   { a: 44.6, b: 52.4, ve(u, t, f) { datTD('rangLanh', V(0, 0, 30)); denNhaChua(10); mbA.vong.forEach(v => v.visible = true); mbA.giapCanh.forEach(p => p.visible = true);
-      const [p, l] = quaDiem([[0, [1.4, 1.7, 17.6], [0.2, 1.5, 12]], [0.28, [0.9, 1.75, 16.6], [0.2, 1.5, 12]], [0.72, [0, 54, 26], [0, 0, 33.5]], [1, [0, 60, 30], [0, 0, 34.2]]], u); datCam(p, l, 50, (1 - kep(u, 0.2, 0.7)) * 0.04);
-      veNV(nToan, f, 0.9, 12.6, 'binhthuong', { noi: u > 0.12 && u < 0.62 }); veNV(nTuong, f, -1.5, 11.6, u > 0.5 ? 'ngacnhien' : 'tucgian'); veNV(nSiQuan, f, -3.6, 11.0, 'ngacnhien', { co: 0.95 }); veNV(nTho1, f, 3.4, 11.2, 'ngacnhien'); veNV(nPhi1, f, 5.4, 12.4, 'lolang'); veNV(nPhi2, f, -5.6, 12.6, 'binhthuong'); veNV(nTho2, f, 7.2, 13.4, 'ngacnhien'); veNV(nTho3, f, -7.6, 13.6, 'lolang'); } },
+      const [p, l] = quaDiem([[0, [1.6, 1.6, 16.4], [0.2, 1.45, 12]], [0.42, [0.9, 1.7, 15.6], [0.1, 1.45, 12]], [0.8, [0, 54, 26], [0, 0, 33.5]], [1, [0, 59, 29], [0, 0, 34.2]]], u); datCam(p, l, 50, (1 - kep(u, 0.2, 0.7)) * 0.04);
+      veNV(nToan, f, 0.9, 12.6, 'binhthuong', { noi: u > 0.12 && u < 0.7 }); veNV(nTuong, f, -1.5, 11.6, u > 0.5 ? 'ngacnhien' : 'tucgian'); veNV(nSiQuan, f, -3.6, 11.0, 'ngacnhien', { co: 0.95 }); veNV(nTho1, f, 3.4, 11.2, 'ngacnhien'); veNV(nPhi1, f, 5.4, 12.4, 'lolang'); veNV(nPhi2, f, -5.6, 12.6, 'binhthuong'); veNV(nTho2, f, 7.2, 13.4, 'ngacnhien'); veNV(nTho3, f, -7.6, 13.6, 'lolang'); } },
   // 10. Minh hoạ: đạn trúng khắp nơi; trúng cánh thì về, trúng động cơ thì không
   { a: 52.4, b: 62.6, ve(u, t, f) { datTD('toi', V(TX, TY, 0)); sc.fog.near = 30; sc.fog.far = 110; MAY.forEach(m => m.visible = false); const u1 = kep(u, 0, 0.3), u2 = kep(u, 0.3, 1);
       if (u < 0.3) { mbMau.g.visible = true; mbMau.g.position.set(TX, TY + 4, 0); mbMau.g.rotation.set(0.5, t * 0.5, 0.12); quayCanh(mbMau, f); const n = Math.floor(u1 * 1.25 * cham.length); cham.forEach((d, i) => d.visible = i < n); datCam([TX + 1, TY + 7.5 - u1 * 1, 19 - u1 * 3], [TX, TY + 4, 0], 46, 0.04); }
@@ -272,8 +272,8 @@ const CANH = [
       veNV(nTho1, f, -4.9, 4.3, 'vui'); veNV(nToan, f, 1.6, 6.4, 'vui'); } },
   // 12. Từng chiếc về lấp các ô trống
   { a: 64.6, b: 69.8, ve(u, t, f) { datTD('rangAm', V(0, 0, 30)); denNhaChua(6); mbA.giapDC.forEach(p => p.visible = true);
-      mbVe.forEach((q, i) => { const k = nay(kep(u, 0.04 + i * 0.2, 0.42 + i * 0.2)); q.g.visible = k > 0; q.g.position.set(q.o[0] + (1 - k) * (i % 2 ? 10 : -10), 1.92 + (1 - k) * (1 - k) * 46, q.o[1] + (1 - k) * 120); q.g.rotation.set((1 - k) * 0.22, Math.PI, (1 - k) * (i % 2 ? -0.5 : 0.5)); quayCanh(q, f, 1 - k * 0.8); q.giapDC.forEach(p => p.visible = true); });
-      const [p, l] = quaDiem([[0, [0, 30, -6], [0, 2, 40]], [1, [0, 56, 4], [0, 0, 33.5]]], u, vao); datCam(p, l, 50, 0);
+      mbVe.forEach((q, i) => { const k = nay(kep(u, 0.36 + i * 0.16, 0.68 + i * 0.16)); q.g.visible = k > 0; q.g.position.set(q.o[0] + (1 - k) * (i % 2 ? 10 : -10), 1.92 + (1 - k) * (1 - k) * 46, q.o[1] + (1 - k) * 120); q.g.rotation.set((1 - k) * 0.22, Math.PI, (1 - k) * (i % 2 ? -0.5 : 0.5)); quayCanh(q, f, 1 - k * 0.8); q.giapDC.forEach(p => p.visible = true); });
+      const [p, l] = quaDiem([[0, [1.2, 1.6, 16.6], [0, 1.45, 12]], [0.3, [0.6, 1.8, 16.0], [0, 1.5, 12]], [0.7, [0, 50, 24], [0, 0, 33.5]], [1, [0, 56, 27], [0, 0, 34]]], u); datCam(p, l, 50, 0);
       veNV(nToan, f, 0.9, 12.6, 'vui'); veNV(nTuong, f, -1.5, 11.6, 'ngacnhien'); veNV(nTho1, f, 3.4, 11.2, 'vui', { nhun: true }); veNV(nPhi1, f, 5.4, 12.4, 'vui', { nhun: true }); veNV(nPhi2, f, -5.6, 12.6, 'vui'); veNV(nTho2, f, 7.2, 13.4, 'vui', { nhun: true }); veNV(nTho3, f, -7.6, 13.6, 'vui'); veNV(nSiQuan, f, -3.6, 11.0, 'vui', { co: 0.95 }); } },
 ];
 mbDo.forEach(q => q.giapDC.forEach(p => p.visible = false));
