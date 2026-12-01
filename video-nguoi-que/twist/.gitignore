@@ -1,0 +1,7 @@
+web/lib/
+web/toon.js
+node_modules
+stills/
+frames/
+out/
+work/

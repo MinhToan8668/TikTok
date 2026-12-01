@@ -1,0 +1,134 @@
+FACE.snore = { eye: ["dash", "dash"], brow: [0, -1], mouth: "o" };
+FACE.stubborn = { eye: ["lid", "lid"], brow: [4, -3], mouth: "frown" };
+FACE.squint = { eye: ["slit", "slit"], brow: [3, -2], mouth: "dash" };
+FACE.smirk = { eye: ["lid", "lid"], brow: [-2, 3], mouth: "smirk" };
+FACE.happy = { eye: ["happy", "happy"], brow: [-3, -3], mouth: "smileWide" };
+
+// ---------------- Dàn nhân vật hiện đại của Twist Everything (thiết kế riêng), vẽ trên Pen / blob / face của toonbase ----------------
+export const DAN = {
+  cole: { top: "#f28a1c", pants: "#3b4660", skin: SKIN, vest: true, hardhat: "#f6c531", shoes: "#3a2a22" },
+  don: { top: "#2f3a55", pants: "#2a3148", skin: "#f5c9a0", suit: true, tie: "#c0353a", hardhat: "#f4f4f0", moustache: "#3a2a20", stout: true, shoes: "#1f1a1a" },
+  hannah: { top: "#8c3b6a", pants: "#4a2f45", skin: "#ecd0b6", suit: true, sash: "#e8c45a", hair: "#6b3f2a", shoes: "#3a2030" },
+  duke: { top: "#b5453f", pants: "#3d4440", skin: "#c99067", cap: "#2f5f6a", beard: "#2a201a", stout: true },
+  sam: { top: "#3f6fb5", pants: "#2f3550", skin: "#f5c9a0", cap: "#2a3a66", tie: "#1f2a44" },
+  leo: { top: "#e8c531", pants: "#3b3f52", skin: "#c99067", hair: "#1e1714", moustache: "#1e1714" },
+  bill: { top: "#7a8a5a", pants: "#5a4a3a", skin: "#f3d6bb", hair: "#e8e6df", glasses: true, moustache: "#e8e6df" },
+  lily: { top: "#e2607a", pants: "#3b5b9a", skin: SKIN, hair: "#5a3b2a", dress: "#e2607a" },
+  nina: { top: "#4fa3a0", pants: "#3b3f52", skin: "#c99067", hair: "#1e1714" },
+  mia: { top: "#f2c14e", pants: "#5a7fc2", skin: SKIN, hair: "#8a5a2a", dress: "#f2c14e", kid: true },
+  ruby: { top: "#7b5ac9", pants: "#3b3f52", skin: "#ecd0b6", cap: "#e2453c", kid: true },
+  mae: { top: "#9a86b8", pants: "#5a5068", skin: "#f3d6bb", hair: "#dcd8d0", glasses: true, dress: "#9a86b8", stout: true },
+  tom: { top: "#5d8a3a", pants: "#3b3f52", skin: "#f5c9a0", hair: "#3b2a20" },
+};
+const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm + vành + gân giữa
+  const y0 = hc - H.b * 0.38, bp = ellPts(cx, y0, H.a * 1.08, H.b * 0.78, 180, 360, 0, 48);
+  p.shadedFill(bp, col, mul(col, [0.72, 0.7, 0.66]), light, H.a, 0.4);
+  p.clip(bp, () => { p.stroke(ellPts(cx - 22 * u, y0 - 0.34 * H.b, 0.26 * H.a, 0.2 * H.b, 200, 300, 0, 16), 5 * u, "#ffffff88"); p.band([[cx, y0 - H.b], [cx, y0]], mul(col, [0.86, 0.84, 0.8]), 9 * u, 1.4 * u); });
+  p.inkRing(bp, ow * 0.9, thick);
+  p.band([[cx - H.a * 1.22, y0], [cx + H.a * 1.22, y0]], col, 8 * u, 1.8 * u, "round");
+};
+/** Nhân vật nhìn thẳng. opts: expr, blink, look, facing, seed, L/R (tư thế tay), tilt, headTilt, bob, step, prop ('wrench'|'clip'|'phone'|'cup'|'flag'), nohat */
+export const nguoi = (p, key, opts = {}) => {
+  const O = typeof key === "string" ? DAN[key] : key;
+  const { expr = "neutral", blink = 0, look = 0, facing = 0, seed = 3, L = "hang", R = "hang", tilt = 0, headTilt = 0, bob = 0, light = rad(-120), step = 0, prop = null, nohat = false } = opts;
+  const lid = lidOf(blink), skin = O.skin ?? SKIN;
+  const H = headBlob(seed, O.kid ? 112 : 118, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+  const torsoL = O.kid ? 0.85 : O.stout ? 1.14 : 1.08, legsL = O.kid ? 1.0 : 1.38, sole = 975;
+  const torsoBot = sole - legsL * HH - bob * HH, chin = torsoBot - torsoL * HH, hc = chin - H.b, hipY = torsoBot - 0.12 * HH;
+  const thick = thickAngle(light), ow = 5 * u, cx = 300;
+  const legCol = mix(O.pants, INK, 0.45), armCol = mix(O.top, INK, 0.42);
+  p.rot = null;
+  const dress = !!O.dress;
+  for (const side of [-1, 1]) {
+    const up = Math.max(0, Math.sin(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0)))) * 30 * (step ? 1 : 0);
+    const sw = step ? Math.cos(Math.PI * 2 * (step + (side > 0 ? 0.5 : 0))) * 7 * u : 0;
+    const hx = cx + side * 16 * u, fx = cx + side * 22 * u + sw, fy = sole - 4 * u - up;
+    p.stroke(curve([hx, hipY], [(hx + fx) / 2 + side * 2 * u, (hipY + fy) / 2], [fx, fy]), 6.4 * u, legCol);
+    p.stroke([[fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u]], 8 * u + 3, INK);
+    p.stroke([[fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u]], 8 * u, O.shoes || "#4a3426");
+  }
+  p.rot = tilt ? [rad(tilt), cx, hipY] : null;
+  const T = { a: (0.4 * W) / 1.06 * (O.stout ? 1.14 : 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: O.stout ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
+  const tcx = cx + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
+  const Sh = (side) => [tcx + side * 0.85 * T.a, chin + 0.12 * HH];
+  const arm = (side, pose) => {
+    const s = Sh(side), X = (k) => tcx + side * (T.a * 1.1 + k * u);
+    switch (pose) {
+      case "point": return { pts: [s, [X(28), s[1] - 0.02 * HH], [X(62), s[1] - 0.1 * HH]], finger: true };
+      case "up": return { pts: [s, [X(14), s[1] - 0.3 * HH], [X(22), s[1] - 0.75 * HH]] };
+      case "wave": return { pts: [s, [X(16), s[1] - 0.2 * HH], [X(30 + 10 * Math.sin(opts.wv || 0)), s[1] - 0.62 * HH]] };
+      case "hip": return { pts: [s, [X(22), s[1] + 0.3 * HH], [tcx + side * T.a * 0.95, torsoBot - 0.3 * HH]] };
+      case "belly": return { pts: [s, [X(8), s[1] + 0.45 * HH], [tcx + side * 0.25 * T.a, torsoBot - 0.35 * HH]], front: true };
+      case "hold": return { pts: [s, [X(10), s[1] + 0.36 * HH], [tcx + side * 0.75 * T.a, s[1] + 0.3 * HH]], front: true };
+      case "lift": return { pts: [s, [X(20), s[1] - 0.25 * HH], [X(4), s[1] - 0.82 * HH]] };
+      case "cross": return { pts: [s, [X(2), s[1] + 0.38 * HH], [tcx - side * 0.45 * T.a, s[1] + 0.32 * HH]], front: true };
+      case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]] };
+      case "eyes": return { pts: [s, [X(18), s[1] - 0.1 * HH], [cx + side * 0.45 * H.a, hc - 0.02 * H.b]], over: true };
+      case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], thumb: true };
+      case "out": return { pts: [s, [X(24), s[1] + 0.16 * HH], [X(50), s[1] + 0.1 * HH]] };
+      default: return { pts: [s, [X(4), s[1] + 0.48 * HH], [X(3), chin + 1.04 * HH]] };
+    }
+  };
+  const arms = [arm(-1, L), arm(1, R)];
+  const drawProp = (hx, hy, side) => {
+    if (prop === "wrench") { const a = [hx - side * 4 * u, hy + 10 * u], b = [hx + side * 10 * u, hy - 58 * u]; p.band([a, b], "#aeb6bf", 6 * u, 1.6 * u, "round"); p.ell(b[0], b[1] - 6 * u, 11 * u, 11 * u, "#aeb6bf", 1.8 * u); p.poly([[b[0] - 5 * u, b[1] - 20 * u], [b[0] + 5 * u, b[1] - 20 * u], [b[0] + 4 * u, b[1] - 6 * u], [b[0] - 4 * u, b[1] - 6 * u]], "#00000000", 0); p.ell(b[0], b[1] - 12 * u, 4.5 * u, 6 * u, skin === "x" ? skin : "#f7f1e6", 0); }
+    if (prop === "clip") { const r = rrect(hx - 20 * u, hy - 34 * u, hx + 20 * u, hy + 22 * u, 3 * u); p.poly(r, "#8a5a34", 1.8 * u); p.poly(rrect(hx - 16 * u, hy - 28 * u, hx + 16 * u, hy + 18 * u, 2 * u), "#fbfaf2", 1.2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 11 * u, hy - 18 * u + i * 9 * u], [hx + 11 * u, hy - 18 * u + i * 9 * u]], 1.4 * u, "#8e8878"); p.poly(rrect(hx - 7 * u, hy - 38 * u, hx + 7 * u, hy - 30 * u, 2 * u), "#aeb6bf", 1.2 * u); }
+    if (prop === "phone") { p.poly(rrect(hx - 9 * u, hy - 30 * u, hx + 9 * u, hy + 6 * u, 3 * u), "#22242c", 1.4 * u); p.poly(rrect(hx - 6.5 * u, hy - 26 * u, hx + 6.5 * u, hy + 1 * u, 1.5 * u), "#9fd4ff", 0); }
+    if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
+  };
+  const drawArm = (a, side) => {
+    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.6 * u, armCol);
+    const [hx, hy] = a.pts[2];
+    if (prop && side === 1) drawProp(hx, hy, side);
+    p.dot(hx, hy, 5.8 * u);
+    if (a.finger) { const dx = a.pts[2][0] - a.pts[1][0], dy = a.pts[2][1] - a.pts[1][1], l = Math.hypot(dx, dy); p.stroke([[hx, hy], [hx + dx / l * 14 * u, hy + dy / l * 14 * u]], 2.6 * u); }
+    if (a.thumb) p.stroke([[hx, hy], [hx + Math.sign(hx - cx) * 6 * u, hy - 12 * u]], 2.6 * u);
+  };
+  arms.forEach((a, i) => { if (!a.front && !a.over) drawArm(a, i ? 1 : -1); });
+  if (dress) {
+    const D = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.4 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0, rot: 0, noise: 0.006, seed: seed + 9 };
+    const dp = blobPts(cx, sole - 0.4 * HH - D.b, D);
+    p.gradFill(dp, O.dress, mul(O.dress, SH_CLOTH), light); p.inkRing(dp, ow, thick);
+  }
+  p.gradFill(tp, O.top, mul(O.top, SH_CLOTH), light);
+  p.clip(tp, () => {
+    if (O.suit) {
+      p.poly([[tcx - 0.34 * T.a, chin - 0.1 * HH], [tcx + 0.34 * T.a, chin - 0.1 * HH], [tcx, chin + 0.5 * HH]], "#f4efe2", 1.6 * u);
+      if (O.tie) p.poly([[tcx - 5 * u, chin + 0.02 * HH], [tcx + 5 * u, chin + 0.02 * HH], [tcx + 7 * u, chin + 0.36 * HH], [tcx, chin + 0.46 * HH], [tcx - 7 * u, chin + 0.36 * HH]], O.tie, 1.4 * u);
+      p.stroke([[tcx, chin + 0.5 * HH], [tcx, torsoBot]], 1.6 * u);
+    } else if (O.vest) {
+      p.poly([[tcx - 0.3 * T.a, chin - 0.1 * HH], [tcx + 0.3 * T.a, chin - 0.1 * HH], [tcx, chin + 0.34 * HH]], "#3b4660", 1.6 * u);
+      for (const k of [0.5, 0.74]) p.band([[tcx - 1.4 * T.a, chin + k * HH], [tcx + 1.4 * T.a, chin + k * HH]], "#f4f6c8", 0.07 * HH, 1.2 * u);
+      for (const s of [-1, 1]) p.band([[tcx + s * 0.42 * T.a, chin - 0.1 * HH], [tcx + s * 0.42 * T.a, torsoBot]], "#f4f6c8", 0.05 * HH, 1.0 * u);
+    } else {
+      p.stroke([[tcx - 0.2 * T.a, chin + 0.02 * HH], [tcx, chin + 0.14 * HH], [tcx + 0.2 * T.a, chin + 0.02 * HH]], 2 * u);
+      if (O.tie) p.poly([[tcx - 4 * u, chin + 0.1 * HH], [tcx + 4 * u, chin + 0.1 * HH], [tcx + 6 * u, chin + 0.4 * HH], [tcx, chin + 0.48 * HH], [tcx - 6 * u, chin + 0.4 * HH]], O.tie, 1.4 * u);
+    }
+    if (O.sash) p.band([[tcx - 1.0 * T.a, chin - 0.1 * HH], [tcx + 1.1 * T.a, torsoBot - 0.1 * HH]], O.sash, 0.15 * HH, 1.6 * u);
+    if (!dress) p.band([[tcx - 1.4 * T.a, torsoBot - 0.06 * HH], [tcx + 1.4 * T.a, torsoBot - 0.06 * HH]], mix(O.pants, INK, 0.2), 0.14 * HH, 1.4 * u);
+  });
+  p.inkRing(tp, ow, thick);
+  arms.forEach((a, i) => { if (a.front) drawArm(a, i ? 1 : -1); });
+  const [cpx, cpy] = rotAbout([cx, chin], rad(tilt), [cx, hipY]);
+  const Ah = tilt + headTilt;
+  p.rot = Ah ? [rad(Ah), cx, chin, cpx - cx, cpy - chin] : null;
+  const hat = O.hardhat && !nohat;
+  const hp = blobPts(cx, hc, H);
+  if (O.hair && !hat) { const hb = blobPts(cx, hc - 0.03 * HH, { ...H, a: H.a * 1.04, b: H.b * 1.05 }); p.poly(hb, O.hair, 0); }
+  p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
+  p.inkRing(hp, ow, thick);
+  if (hat) mu(p, H, cx, hc, light, thick, ow, O.hardhat, u);
+  else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.top }, hp, H, cx, hc, light, seed, facing, false);
+  else if (O.hair) hatOn(p, { hat: "hair", hair: O.hair, jacket: O.top }, hp, H, cx, hc, light, seed, facing, false);
+  if (O.beard) {
+    const bd = blobPts(cx + 6 * u * facing, hc + 0.8 * H.b, { a: 0.7 * H.a, b: 0.5 * H.b, nTop: 2.4, nBot: 2.0, egg: -0.2, asym: 0, rot: 0, noise: 0.02, seed: seed + 4 });
+    p.shadedFill(bd, O.beard, mul(O.beard, [0.86, 0.86, 0.92]), light, 0.6 * H.a, 0.3); p.inkRing(bd, ow * 0.8, thick);
+  }
+  faceFront(p, cx, hc, W, expr, facing, look, lid, hat, skin, O.beard ? O.beard : O.moustache, !!O.stout);
+  if (O.glasses) { const gx = cx + 7 * u * facing; for (const s of [-1, 1]) p.ell(gx + s * 15 * u, hc - 5 * u, 12 * u, 11 * u, "#dfefff55", 2.2 * u); p.stroke([[gx - 3 * u, hc - 6 * u], [gx + 3 * u, hc - 6 * u]], 2 * u); }
+  if (O.beard && (expr === "shock" || expr === "laugh")) p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
+  p.rot = null;
+  arms.forEach((a, i) => { if (a.over) drawArm(a, i ? 1 : -1); });
+};
+/** thẻ chữ nổi (bảng, băng rôn nhỏ) dùng làm card 2D */
+export const fxSweat = (p, t) => { for (let i = 0; i < 3; i++) { const k = (t + i / 3) % 1; p.ell(300 + (i - 1) * 60, 380 + k * 160, 14, 22, "#9fd4ff", 5); } };
