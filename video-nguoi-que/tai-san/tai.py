@@ -2,7 +2,7 @@
 File ảnh không đưa vào git; chạy lại script này trên máy mới trước khi render."""
 import json, os, urllib.request
 GOC = os.path.dirname(os.path.abspath(__file__))
-VAT_LIEU = ['leafy_grass', 'concrete_floor_worn_001', 'asphalt_02', 'wood_planks', 'corrugated_iron', 'metal_plate', 'painted_plaster_wall', 'wood_floor_deck', 'coast_sand_01']
+VAT_LIEU = ['leafy_grass', 'concrete_floor_worn_001', 'asphalt_02', 'wood_planks', 'corrugated_iron', 'metal_plate', 'painted_plaster_wall', 'wood_floor_deck', 'coast_sand_01', 'cobblestone_floor_01', 'clay_roof_tiles_02', 'decrepit_wallpaper']
 HDRI = 'kloofendal_48d_partly_cloudy_puresky'
 def lay(url, ten):
     d = os.path.join(GOC, ten)
