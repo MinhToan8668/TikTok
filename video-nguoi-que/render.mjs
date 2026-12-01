@@ -10,6 +10,7 @@ await new Promise(r=>may.listen(0,'127.0.0.1',r)); const cong=may.address().port
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--allow-file-access-from-files']});
 const p=await b.newPage({viewport:{width:1080,height:1920}}); p.on('pageerror',e=>console.log('LỖI TRANG',e.message)); p.on('console',m=>{ if(m.type()==='error') console.log('console:',m.text()); });
 await p.goto(`http://127.0.0.1:${cong}/${trang}?render=1`); await p.waitForFunction('window.veKhung&&window.TONG&&(window.SAN_SANG||!document.fonts||document.title.startsWith("Cảnh thử"))',null,{timeout:60000});
+if(process.env.CHI_DEM){ console.log(await p.evaluate('window.TONG')); await b.close(); may.close(); process.exit(0); }  // chỉ in tổng số khung hình
 const tong=await p.evaluate('window.TONG'), chi=process.env.CHI_KHUNG, tu=+(process.env.TU||0), den=+(process.env.DEN||tong);
 if(chi){ for(const f of chi.split(',')){ await p.evaluate(f=>window.veKhung(f),+f); const d=await p.evaluate(()=>document.getElementById('cv').toDataURL('image/jpeg',0.9)); fs.writeFileSync(path.join(goc,'out',`khung-${f}.jpg`),Buffer.from(d.split(',')[1],'base64')); } }
 else { const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','18',ra],{stdio:['pipe','inherit','inherit']});
