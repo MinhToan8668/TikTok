@@ -26,29 +26,30 @@ const sx = (g, a, b, v0, v1) => lerp(v0, v1, M.easeOut(ramp(g, a, b))); // chạ
 const billX = (f) => XB - 40 + (f - SH.crashA.a) * 0.045;
 const samX = (f) => XB - 50 + (f - SH.safe.a) * 0.13;
 const leoX = (f) => -9.5 + (f - SH.coffee.a) * 0.012;
-const coleZ = (f) => f < F(60.6) ? 3.3 : lerp(3.3, -RW + 0.5, ramp(f, F(60.6), SH.curb.a + 8)); // đi lùi qua đường
-const stopT = (f) => sx(f, F(61.5), F(65.2), -52, -5.8), stopB = (f) => sx(f, F(62.5), F(66.2), -62, -12.0), stopX = (f) => sx(f, F(63.2), F(67.0), -46, -4.4);
+const coleZ = (f) => f < F(60.6) ? 3.3 : lerp(3.3, -RW + 0.5, ramp(f, F(60.6), SH.curb.a + 8));
+const CX = 0; // anh băng qua đúng giữa ngã tư // đi lùi qua đường
+const stopT = (f) => sx(f, F(61.5), F(65.2), -52, -5.8), stopB = (f) => sx(f, F(62.5), F(66.2), 62, 6.7), stopX = (f) => sx(f, F(63.2), F(67.0), 46, 8.4);
 
 // ---------- máy quay: mốc theo tỉ lệ u (0..1) của từng cảnh ----------
 const K = (id, keys) => { const s = SH[id], n = s.b - s.a; return keys.map(([u, pos, look, fov, o = {}]) => ({ f: Math.round(s.a + u * n), pos, look, fov, ...o })); };
 const CAMS = {
   hook: K('hook', [[0, [e + 0.5, 4.5, e + 4.0], [e + 0.1, 4.25, e], 34], [0.2, [e + 0.6, 4.5, e + 4.2], [e + 0.1, 4.25, e], 33], [0.62, [2.6, 7.5, 27], [3.2, 2.8, 0], 40, { ease: 'easeOut' }], [1, [2.7, 7.8, 28.2], [3.2, 2.8, 0], 38.5]]),
   crashes: K('crashes', [[0, [3.4, 1.6, 9.5], [0.3, 1.1, 0.4], 46], [1, [4.2, 3.0, 11.5], [0.3, 1.0, 0.4], 48]]),
-  mayor: K('mayor', [[0, [-14, 1.7, -0.6], [-14, 1.45, 6.6], 50], [0.3, [-14, 1.7, -0.3], [-14, 1.45, 6.6], 49], [0.62, [-14, 1.68, 1.5], [-14, 1.5, 6.6], 37], [1, [-14, 1.66, 2.4], [-14, 1.55, 6.6], 34]]),
+  mayor: K('mayor', [[0, [-14, 1.7, -0.6], [-14, 1.45, 6.6], 50], [0.3, [-14, 1.7, -0.3], [-14, 1.45, 6.6], 49], [0.62, [-14, 1.68, 0.3], [-14, 1.5, 6.6], 46], [1, [-14, 1.66, 0.9], [-14, 1.55, 6.6], 43]]),
   donbig: K('donbig', [[0, [XB - 33.9, 1.7, -1.5], [XB - 31.2, 1.62, -2.2], 30], [1, [XB - 33.6, 1.7, -1.6], [XB - 31.2, 1.62, -2.2], 28]]),
   treeA: K('treeA', [[0, [XB - 35.2, 1.75, -1.4], [XB - 20, 3.3, -4.6], 40], [0.28, [XB - 31, 2.9, -0.8], [XB - 14, 3.4, -5.0], 40], [0.62, [XB - 22, 3.2, -0.6], [XB - 4, 4.4, -4.6], 42, { path: [[XB - 26, 3.4, -0.2]] }], [0.8, [XB - 37.5, 4.6, 0.6], [XB - 12, 4.0, -1.5], 50, { ease: 'easeOut' }], [1, [XB - 38.2, 4.8, 0.7], [XB - 12, 4.0, -1.5], 49]]),
   treeB: K('treeB', [[0, [XB - 22.6, 1.55, 0.4], [XB - 27.2, 1.5, -0.2], 44], [1, [XB - 23.4, 1.55, 0.4], [XB - 27.2, 1.5, -0.2], 42]]),
   wrench: K('wrench', [[0, [3.4, 1.5, 6.6], [2.0, 1.55, 2.5], 36], [1, [3.2, 1.5, 6.0], [2.0, 1.6, 2.5], 33]]),
   scrub: K('scrub', [[0, [3.2, 1.6, 7.4], [1.2, 1.3, 2.2], 44], [0.42, [2.4, 1.3, 6.4], [0.6, 1.1, 2.2], 42], [0.62, [1.6, 1.1, 5.6], [0.3, 1.0, 2.2], 40], [1, [2.4, 1.9, 7.2], [0.2, 0.9, 1.8], 42]]),
   robbed: K('robbed', [[0, [-1.4, 1.55, 6.9], [-2.2, 1.45, 2.3], 30], [1, [-1.2, 1.55, 6.5], [-2.2, 1.45, 2.3], 29]]),
-  parents: K('parents', [[0, [-12.5, 1.25, RW + 1.0], [-5, 1.15, RW + 1.9], 40], [1, [-13.4, 1.3, RW + 0.9], [-5, 1.15, RW + 1.9], 39]]),
+  parents: K('parents', [[0, [-9.6, 1.2, RW + 1.2], [-5, 1.1, RW + 1.95], 42], [1, [-10.6, 1.25, RW + 1.2], [-5, 1.1, RW + 1.95], 41]]),
   banner: K('banner', [[0, [0.8, 3.6, -1.5], [0, 4.9, RW + 2.8], 40], [0.6, [2.2, 1.7, -5.5], [0, 3.3, RW + 2.8], 50], [1, [2.3, 1.7, -5.9], [0, 3.3, RW + 2.8], 49]]),
   wait: K('wait', [[0, [1.1, 1.6, -1.2], [0.5, 1.58, 2.8], 30], [1, [1.0, 1.6, -0.6], [0.5, 1.6, 2.8], 27]]),
-  walk1: K('walk1', [[0, [5.6, 1.5, 2.9], [1.5, 1.55, 3.3], 32], [0.3, [5.3, 1.5, 3.0], [1.5, 1.55, 3.3], 30], [0.62, [6.4, 1.5, 2.2], [1.2, 1.6, 2.6], 36], [1, [8.6, 1.5, 0.9], [0, 1.8, 0.6], 44]]),
-  walk2: K('walk2', [[0, [8.6, 1.5, 0.9], [0, 1.8, 0.6], 44], [1, [9.6, 1.45, 0.2], [0, 1.9, 0], 46, { roll: -2 }]]),
+  walk1: K('walk1', [[0, [0.4, 1.5, -0.4], [CX, 1.55, 3.3], 30], [0.5, [0.4, 1.5, -0.1], [CX, 1.55, 3.3], 28], [0.66, [0.5, 1.45, -3.0], [CX, 1.6, 2.5], 44, { ease: 'easeOut' }], [1, [0.5, 1.4, -6.6], [CX, 1.7, 1], 56]]),
+  walk2: K('walk2', [[0, [0.5, 1.4, -6.6], [CX, 1.7, 1], 56], [1, [0.3, 1.35, -7.3], [CX, 1.75, 0], 58, { roll: -2 }]]),
   safe: K('safe', [[0, [0, 0, 0], [0, 0, 0], 27], [1, [0, 0, 0], [0, 0, 0], 26]]),
   coffee: K('coffee', [[0, [0, 0, 0], [0, 0, 0], 27], [1, [0, 0, 0], [0, 0, 0], 23]]),
-  curb: K('curb', [[0, [2.3, 1.4, -7.4], [1.5, 1.3, -5.0], 42], [1, [2.2, 1.45, -7.3], [1.5, 1.45, -5.0], 38]]),
+  curb: K('curb', [[0, [0.3, 1.35, -7.3], [CX, 1.6, -4.6], 50], [0.4, [0.6, 1.45, -7.5], [CX, 1.45, -5.1], 40, { ease: 'easeOut' }], [1, [0.6, 1.45, -7.4], [CX, 1.5, -5.1], 37]]),
   crashA: K('crashA', [[0, [0, 0, 0], [0, 0, 0], 26], [1, [0, 0, 0], [0, 0, 0], 24]]),
   sign37: K('sign37', [[0, [XB - 19.6, 2.25, 3.9], [XB - 15.2, 2.75, 5.12], 30], [1, [XB - 18.0, 2.4, 4.3], [XB - 15.2, 2.75, 5.12], 17, { ease: 'easeOut' }]]),
   crashB: K('crashB', [[0, [XB - 27, 2.6, -1.0], [XB - 5, 4.2, -2.2], 30], [1, [XB - 26.2, 2.6, -1.0], [XB - 5, 4.3, -2.2], 26, { roll: 3 }]]),
@@ -83,14 +84,14 @@ export const dofAt = (f) => {
     case 'wrench': return D([2.0, 1.55, 2.5], 10);
     case 'scrub': return D([0.5, 1.1, 2.2], 6);
     case 'robbed': return D([-2.2, 1.45, 2.3], 11);
-    case 'parents': return D([-6, 1.2, RW + 1.9], 7);
+    case 'parents': return D([-3.0 - g * 0.034, 1.2, RW + 1.9], 6);
     case 'banner': return D([0, 3.5, RW + 2.4], 3);
     case 'wait': return D([0.5, 1.58, 2.8], 12);
-    case 'walk1': return D([1.5, 1.55, coleZ(f)], lerp(11, 5, M.smooth(ramp(g, 60, 150))));
-    case 'walk2': return D([1.5, 1.55, coleZ(f)], 4);
+    case 'walk1': return D([CX, 1.55, coleZ(f)], lerp(11, 4, M.smooth(ramp(g, 60, 150))));
+    case 'walk2': return D([CX, 1.55, coleZ(f)], 3);
     case 'safe': return D([samX(f) - 0.4, 1.5, -2.35], 10);
     case 'coffee': return D([leoX(f) - 0.4, 1.5, 2.3], 11);
-    case 'curb': return D([1.5, 1.4, -5.0], 8);
+    case 'curb': return D([CX, 1.4, -5.1], 7);
     case 'crashA': return D([billX(f) - 0.4, 1.5, -2.35], 9);
     case 'sign37': return D([XB - 15.2, 2.75, 5.12], 10);
     case 'crashB': return { focus: 24, cinf: 4 };
@@ -118,7 +119,7 @@ export const worldAt = (f) => {
     case 'wrench': W.cars.c2 = car(-flow(0.12, 20), -2.3, 0, f); break;
     case 'scrub': if (late) W.pile = { x: 3.4, y: 0.2, z: 3.4, ry: 0.5 }; break;
     case 'robbed': W.cars.don = car(-2.6 + M.easeOut(ramp(g, 0, 26)) * 0.5 + (g > 150 ? (g - 150) * (g - 150) * 0.004 : 0), 2.3, Math.PI, f); break;
-    case 'walk1': case 'walk2': case 'curb': W.cars.truck = car(stopT(f), -2.3, 0, f, 0.6); W.cars.bus = car(stopB(f), 2.3, 0, f, 0.5); W.cars.taxi = car(stopX(f), 2.3, 0, f); break;
+    case 'walk1': case 'walk2': case 'curb': W.cars.truck = car(stopT(f), -2.3, 0, f, 0.6); W.cars.bus = car(stopB(f), 2.3, Math.PI, f, 0.5); W.cars.taxi = car(2.3, stopX(f), Math.PI / 2, f); break;
     case 'safe': W.cars.c3 = car(samX(f), -2.3, 0, f); break;
     case 'coffee': W.cars.taxi = car(leoX(f), 2.3, 0, f, 0.4); break;
     case 'crashA': case 'sign37': W.cars.bill = car(billX(f), -2.3, 0, f); break;
@@ -164,8 +165,8 @@ export const actorsAt = (f, T) => {
     case 'mayor': {
       const pl = f >= F(11.0) && f < F(12.2), pr = f >= F(12.2) && f < F(13.6), job = f >= F(15.3);
       put('hannah', { seed: 21, expr: job ? 'stern' : 'smile', L: pl ? 'point' : 'hip', R: pr ? 'point' : job ? 'up' : 'hang', headTilt: job ? q(2 * Math.sin(g * 0.5), 1) : 0 }, [-14, 0.16, 7.0]);
-      put('don', { seed: 22, expr: job ? 'grin' : 'smirk', R: 'hold', L: 'hip', prop: 'clip', facing: 1, look: 0.5 }, [-14.95, 0.16, 6.3]);
-      put('cole', { seed: 3, expr: job ? 'shock' : 'neutral', R: 'hang', prop: 'wrench', facing: -1, look: -0.5 }, [-13.05, 0.16, 6.3]);
+      put('don', { seed: 22, expr: job ? 'grin' : 'smirk', R: 'hold', L: 'hip', prop: 'clip', facing: 1, look: 0.5 }, [-14.82, 0.16, 6.4]);
+      put('cole', { seed: 3, expr: job ? 'shock' : 'neutral', R: 'hang', prop: 'wrench', facing: -1, look: -0.5 }, [-13.18, 0.16, 6.4]);
       break; }
     case 'donbig': put('don', { seed: 22, expr: 'grin', L: 'hip', R: g > 20 ? 'up' : 'hold', prop: 'clip', tilt: q(2 * Math.sin(g * 0.25), 1) }, DON); break;
     case 'treeA': put('don', { seed: 22, expr: 'grin', L: 'hip', R: 'up', prop: 'clip', tilt: q(2 * Math.sin(g * 0.2), 1) }, DON); break;
@@ -177,29 +178,30 @@ export const actorsAt = (f, T) => {
     case 'scrub': {
       const late = f >= F(34.7), rub = f >= F(36.3), sc = Math.sin(g * 0.6);
       if (!rub) put('cole', { seed: 3, expr: late ? 'grin' : 'stubborn', R: 'lift', L: late ? 'hip' : 'out', prop: 'wrench', look: 0.3, tilt: late ? 0 : q(4 * Math.sin(g * 0.7), 1) }, [1.2, 0, 2.2]);
-      else put('cole', { seed: 3, expr: 'stubborn', L: 'out', R: 'out', tilt: q(15 + 4 * sc, 1), look: -0.2, bob: 0.1 }, [0.5 + sc * 0.14, 0, 2.2]);
+      else put('cole', { seed: 3, expr: 'stubborn', L: 'push', R: 'push', prop: 'brush', tilt: q(-9 + 3 * sc, 1), look: -0.4, facing: -1, bob: 0.03 }, [0.7 + sc * 0.16, 0, 2.2]);
       put('mae', { seed: 13, expr: 'shock', L: 'cheek', facing: -1, look: -0.6 }, [4.6, 0, 0.4]);
       break; }
     case 'robbed': {
       const yell = f >= F(42.0);
       put('don', { seed: 22, nohat: true, expr: yell ? 'laugh' : 'smirk', R: yell ? 'point' : 'hang', look: 0.5, facing: 1, ...(yell ? laugh(f) : {}) }, [-2.45 + M.easeOut(ramp(g, 0, 26)) * 0.5 - 0.5 - (g > 150 ? (g - 150) * (g - 150) * 0.004 : 0), 0.02, 2.25], IN);
       break; }
-    case 'parents': walkers(-3.5 - g * 0.03, -1, RW + 1.6); break;
+    case 'parents': walkers(-3.0 - g * 0.034, -1, RW + 1.6); break;
     case 'banner': put('cole', { seed: 3, L: 'cross', R: 'cross', look: 0.2 }, [0.5, 0, RW - 1.8]); put('tom', { seed: 12, expr: 'grin', R: 'point', facing: 1, look: 0.6 }, [-2.6, 0.16, RW + 1.2]); break;
     case 'wait': put('cole', { seed: 3, expr: f >= F(54.3) ? 'smirk' : 'neutral', L: 'cross', R: 'cross', look: f >= F(54.3) ? 0.5 : 0 }, [0.5, 0, 2.8]); break;
     case 'walk1': case 'walk2': case 'curb': {
       const shut = f >= F(58.6), turn = ramp(f, F(59.6), F(60.3)), go = f >= F(60.6), z = coleZ(f), land = S.id === 'curb' && g >= 8;
       const open = S.id === 'curb' && g >= 34;
-      put('cole', { seed: 3, expr: open ? 'grin' : shut ? 'snore' : 'neutral', blink: shut && !open ? 1 : blinkAt(f, 3), step: go && !land ? q((f % 28) / 28) : 0, R: open ? 'thumb' : 'hang', bob: q(-0.03 * Math.sin(turn * Math.PI), 3) },
-        [1.5, land ? 0.16 : 0, land ? -RW - 0.5 : z], { flip: turn > 0.5 && !open, s: 1 - 0.25 * Math.sin(turn * Math.PI) });
-      if (S.id !== 'walk1' || g > 150) {
-        put('duke', { seed: 31, expr: f >= F(64.2) ? 'shock' : 'neutral', L: 'hold', R: 'hold' }, [stopT(f) + 2.75, 0.75, -2.3], { ...IN, s: 0.78 });
-        put('leo', { seed: 16, expr: f >= F(66.4) ? 'grin' : 'nervous', R: f >= F(66.4) ? 'wave' : 'hold', wv: q(f * 0.5, 1) }, [stopX(f) - 0.45, 0.02, 2.25], IN);
+      const back = turn > 0.5 && !(S.id === 'curb' && g >= 30);
+      put('cole', { seed: 3, back, expr: open ? 'grin' : shut ? 'snore' : 'neutral', blink: shut && !open ? 1 : blinkAt(f, 3), step: go && !land ? q((f % 28) / 28) : 0, R: open ? 'thumb' : 'hang', bob: q(-0.03 * Math.sin(turn * Math.PI), 3) },
+        [CX, land ? 0.16 : 0, land ? -RW - 0.5 : z], { s: 1 - 0.3 * Math.sin(turn * Math.PI) - (S.id === 'curb' && g >= 26 && g < 34 ? 0.3 * Math.sin((g - 26) / 8 * Math.PI) : 0) });
+      if (S.id !== 'walk1' || g > 120) {
+        put('duke', { seed: 31, expr: f >= F(64.2) ? 'shock' : 'neutral' }, [stopT(f) + 2.75, 0.75, -2.3], { ...IN, s: 0.78 });
+        put('leo', { seed: 16, expr: f >= F(66.4) ? 'grin' : 'nervous', R: f >= F(66.4) ? 'wave' : 'hang', wv: q(f * 0.5, 1) }, [2.25, 0.02, stopX(f) + 0.45], IN);
       }
-      if (S.id === 'curb') { put('mae', { seed: 13, expr: 'shock', L: 'cheek', R: 'cheek', facing: -1, look: -0.5 }, [3.3, 0.16, -RW - 1.6]); put('ruby', { seed: 15, expr: 'happy', L: 'up', R: 'up', ...laugh(f, 4) }, [-0.2, 0.16, -RW - 1.3], { s: 0.7 }); }
+      if (S.id === 'curb') { put('mae', { seed: 13, expr: 'shock', L: 'cheek', R: 'cheek', facing: -1, look: -0.5 }, [1.9, 0.16, -RW - 1.3]); put('ruby', { seed: 15, expr: 'happy', L: 'up', R: 'up', ...laugh(f, 4) }, [-1.5, 0.16, -RW - 1.0], { s: 0.7 }); }
       break; }
-    case 'safe': put('sam', { seed: 51, expr: 'smile', R: 'hold', prop: 'phone', look: 0, headTilt: -8, blink: g % 40 < 30 ? 0.5 : blinkAt(f, 51) }, [samX(f) - 0.45, 0.02, -2.35], IN); break;
-    case 'coffee': put('leo', { seed: 16, expr: 'nervous', R: 'hold', L: 'hold', prop: 'cup', look: q(0.5 * Math.sin(g * 0.12), 1), bob: q(0.006 * Math.sin(g * 1.3), 3) }, [leoX(f) - 0.45, 0.02, 2.25], IN); break;
+    case 'safe': put('sam', { seed: 51, expr: 'smile', R: 'sip', prop: 'phone', look: 0.8, facing: 1, headTilt: 7, blink: g % 40 < 30 ? 0.5 : blinkAt(f, 51) }, [samX(f) - 0.45, 0.02, -2.35], IN); break;
+    case 'coffee': put('leo', { seed: 16, expr: 'nervous', R: 'sip', prop: 'cup', look: 0.8, facing: 1, tilt: q(1.5 * Math.sin(g * 1.4), 1), bob: q(0.006 * Math.sin(g * 1.3), 3) }, [leoX(f) - 0.45, 0.02, 2.25], IN); break;
     case 'crashA': put('bill', { seed: 41, expr: 'squint', look: 0.7, facing: 1, headTilt: q(6 + 2 * Math.sin(g * 0.2), 1) }, [billX(f) - 0.45, 0.02, -2.35], IN); break;
     case 'crashB': if (f < BANG) put('bill', { seed: 41, expr: f > BANG - 12 ? 'shock' : 'squint', look: 0.7, facing: 1 }, [lerp(billX(S.a) + 3, XB - 1.6, (() => { const t = ramp(f, S.a, BANG); return t * t * 0.4 + t * 0.6; })()) - 0.45, 0.02, -2.35], IN); break;
   }
@@ -215,10 +217,10 @@ export const fxAt = (f, T) => {
   if (S.id === 'hook') burst('b', S.a + 10, 18, [e + 0.2, 3.4, e + 0.5], 0.9);
   if (S.id === 'crashes') { burst('c', S.a, 14, [0.5, 0.2, 0.4], 1.8); puff('sm', [0.3, 0.9, 0.2], 1.0, 30); puff('sm2', [0.6, 1.3, 0.1], 0.8, 30, 15); }
   if (S.id === 'treeB') for (let i = 0; i < 3; i++) burst('fl' + i, S.a + 12 + i * 22, 6, [XB - 26.6 - i * 0.5, 1.9, -1.0 + i * 0.9], 0.5, 160);
-  if (S.id === 'scrub' && f >= F(36.3)) puff('p', [-0.3, 0, 2.5], 0.5);
+  if (S.id === 'scrub' && f >= F(36.3)) { puff('p', [-0.25, 0, 2.5], 0.5); puff('p2', [0.1, 0, 2.7], 0.4, 16, 8); }
   if (S.id === 'robbed' && g > 150) puff('ex', [-1.0, 0, 2.3], 0.6, 12);
-  if (S.id === 'walk2') { if (f < F(65.6)) puff('k1', [stopT(f) + 4.4, 0, -1.4], 0.7, 14); if (f < F(66.6)) puff('k2', [stopX(f) + 2.4, 0, 3.0], 0.6, 14, 6); }
-  if (S.id === 'coffee') { const t = q((g % 40) / 40, 2); out.push(FX('sw' + t, (p) => T.fxSweat(p, t), [leoX(f) + 0.1, 1.25, 2.3], 0.22)); }
+  if (S.id === 'walk2') { if (f < F(65.6)) puff('k1', [stopT(f) + 4.4, 0, -1.6], 0.7, 14); if (f < F(66.6)) puff('k2', [stopB(f) - 5.0, 0, 3.0], 0.7, 14, 6); }
+  if (S.id === 'coffee') { const t = q((g % 40) / 40, 2); out.push(FX('sw' + t, (p) => T.fxSweat(p, t), [leoX(f) - 0.3, 1.5, 2.1], 0.22)); }
   burst('bang', BANG, 16, [XB + 0.4, 0.6, -1.6], 2.6, 300);
   return out;
 };

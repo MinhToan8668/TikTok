@@ -30,7 +30,7 @@ const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm
 /** Nhân vật nhìn thẳng. opts: expr, blink, look, facing, seed, L/R (tư thế tay), tilt, headTilt, bob, step, prop ('wrench'|'clip'|'phone'|'cup'|'flag'), nohat */
 export const nguoi = (p, key, opts = {}) => {
   const O = typeof key === "string" ? DAN[key] : key;
-  const { expr = "neutral", blink = 0, look = 0, facing = 0, seed = 3, L = "hang", R = "hang", tilt = 0, headTilt = 0, bob = 0, light = rad(-120), step = 0, prop = null, nohat = false } = opts;
+  const { expr = "neutral", blink = 0, look = 0, facing = 0, seed = 3, L = "hang", R = "hang", tilt = 0, headTilt = 0, bob = 0, light = rad(-120), step = 0, prop = null, nohat = false, back = false } = opts;
   const lid = lidOf(blink), skin = O.skin ?? SKIN;
   const H = headBlob(seed, O.kid ? 112 : 118, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const torsoL = O.kid ? 0.85 : O.stout ? 1.14 : 1.08, legsL = O.kid ? 1.0 : 1.38, sole = 975;
@@ -64,6 +64,8 @@ export const nguoi = (p, key, opts = {}) => {
       case "cross": return { pts: [s, [X(2), s[1] + 0.38 * HH], [tcx - side * 0.45 * T.a, s[1] + 0.32 * HH]], front: true };
       case "cheek": return { pts: [s, [X(16), s[1] + 0.05 * HH], [cx + side * (H.a + 2 * u), hc + 0.25 * H.b]] };
       case "eyes": return { pts: [s, [X(18), s[1] - 0.1 * HH], [cx + side * 0.45 * H.a, hc - 0.02 * H.b]], over: true };
+      case "sip": return { pts: [s, [X(24), s[1] + 0.1 * HH], [X(16), s[1] - 0.34 * HH]], over: true };
+      case "push": return { pts: [s, [X(10), s[1] + 0.34 * HH], [tcx + side * 0.2 * T.a - 26 * u, s[1] + 0.5 * HH]], front: true };
       case "thumb": return { pts: [s, [X(20), s[1] + 0.12 * HH], [X(44), s[1] - 0.12 * HH]], thumb: true };
       case "out": return { pts: [s, [X(24), s[1] + 0.16 * HH], [X(50), s[1] + 0.1 * HH]] };
       default: return { pts: [s, [X(4), s[1] + 0.48 * HH], [X(3), chin + 1.04 * HH]] };
@@ -72,6 +74,7 @@ export const nguoi = (p, key, opts = {}) => {
   const arms = [arm(-1, L), arm(1, R)];
   const drawProp = (hx, hy, side) => {
     if (prop === "wrench") { const a = [hx - side * 4 * u, hy + 10 * u], b = [hx + side * 10 * u, hy - 58 * u]; p.band([a, b], "#aeb6bf", 6 * u, 1.6 * u, "round"); p.ell(b[0], b[1] - 6 * u, 11 * u, 11 * u, "#aeb6bf", 1.8 * u); p.poly([[b[0] - 5 * u, b[1] - 20 * u], [b[0] + 5 * u, b[1] - 20 * u], [b[0] + 4 * u, b[1] - 6 * u], [b[0] - 4 * u, b[1] - 6 * u]], "#00000000", 0); p.ell(b[0], b[1] - 12 * u, 4.5 * u, 6 * u, skin === "x" ? skin : "#f7f1e6", 0); }
+    if (prop === "brush") { const a = [hx + 16 * u, hy - 26 * u], b = [hx - 96 * u, sole - 12 * u]; p.band([a, b], "#c9a070", 5 * u, 1.5 * u, "round"); p.poly([[b[0] - 30 * u, b[1] - 6 * u], [b[0] + 26 * u, b[1] - 12 * u], [b[0] + 30 * u, b[1] + 6 * u], [b[0] - 26 * u, b[1] + 12 * u]], "#3f6fb5", 1.8 * u); for (let i = -3; i <= 3; i++) p.stroke([[b[0] + i * 8 * u, b[1] + 6 * u], [b[0] + i * 9 * u - 3 * u, b[1] + 20 * u]], 2.2 * u, "#f4efe2"); }
     if (prop === "clip") { const r = rrect(hx - 20 * u, hy - 34 * u, hx + 20 * u, hy + 22 * u, 3 * u); p.poly(r, "#8a5a34", 1.8 * u); p.poly(rrect(hx - 16 * u, hy - 28 * u, hx + 16 * u, hy + 18 * u, 2 * u), "#fbfaf2", 1.2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 11 * u, hy - 18 * u + i * 9 * u], [hx + 11 * u, hy - 18 * u + i * 9 * u]], 1.4 * u, "#8e8878"); p.poly(rrect(hx - 7 * u, hy - 38 * u, hx + 7 * u, hy - 30 * u, 2 * u), "#aeb6bf", 1.2 * u); }
     if (prop === "phone") { p.poly(rrect(hx - 9 * u, hy - 30 * u, hx + 9 * u, hy + 6 * u, 3 * u), "#22242c", 1.4 * u); p.poly(rrect(hx - 6.5 * u, hy - 26 * u, hx + 6.5 * u, hy + 1 * u, 1.5 * u), "#9fd4ff", 0); }
     if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
@@ -92,7 +95,8 @@ export const nguoi = (p, key, opts = {}) => {
   }
   p.gradFill(tp, O.top, mul(O.top, SH_CLOTH), light);
   p.clip(tp, () => {
-    if (O.suit) {
+    if (back) { if (O.vest) for (const k of [0.5, 0.74]) p.band([[tcx - 1.4 * T.a, chin + k * HH], [tcx + 1.4 * T.a, chin + k * HH]], "#f4f6c8", 0.07 * HH, 1.2 * u); if (O.vest) p.band([[tcx, chin - 0.1 * HH], [tcx, torsoBot]], "#f4f6c8", 0.05 * HH, 1.0 * u); }
+    else if (O.suit) {
       p.poly([[tcx - 0.34 * T.a, chin - 0.1 * HH], [tcx + 0.34 * T.a, chin - 0.1 * HH], [tcx, chin + 0.5 * HH]], "#f4efe2", 1.6 * u);
       if (O.tie) p.poly([[tcx - 5 * u, chin + 0.02 * HH], [tcx + 5 * u, chin + 0.02 * HH], [tcx + 7 * u, chin + 0.36 * HH], [tcx, chin + 0.46 * HH], [tcx - 7 * u, chin + 0.36 * HH]], O.tie, 1.4 * u);
       p.stroke([[tcx, chin + 0.5 * HH], [tcx, torsoBot]], 1.6 * u);
@@ -120,12 +124,12 @@ export const nguoi = (p, key, opts = {}) => {
   if (hat) mu(p, H, cx, hc, light, thick, ow, O.hardhat, u);
   else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.top }, hp, H, cx, hc, light, seed, facing, false);
   else if (O.hair) hatOn(p, { hat: "hair", hair: O.hair, jacket: O.top }, hp, H, cx, hc, light, seed, facing, false);
-  if (O.beard) {
+  if (O.beard && !back) {
     const bd = blobPts(cx + 6 * u * facing, hc + 0.8 * H.b, { a: 0.7 * H.a, b: 0.5 * H.b, nTop: 2.4, nBot: 2.0, egg: -0.2, asym: 0, rot: 0, noise: 0.02, seed: seed + 4 });
     p.shadedFill(bd, O.beard, mul(O.beard, [0.86, 0.86, 0.92]), light, 0.6 * H.a, 0.3); p.inkRing(bd, ow * 0.8, thick);
   }
-  faceFront(p, cx, hc, W, expr, facing, look, lid, hat, skin, O.beard ? O.beard : O.moustache, !!O.stout);
-  if (O.glasses) { const gx = cx + 7 * u * facing; for (const s of [-1, 1]) p.ell(gx + s * 15 * u, hc - 5 * u, 12 * u, 11 * u, "#dfefff55", 2.2 * u); p.stroke([[gx - 3 * u, hc - 6 * u], [gx + 3 * u, hc - 6 * u]], 2 * u); }
+  if (!back) faceFront(p, cx, hc, W, expr, facing, look, lid, hat, skin, O.beard ? O.beard : O.moustache, !!O.stout);
+  if (O.glasses && !back) { const gx = cx + 7 * u * facing; for (const s of [-1, 1]) p.ell(gx + s * 15 * u, hc - 5 * u, 12 * u, 11 * u, "#dfefff55", 2.2 * u); p.stroke([[gx - 3 * u, hc - 6 * u], [gx + 3 * u, hc - 6 * u]], 2 * u); }
   if (O.beard && (expr === "shock" || expr === "laugh")) p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
   p.rot = null;
   arms.forEach((a, i) => { if (a.over) drawArm(a, i ? 1 : -1); });
