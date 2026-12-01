@@ -1,6 +1,7 @@
 // Định nghĩa 5 nhân vật (thiết kế riêng). rong = bề ngang thân theo D.
 function soi(c, ds, mau) { ds.forEach(p=>{c.beginPath(); c.moveTo(p[0],p[1]); c.quadraticCurveTo(p[2],p[3],p[4],p[5]); c.lineWidth=0.014; c.lineCap='round'; c.strokeStyle=mau; c.stroke();}); }
-function to(c, f, mau) { c.beginPath(); f(); c.closePath(); c.fillStyle=mau; c.fill(); c.lineWidth=0.034; c.lineJoin='round'; c.strokeStyle=VIEN; c.stroke(); }
+function to(c, f, mau) { c.lineJoin='round'; c.save(); c.translate(0.012,0.022); c.beginPath(); f(); c.closePath(); c.fillStyle=VIEN; c.fill(); c.lineWidth=0.03; c.strokeStyle=VIEN; c.stroke(); c.restore();
+  c.beginPath(); f(); c.closePath(); c.fillStyle=mau; c.fill(); c.lineWidth=0.018; c.strokeStyle=VIEN; c.stroke(); }
 
 const NHAN_VAT = [
  { ten:'LEO', nghe:'New student · 19', dang:'thường · 0.8D', rong:0.8, ao:['#99DF00','#5f9a00'],

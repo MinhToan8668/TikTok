@@ -20,7 +20,19 @@ function matTron(c, x, y, r) {
   c.lineWidth = 0.024; c.strokeStyle = VIEN; c.stroke();
   c.beginPath(); c.arc(x, y+0.005, r*0.42, 0, 7); c.fillStyle = VIEN; c.fill();
 }
-function net(c, f, w) { c.beginPath(); f(); c.lineWidth = w||0.03; c.lineCap='round'; c.lineJoin='round'; c.strokeStyle = VIEN; c.stroke(); }
+// Nét mực tay: ghi lại đường đi rồi vẽ từng đoạn với bề rộng khác nhau.
+// Tay chân (w >= 0.05): dày ở gốc, mảnh dần về ngọn. Nét nhỏ: mảnh hai đầu, dày ở giữa.
+function net(c, f, w) { w = w || 0.03; const lenh = []; let hong = false, cx = 0, cy = 0;
+  const ghi = { moveTo(x, y) { lenh.push([[x, y]]); cx = x; cy = y; },
+    lineTo(x, y) { if (!lenh.length) lenh.push([[x, y]]); const d = lenh[lenh.length - 1], n = Math.max(2, Math.ceil(Math.hypot(x - cx, y - cy) / 0.03)); for (let i = 1; i <= n; i++) d.push([cx + (x - cx) * i / n, cy + (y - cy) * i / n]); cx = x; cy = y; },
+    quadraticCurveTo(a, b, x, y) { if (!lenh.length) lenh.push([[cx, cy]]); const d = lenh[lenh.length - 1]; for (let i = 1; i <= 14; i++) { const t = i / 14, m = 1 - t; d.push([m * m * cx + 2 * m * t * a + t * t * x, m * m * cy + 2 * m * t * b + t * t * y]); } cx = x; cy = y; } };
+  const giu = {}; ['moveTo', 'lineTo', 'quadraticCurveTo'].forEach(k => { giu[k] = Object.prototype.hasOwnProperty.call(c, k); c[k] = ghi[k]; });
+  ['arc', 'bezierCurveTo', 'ellipse', 'rect', 'roundRect'].forEach(k => { c[k] = () => { hong = true; }; });
+  try { c.beginPath(); f(); } finally { ['moveTo', 'lineTo', 'quadraticCurveTo', 'arc', 'bezierCurveTo', 'ellipse', 'rect', 'roundRect'].forEach(k => { delete c[k]; }); }
+  c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = VIEN;
+  if (hong || !lenh.length) { c.beginPath(); f(); c.lineWidth = w; c.stroke(); return; }
+  lenh.forEach(d => { let dai = 0; const L = [0]; for (let i = 1; i < d.length; i++) { dai += Math.hypot(d[i][0] - d[i - 1][0], d[i][1] - d[i - 1][1]); L.push(dai); }
+    for (let i = 1; i < d.length; i++) { const s = dai ? (L[i] + L[i - 1]) / 2 / dai : 0; c.lineWidth = w >= 0.05 ? w * (1.42 - 0.86 * s) : w * (0.5 + 1.0 * Math.sin(Math.PI * Math.min(1, s * 1.15))); c.beginPath(); c.moveTo(d[i - 1][0], d[i - 1][1]); c.lineTo(d[i][0], d[i][1]); c.stroke(); } }); }
 
 function veMat(c, bc) {
   const ex = 0.175, ey = -0.03, by = -0.2, my = 0.2;
@@ -61,7 +73,7 @@ function veMat(c, bc) {
 
 function veDau(c, nv, bc) { // tâm đầu ở (0,0), R = 0.5
   if (nv.tocSau) nv.tocSau(c);
-  c.beginPath(); c.arc(0, 0.018, 0.55, 0, 7); c.fillStyle = VIEN; c.fill();   // viền dày ở đáy
+  c.beginPath(); c.arc(0.014, 0.03, 0.552, 0, 7); c.fillStyle = VIEN; c.fill();   // viền mảnh trên-trái, dày dưới-phải
   const g = c.createRadialGradient(-0.16,-0.2,0.05, 0,0,0.56);
   if (nv._mat) { g.addColorStop(0,nv._mat[0]); g.addColorStop(1,nv._mat[1]); } // mặt đổi màu khi tức
   else { g.addColorStop(0,'#ffffff'); g.addColorStop(0.62,'#f6f1ee'); g.addColorStop(1,'#cfc3cf'); }
@@ -104,7 +116,8 @@ function veNguoi(ctx, nv, x, chanY, D, bc) {
   const vai = [[-hw*0.82,yT+0.3],[hw*0.82,yT+0.3]];
   nv.tay.forEach((t,i)=>{ if (t.sau) net(c,()=>{c.moveTo(vai[i][0],vai[i][1]); c.quadraticCurveTo(t.k[0],t.k[1],t.b[0],t.b[1]);},0.055); });
   // thân
-  c.save(); c.translate(0,0.016); duongThan(c,hw,yT,yB); c.lineWidth=0.085; c.lineJoin='round'; c.strokeStyle=VIEN; c.stroke(); c.restore();
+  c.save(); c.translate(0.014,0.03); duongThan(c,hw,yT,yB); c.lineWidth=0.078; c.lineJoin='round'; c.strokeStyle=VIEN; c.stroke(); c.restore();
+  c.save(); duongThan(c,hw,yT,yB); c.lineWidth=0.03; c.strokeStyle=VIEN; c.stroke(); c.restore();
   duongThan(c,hw,yT,yB);
   const g = c.createLinearGradient(-hw,0,hw*1.1,0); g.addColorStop(0,nv.ao[0]); g.addColorStop(0.55,nv.ao[0]); g.addColorStop(1,nv.ao[1]);
   c.fillStyle = g; c.fill();

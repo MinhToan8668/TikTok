@@ -31,3 +31,11 @@ const THO3 = bienThe('SAM', { ao: OLIU,
     net(c,()=>{ c.moveTo(-0.44,1.28); c.lineTo(-0.26,1.26); },0.055); net(c,()=>{ c.moveTo(0.44,1.28); c.lineTo(0.26,1.26); },0.055); } });
 const THU_KY = _goc('MS. HANNAH');
 const SI_QUAN = bienThe('GRANDPA BILL', { ao: OLIU });
+
+const _phi = ten => bienThe(ten, { ao: ['#8a5a3c', '#5e3a24'],
+  do(c,hw,yT,yB) { to(c,()=>{ c.moveTo(-0.22,yT+0.04); c.lineTo(0,yT+0.34); c.lineTo(0.22,yT+0.04); c.lineTo(0.12,yT); c.lineTo(0,yT+0.16); c.lineTo(-0.12,yT); },'#e9dcc0'); net(c,()=>{ c.moveTo(0,yT+0.34); c.lineTo(0,yB-0.03); },0.02); },
+  toc(c) { to(c,()=>{ c.moveTo(-0.54,0.16); c.quadraticCurveTo(-0.62,-0.56,0,-0.6); c.quadraticCurveTo(0.62,-0.56,0.54,0.16); c.quadraticCurveTo(0.46,-0.2,0.3,-0.3); c.quadraticCurveTo(0,-0.4,-0.3,-0.3); c.quadraticCurveTo(-0.46,-0.2,-0.54,0.16); },'#7a4a2c');
+    [-1,1].forEach(k=>{ to(c,()=>{ c.ellipse(k*0.2,-0.42,0.15,0.1,0,0,7); },'#9fd6ee'); }); net(c,()=>{ c.moveTo(-0.05,-0.42); c.lineTo(0.05,-0.42); },0.03); },
+  tay: [{k:[-0.6,1.15],b:[-0.5,1.42]},{k:[0.62,1.15],b:[0.5,1.42]}], cam: null, tocSau: null, ma: false });
+const PHI1 = _phi('LILY'), PHI2 = _phi('MIA');
+const THO4 = bienThe('RUBY', { ao: OLIU, do(c,hw,yT,yB) { net(c,()=>{ c.moveTo(0,yT+0.08); c.lineTo(0,yB-0.03); },0.02); }, cam(c) { c.save(); c.translate(-0.56,1.22); c.rotate(-0.3); to(c,()=>{ c.roundRect(-0.07,-0.3,0.14,0.44,0.03); },'#b9c2cc'); to(c,()=>{ c.rect(-0.12,-0.4,0.24,0.12); },'#b9c2cc'); c.restore(); } });
