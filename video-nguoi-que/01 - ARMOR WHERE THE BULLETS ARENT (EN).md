@@ -2,7 +2,7 @@
 
 Viết theo cách kể của 5 video mẫu (xem `PHAN TICH MAU RICKS CLIPS.md`): mở bằng một hành
 động lạ, câu hai "You see,", không tên riêng, thì hiện tại, một câu chế giễu, kết bằng một
-hình rồi dừng. Khoảng 230 từ, ~63 giây.
+hình rồi dừng. Khoảng 240 từ, ~65 giây (hơi dài hơn mẫu, có thể cắt cảnh 3).
 
 Dựa trên chuyện có thật: nhà thống kê Abraham Wald (Thế chiến II) khuyên bọc giáp chỗ
 máy bay trở về KHÔNG có lỗ đạn, vì máy bay trúng đạn ở đó đã không về được (thiên kiến
