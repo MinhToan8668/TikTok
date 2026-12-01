@@ -20,8 +20,12 @@ document.fonts.load('900 100px Poppins').then(() => {
     c.save(); c.translate(400, 430); c.rotate(-0.1); c.scale(560, 560); veDau(c, nv, 'dacy'); c.restore(); }
   // ── banner: phần giữa 1546×423 là vùng luôn hiện trên mọi thiết bị ──
   { const c = document.getElementById('banner').getContext('2d'), W = 2560, H = 1440; nenXoan(c, W, H, W / 2, H / 2);
-    const hang = [[TUONG, 610, 'tucgian', 250, ['#b06adf', '#7a3aa8']], [nv, 1950, 'dacy', 250], [THO1, 300, 'ngacnhien', 215], [PHI1, 2260, 'vui', 215]];
-    hang.forEach(([n, x, bc, D, mat]) => { const o = Object.assign({}, n); if (mat) { o._mat = mat; o._khoi = 0.35; } veNguoi(c, o, x, H / 2 + 330, D, bc); });
+    const N = ten => NHAN_VAT.find(n => n.ten === ten), TIM = ['#b06adf', '#7a3aa8'];
+    // hàng sau vẽ trước (nhỏ hơn, đứng cao hơn), hàng trước đè lên; chừa khoảng giữa cho tên kênh
+    const sau = [[N('SAM'), 205, 'lolang'], [N('MS. HANNAH'), 415, 'binhthuong'], [N('GRANDPA BILL'), 640, 'tucgian'], [N('RUBY'), 1930, 'dacy'], [N('MIA'), 2150, 'binhthuong'], [THO3, 2360, 'ngacnhien']];
+    const truoc = [[N('GRANNY MAE'), 105, 'binhthuong', 205], [THO1, 310, 'ngacnhien', 215], [TUONG, 525, 'tucgian', 245, TIM], [N('LEO'), 715, 'vui', 200], [N('NINA'), 1875, 'ngacnhien', 200], [nv, 2040, 'dacy', 245], [N('LILY'), 2250, 'vui', 205], [PHI1, 2455, 'vui', 205]];
+    sau.forEach(([n, x, bc]) => veNguoi(c, Object.assign({}, n), x, H / 2 + 110, 185, bc));
+    truoc.forEach(([n, x, bc, D, mat]) => { const o = Object.assign({}, n); if (mat) { o._mat = mat; o._khoi = 0.35; } veNguoi(c, o, x, H / 2 + 340, D * (n.tyLe || 1), bc); });
     c.save(); c.translate(W / 2, H / 2 - 92); c.rotate(-0.035); chu(c, 'TWIST', -6, -78, 200, KEM); chu(c, 'EVERYTHING', 0, 100, 150, CAM); c.restore();
     const cau = 'True stories where the “stupid” idea wins'; c.font = '900 40px Poppins, sans-serif'; const rong = c.measureText(cau).width + 70; c.fillStyle = MUC; c.beginPath(); c.roundRect(W / 2 - rong / 2, H / 2 + 128, rong, 68, 34); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = KEM; c.fillText(cau, W / 2, H / 2 + 164); }
   window.XONG = true; });
