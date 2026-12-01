@@ -1,40 +1,59 @@
-# 01 — The milk tea nobody buys (English narration)
+# 01 — The milk tea nobody buys (English narration, v2)
 
-Bản tiếng Anh của kịch bản 01, dùng cho YouTube khán giả nước ngoài. Giá đổi sang
-đô cho dễ hiểu ($3 / $5, cỡ vừa $4.75). Nhân vật dùng tên tiếng Anh. Khoảng 185 từ, ~60–65 giây.
+Viết lại theo cách kể của 5 video mẫu (xem `PHAN TICH MAU RICKS CLIPS.md`): mở bằng một
+hành động lạ, câu hai bắt đầu bằng "You see,", không gọi tên nhân vật, kể ở thì hiện tại,
+kết bằng hậu quả cho kẻ chế giễu rồi dừng. Khoảng 215 từ, ~60 giây.
+
+Chuyện trong quán là hư cấu; hiệu ứng mồi nhử (decoy effect) là có thật.
 
 ## Narration
 
-**1. Hook**
-Ruby added a milk tea to her shop's menu that nobody ever bought. That month, her profit doubled.
+She put a drink on her menu that she never wanted anyone to buy.
 
-**2. Setup**
-Her shop had two sizes. Small, three dollars. Large, five.
-Eight out of ten customers picked small. She worked all day and had nothing left at the end of the month.
+You see, her milk tea shop sells two sizes. Small for three dollars, large for five. And everybody buys the small.
 
-**3. The doubter**
-Then Mr. Cole, a regular, looked at her menu and said: add a medium. Four seventy-five.
-Don, the café owner next door, laughed so hard he spilled his coffee.
-"A medium that costs almost the same as a large? Who's dumb enough to buy that?"
+She's working sixteen hours a day and still can't pay the rent.
 
-**4. Escalation**
-She wrote the new line on the board anyway.
-Next morning, Leo stared at the menu… and ordered a large. So did Lily. Even Grandpa Bill, the grumpiest man on the street, ordered a large.
-At the end of the month, Ms. Hannah, her accountant, ran the numbers three times. Profit: doubled.
-And the medium? She didn't sell a single cup.
+The guy who owns the café next door loves it. Every night, he waves at her through the window while he counts his cash.
 
-**5. Question and explanation**
-So why did a drink nobody bought make everyone spend more?
-Because your brain has no idea if five dollars is cheap or expensive. It needs something to compare.
-Put a four seventy-five medium next to it, and suddenly the large is a bargain. It's only a quarter more.
-In one famous experiment, adding a single useless option pushed buyers of the most expensive plan from thirty-two percent to eighty-four.
+So one morning, she climbs a ladder and paints a third line on the board. Medium. Four seventy-five.
 
-**6. Twist**
-One week later, Don's café had a medium too.
-And little Nina, at the bakery, asked her mom: why does the tiny cake cost almost as much as the big one?
+The café guy laughs so hard he spills coffee down his shirt. "A medium for the price of a large? Who's dumb enough to buy that?"
 
-## On-screen text (English)
+And he's right. Nobody does. A whole month goes by, and she doesn't sell a single medium.
 
-- Menu board: SMALL $3 · MEDIUM $4.75 · LARGE $5
-- Card: "+25¢" arrow from medium to large
-- Card: two bars, 32% → 84%
+But her line is out the door. And every single person in it walks away with a large.
+
+So how does a drink nobody buys double her money?
+
+Well, it's called the decoy effect. Your brain has no clue if five dollars is a good deal. But put four seventy-five right next to it, and suddenly the large feels like a steal. It's only a quarter more.
+
+The café guy finally figures it out. So he paints a medium coffee on his own board, steps back to admire it…
+
+and watches his first customer walk in, holding her large milk tea.
+
+## Phân vai (tên chỉ dùng nội bộ, không đọc trong lời)
+
+| Vai trong lời | Nhân vật |
+|---|---|
+| She | Ruby |
+| The café guy | Don |
+| Khách xếp hàng | Leo, Lily, Grandpa Bill, Sam, Mia, Duke, Ms. Hannah, Granny Mae, Mr. Cole |
+| Khách đầu tiên của quán cà phê (cảnh chốt) | Nina |
+
+## Hình và camera theo từng câu
+
+| # | Lời | Hình | Camera | Ánh sáng |
+|---|---|---|---|---|
+| 1 | She put a drink… | Cọ sơn kéo chữ MEDIUM lên bảng, cận tay | nhìn từ trên xuống, xoay dần ra | sáng sớm |
+| 2 | You see… two sizes | Hai cái ly trên quầy, ly nhỏ bị lấy liên tục | bay ngang mặt quầy, góc thấp | ngày |
+| 3 | sixteen hours… rent | Cô gục trên quầy, tờ RENT DUE dán cửa | lùi qua cửa kính | đêm, đèn quầy vàng |
+| 4 | The café guy… cash | Ông bên kia cửa sổ đếm tiền, vẫy tay | lướt xuyên cửa sổ sang quán bên | đêm, đèn ấm |
+| 5 | she climbs a ladder | Cô trên thang, viết dòng thứ ba | góc thấp ngước lên | bình minh hồng |
+| 6 | laughs so hard… | Ông phun cà phê, áo ướt | cận mặt chiếm 2/3 khung | ngày |
+| 7 | Nobody does… | Ly cỡ vừa phủ bụi, mạng nhện, tờ lịch bay | cận ly, lịch lật | ngày |
+| 8 | line is out the door | Hàng 9 người kéo dài ra phố, ai cũng cầm ly lớn | bay lùi lên cao dọc hàng người | ngày nắng |
+| 9 | So how… | Ba cái ly đứng cạnh nhau | xoay quanh ba ly | nền tối, đèn rọi |
+| 10 | decoy effect… quarter more | Ly lớn phát sáng, đồng 25 xu lăn từ ly vừa sang ly lớn | đẩy chậm | nền tối |
+| 11 | figures it out… | Ông sơn MEDIUM lên bảng quán mình, lùi lại ngắm | bám theo ông lùi | chiều |
+| 12 | first customer… | Cô bé bước vào, tay cầm ly trà sữa lớn; mặt ông tím lại, khói bốc | hạ xuống ngang ly trà sữa, giữ 0,5 giây | chiều |
