@@ -13,20 +13,21 @@ function nenXoan(c, w, h, cx, cy) { // nền tia xoáy: gợi chữ "twist"
     for (let k = 40; k >= 0; k--) { const r = R * k / 40, a = (i + 1) * Math.PI / 8 + r / R * 1.5; c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
     c.closePath(); c.fillStyle = '#ffb21e'; c.fill(); } }
 function chu(c, s, x, y, co, mau, can) { c.font = `900 ${co}px Poppins, sans-serif`; c.textAlign = can || 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = co * 0.22; c.strokeStyle = MUC; c.strokeText(s, x, y + co * 0.04); c.fillStyle = mau; c.fillText(s, x, y); }
-const nv = Object.assign({}, TOAN, { cam: null });
+const nv = Object.assign({}, NHAN_VAT.find(n => n.ten === 'MR. COLE'), { cam: null });
 document.fonts.load('900 100px Poppins').then(() => {
   // ── avatar: một khuôn mặt to, đọc được ở cỡ biểu tượng bình luận ──
   { const c = document.getElementById('avatar').getContext('2d'); nenXoan(c, 800, 800, 400, 420);
     c.save(); c.translate(400, 430); c.rotate(-0.1); c.scale(560, 560); veDau(c, nv, 'dacy'); c.restore(); }
   // ── banner: phần giữa 1546×423 là vùng luôn hiện trên mọi thiết bị ──
   { const c = document.getElementById('banner').getContext('2d'), W = 2560, H = 1440; nenXoan(c, W, H, W / 2, H / 2);
-    const N = ten => NHAN_VAT.find(n => n.ten === ten), TIM = ['#b06adf', '#7a3aa8'];
+    const N = ten => NHAN_VAT.find(n => n.ten === ten);
     // hàng sau vẽ trước (nhỏ hơn, đứng cao hơn), hàng trước đè lên; chừa khoảng giữa cho tên kênh
-    const sau = [[N('SAM'), 205, 'lolang'], [N('MS. HANNAH'), 415, 'binhthuong'], [N('GRANDPA BILL'), 640, 'tucgian'], [N('RUBY'), 1930, 'dacy'], [N('MIA'), 2150, 'binhthuong'], [THO3, 2360, 'ngacnhien']];
-    const truoc = [[N('GRANNY MAE'), 105, 'binhthuong', 205], [THO1, 310, 'ngacnhien', 215], [TUONG, 525, 'tucgian', 245, TIM], [N('LEO'), 715, 'vui', 200], [N('NINA'), 1875, 'ngacnhien', 200], [nv, 2040, 'dacy', 245], [N('LILY'), 2250, 'vui', 205], [PHI1, 2455, 'vui', 205]];
+    // 12 nhân vật đời thường, mỗi người một nghề: kênh kể đủ loại chuyện, không riêng lịch sử hay chiến tranh
+    const sau = [[N('MS. HANNAH'), 300, 'binhthuong'], [N('GRANDPA BILL'), 560, 'tucgian'], [N('RUBY'), 2010, 'dacy'], [N('MIA'), 2270, 'binhthuong']];
+    const truoc = [[N('GRANNY MAE'), 105, 'binhthuong', 205], [N('DUKE'), 310, 'dacy', 215], [N('DON'), 525, 'tucgian', 240], [N('LEO'), 715, 'vui', 200], [N('NINA'), 1875, 'ngacnhien', 200], [N('MR. COLE'), 2040, 'dacy', 240], [N('LILY'), 2250, 'vui', 205], [N('SAM'), 2455, 'lolang', 205]];
     sau.forEach(([n, x, bc]) => veNguoi(c, Object.assign({}, n), x, H / 2 + 110, 185, bc));
     truoc.forEach(([n, x, bc, D, mat]) => { const o = Object.assign({}, n); if (mat) { o._mat = mat; o._khoi = 0.35; } veNguoi(c, o, x, H / 2 + 340, D * (n.tyLe || 1), bc); });
     c.save(); c.translate(W / 2, H / 2 - 92); c.rotate(-0.035); chu(c, 'TWIST', -6, -78, 200, KEM); chu(c, 'EVERYTHING', 0, 100, 150, CAM); c.restore();
-    const cau = 'True stories where the “stupid” idea wins'; c.font = '900 40px Poppins, sans-serif'; const rong = c.measureText(cau).width + 70; c.fillStyle = MUC; c.beginPath(); c.roundRect(W / 2 - rong / 2, H / 2 + 128, rong, 68, 34); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = KEM; c.fillText(cau, W / 2, H / 2 + 164); }
+    const cau = 'Every story has a twist'; c.font = '900 40px Poppins, sans-serif'; const rong = c.measureText(cau).width + 70; c.fillStyle = MUC; c.beginPath(); c.roundRect(W / 2 - rong / 2, H / 2 + 128, rong, 68, 34); c.fill(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = KEM; c.fillText(cau, W / 2, H / 2 + 164); }
   window.XONG = true; });
 </script>
