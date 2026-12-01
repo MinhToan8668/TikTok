@@ -111,7 +111,9 @@ function veNguoi(ctx, nv, x, chanY, D, bc) {
   c.save(); c.translate(0.06,yF+0.01); c.scale(1,0.18); c.beginPath(); c.arc(0,0,Math.max(0.42,hw*1.25),0,7); c.fillStyle='rgba(60,40,60,.22)'; c.fill(); c.restore();
   // chân
   const lx = hw*0.36;
-  [-1,1].forEach(s=>net(c,()=>{c.moveTo(s*lx,yB-0.08); c.quadraticCurveTo(s*lx*1.05,(yB+yF)/2,s*(lx+0.02),yF); c.lineTo(s*(lx+0.02)+0.13,yF);},0.055));
+  // nv._buoc = pha bước chân (radian): hai chân đưa trước sau lệch pha nhau, bàn chân nhấc lên khi đưa tới
+  [-1,1].forEach(s=>{ const ph = nv._buoc === undefined ? null : nv._buoc + (s > 0 ? Math.PI : 0), dx = ph === null ? 0 : Math.sin(ph) * 0.24, nhac = ph === null ? 0 : Math.max(0, Math.cos(ph)) * 0.2;
+    net(c,()=>{c.moveTo(s*lx,yB-0.08); c.quadraticCurveTo(s*lx*1.05+dx*0.9+nhac*0.5,(yB+yF)/2-nhac*0.4,s*(lx+0.02)+dx,yF-nhac); c.lineTo(s*(lx+0.02)+dx+0.14,yF-nhac+(nhac>0.02?-0.05:0));},0.055); });
   // tay sau thân
   const vai = [[-hw*0.82,yT+0.3],[hw*0.82,yT+0.3]];
   nv.tay.forEach((t,i)=>{ if (t.sau) net(c,()=>{c.moveTo(vai[i][0],vai[i][1]); c.quadraticCurveTo(t.k[0],t.k[1],t.b[0],t.b[1]);},0.055); });
@@ -129,7 +131,7 @@ function veNguoi(ctx, nv, x, chanY, D, bc) {
   c.restore();
   if (nv.do) nv.do(c,hw,yT,yB);
   // tay trước thân
-  nv.tay.forEach((t,i)=>{ if (!t.sau) net(c,()=>{c.moveTo(vai[i][0],vai[i][1]); c.quadraticCurveTo(t.k[0],t.k[1],t.b[0],t.b[1]);},0.055); });
+  nv.tay.forEach((t,i)=>{ const v = nv._vung && nv._buoc !== undefined ? Math.sin(nv._buoc + (i ? 0 : Math.PI)) * 0.22 : 0; if (!t.sau) net(c,()=>{c.moveTo(vai[i][0],vai[i][1]); c.quadraticCurveTo(t.k[0]+v*0.5,t.k[1],t.b[0]+v,t.b[1]-Math.abs(v)*0.3);},0.055); });
   if (nv.cam) nv.cam(c,hw);
   veDau(c, nv, bc||'binhthuong');
   c.restore();

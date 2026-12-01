@@ -127,7 +127,7 @@ function taoNV(nv, co = 1) { const cv = document.createElement('canvas'); cv.wid
   m.layers.enable(1); const o = { goc: nv, nv: Object.assign({}, nv), cv, ctx: cv.getContext('2d'), t, m, co, pha: DS_NV.length * 1.37, matN: new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, color: 0x000000, fog: false }) }; DS_NV.push(o); return o; }
 const KH = [0.15, 0.8, 0.35, 1, 0.1, 0.6, 0.9, 0.25, 0.7, 0, 0.5, 0.95];
 function veNV(o, f, x, z, bc, opt = {}) { const t = f / FPS; o.m.visible = true; o.m.position.set(x, opt.y || 0, z);
-  o.nv._nham = Math.floor((f + o.pha * 31) % 82) < 3; o.nv._noi = opt.noi ? KH[Math.floor(f / 3) % KH.length] : 0; o.nv._mat = opt.mat || null; o.nv._khoi = opt.khoi ? (t * 1.3) % 1 : 0;
+  o.nv._nham = Math.floor((f + o.pha * 31) % 82) < 3; o.nv._buoc = opt.di; o.nv._vung = !!opt.vung; o.nv._noi = opt.noi ? KH[Math.floor(f / 3) % KH.length] : 0; o.nv._mat = opt.mat || null; o.nv._khoi = opt.khoi ? (t * 1.3) % 1 : 0;
   if (opt.gio !== undefined) { const g = opt.gio; o.nv.tay = [{ k: [-0.8 - 0.1 * g, 1.1 - 0.15 * g], b: [-0.62 - 0.36 * g, 1.3 - 0.82 * g] }, o.goc.tay[1]]; o.nv._tayB = o.nv.tay[0].b; } else { o.nv.tay = o.goc.tay; o.nv._tayB = null; } // giơ que chỉ
   o.ctx.clearRect(0, 0, 640, 960); veNguoi(o.ctx, o.nv, 320, 910, 200, bc); o.t.needsUpdate = true;
   const s = o.co * (opt.co || 1), tho = 1 + Math.sin(t * 2.6 + o.pha) * 0.008 + (opt.nhun ? Math.abs(Math.sin(t * 11)) * 0.03 : 0); o.m.scale.set(s, s * tho, s);
@@ -171,10 +171,10 @@ function quaDiem(ds, u, e = tron) { let i = 0; while (i < ds.length - 2 && u > d
 const anTatCa = () => { DS_NV.forEach(o => o.m.visible = false); KHOI.forEach(s => s.visible = false); _k = 0; MAY.forEach(m => m.visible = true); cauA = 0; lanRung = 0; xdGhe.rotation.z = 0; giay.position.set(0, -100, 0); nThi.nv._khoc = false; };
 const buoc = (t, ph = 0) => Math.abs(Math.sin(t * 6.28 + ph)) * 0.1;                    // nhún theo bước chân
 // đội hình ban hoàn hảo: 4 cột × 8 hàng, đầu đội ở x0, đi về phía +x; mỗi kiểu nhạc công một cột
-const hangHH = (f, t, x0, bc, yFn, opt) => nHH.forEach((o, c) => veNhom(o, f, Array.from({ length: 8 }, (_, r) => { const x = x0 - r * 1.25, z = -1.5 + c * 1.0; return [x, yFn(x, r, c), z]; }), bc, opt));
+const hangHH = (f, t, x0, bc, yFn, opt) => nHH.forEach((o, c) => veNhom(o, f, Array.from({ length: 8 }, (_, r) => { const x = x0 - r * 1.25, z = -1.5 + c * 1.0; return [x, yFn(x, r, c), z]; }), bc, Object.assign({ di: t * 6.283 }, opt)));
 const khanGia = (f, t, bc, nhun) => nKG.forEach((o, i) => veNhom(o, f, Array.from({ length: 4 }, (_, r) => [-36.5 - i * 1.5 - r * 2.9, 0.5 + (i % 3) * 0.25 + (nhun ? buoc(t, i + r) : 0), -6.5 - (i % 3) * 1.3]), bc));
 const LN_CHO = [[-45.6, 2.2], [-47.0, 3.6], [-46.0, 0.6], [-44.4, 1.2], [-48.2, 1.6], [-47.4, -0.6]];
-const lonXon = (f, t, bc, lac = 0) => LN_CHO.forEach(([x, z], i) => veNV(nLN[i], f, x + Math.sin(t * (1.1 + i * 0.3) + i) * lac, z + Math.cos(t * (0.9 + i * 0.27) + i * 2) * lac, Array.isArray(bc) ? bc[i] : bc, { y: buoc(t * (0.7 + i * 0.13), i * 1.1) }));
+const lonXon = (f, t, bc, lac = 0) => LN_CHO.forEach(([x, z], i) => veNV(nLN[i], f, x + Math.sin(t * (1.1 + i * 0.3) + i) * lac, z + Math.cos(t * (0.9 + i * 0.27) + i * 2) * lac, Array.isArray(bc) ? bc[i] : bc, { y: buoc(t * (0.7 + i * 0.13), i * 1.1), di: t * 6.283 * (0.7 + i * 0.13) + i * 1.1, vung: i % 2 === 1 }));
 const CANH = [
   // 1. Nhạc trưởng quất gậy vào ai lỡ bước đều
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(-44, 0, 3));
@@ -199,12 +199,14 @@ const CANH = [
   // 6. Ban lệch nhịp đi trước làm màn dạo đầu: lê qua cầu, bị la ó, bị ném giày
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(-10, 0, 0)); cauA = 0.12; const tien = u * 7;
       const [p, l] = quaDiem([[0, [-15, 2.6, 6.4], [-6, 0.8, 0]], [0.55, [-7, 2.0, 7.0], [1, 0.8, 0]], [0.78, [-30, 2.4, 7.0], [-37, 1.6, -6.5]], [1, [-31.5, 2.2, 5.6], [-38, 1.7, -6.8]]], u); datCam(p, l, 52, 0.03);
-      [[-9, 0.9], [-6.6, -1.1], [-4.2, 0.4], [-1.8, -0.8], [0.6, 1.0], [3, -0.3]].forEach(([x, z], i) => veNV(nLN[i], f, x + tien, z + Math.sin(t * 2 + i) * 0.3, 'lolang', { y: yCau(x + tien, t) + 0.06 + buoc(t * (0.7 + i * 0.13), i * 1.1) })); veNV(nTruong, f, 5.6 + tien, 0.2, 'dacy', { y: yCau(5.6 + tien, t) + 0.06 });
+      [[-9, 0.9], [-6.6, -1.1], [-4.2, 0.4], [-1.8, -0.8], [0.6, 1.0], [3, -0.3]].forEach(([x, z], i) => veNV(nLN[i], f, x + tien, z + Math.sin(t * 2 + i) * 0.3, 'lolang', { y: yCau(x + tien, t) + 0.06 + buoc(t * (0.7 + i * 0.13), i * 1.1), di: t * 6.283 * (0.7 + i * 0.13) + i * 1.1, vung: i % 2 === 1 })); veNV(nTruong, f, 5.6 + tien, 0.2, 'dacy', { y: yCau(5.6 + tien, t) + 0.06 });
       const ug = kep(u, 0.25, 0.6); if (ug > 0 && ug < 1) { giay.position.set(-26 + ug * 26, 2.6 + Math.sin(ug * 3.14) * 4, 1.6 - ug * 1.2); giay.rotation.set(t * 9, t * 5, 0); } khanGia(f, t, 'tucgian', true); } },
   // 7. Ban hoàn hảo bước lên cầu: Boom. Boom. Boom.
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(-10, 0, 0)); cauA = 0.05 + u * 0.3; const x0 = -18 + u * 8, cx = x0 + 6.5;
-      datCam([cx, yCau(cx, t) + 0.7, 0.5], [x0 - 2, yCau(x0, t) + 1.7, 0], 52, 0.04);
-      hangHH(f, t, x0, 'binhthuong', x => yCau(x, t) + 0.06 + buoc(t)); veNV(nDoi, f, x0 + 2.2, 0.2, 'dacy', { y: yCau(x0 + 2.2, t) + 0.06 + buoc(t) }); } },
+      const nhip = (t * 2) % 1, giat = Math.exp(-nhip * 9) * 0.09;   // máy giật nhẹ mỗi lần ủng chạm ván
+      datCam([cx, yCau(cx, t) + 0.7 - giat, 0.5], [x0 - 2, yCau(x0, t) + 1.7 + giat * 0.5, 0], 52, 0.04 + giat * 0.2);
+      hangHH(f, t, x0, 'binhthuong', x => yCau(x, t) + 0.06 + buoc(t));
+      for (let c2 = 0; c2 < 4; c2++) for (let r = 0; r < 3; r++) phunKhoi(V(x0 - r * 1.25 + 0.3, yCau(x0 - r * 1.25, t) + 0.12 + nhip * 0.5, -1.5 + c2), 0.5 + nhip * 1.2, '#e6d6b8', 0.5 * (1 - nhip)); veNV(nDoi, f, x0 + 2.2, 0.2, 'dacy', { y: yCau(x0 + 2.2, t) + 0.06 + buoc(t), di: t * 6.283 }); } },
   // 8. Tới giữa cầu, lan can bắt đầu rung
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(0, 0, 0)); cauA = 0.35 + u * 0.3; lanRung = 0.4 + u * 1.2; const x0 = -4 + u * 3;
       const [p, l] = quaDiem([[0, [x0 + 3.4, 1.5, 4.6], [x0 + 1.0, 1.0, 2.1]], [1, [x0 + 2.6, 1.4, 3.9], [x0 + 0.6, 1.0, 2.1]]], u, vao); datCam([p[0], p[1] + yCau(p[0], t), p[2]], [l[0], l[1] + yCau(l[0], t), l[2]], 46, 0.05);
@@ -215,15 +217,15 @@ const CANH = [
         veNV(nLN[3], f, XD[0] + Math.sin(goc) * 2.5, XD[2], uu > 0.6 ? 'ngacnhien' : 'vui', { y: XD[1] - Math.cos(goc) * 2.5 - 0.1 }); veNV(nKG[0], f, XD[0] - 2.6, XD[2] + 0.4, 'vui', { y: 0 }); }
       else { const uu = (u - 0.42) / 0.58; datTD('ngay', V(0, 0, 0)); cauA = 0.6 + uu * 2.0; lanRung = 1.5; const x0 = 2;
         const [p, l] = quaDiem([[0, [-1, 0.5, 9.5], [0, 0.4, 0]], [1, [1, -0.6, 12.5], [0, 0.6, 0]]], uu); datCam(p, l, 54, 0.04);
-        hangHH(f, t, x0, 'binhthuong', x => yCau(x, t) + 0.06 + buoc(t)); veNV(nDoi, f, x0 + 2.4, 0.2, 'dacy', { y: yCau(x0 + 2.4, t) + 0.06 + buoc(t) }); } } },
+        hangHH(f, t, x0, 'binhthuong', x => yCau(x, t) + 0.06 + buoc(t)); veNV(nDoi, f, x0 + 2.4, 0.2, 'dacy', { y: yCau(x0 + 2.4, t) + 0.06 + buoc(t), di: t * 6.283 }); } } },
   // 10. Mặt cầu cuộn như sóng; đội trưởng gào "giữ nhịp!"
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(0, 0, 0)); cauA = 3.0 + u * 0.6; lanRung = 2; const x0 = 4;
       const [p, l] = quaDiem([[0, [-3, -0.8, 13], [0, 0.8, 0]], [1, [7.6, 1.4 + yCau(6.4, t), 3.6], [6.4, 1.6 + yCau(6.4, t), 0.2]]], u); datCam(p, l, 54, 0.07);
-      hangHH(f, t, x0, 'lolang', x => yCau(x, t) + 0.06 + buoc(t)); veNV(nDoi, f, x0 + 2.4, 0.2, 'tucgian', { y: yCau(x0 + 2.4, t) + 0.06 + buoc(t), noi: true, rung: true }); } },
+      hangHH(f, t, x0, 'lolang', x => yCau(x, t) + 0.06 + buoc(t)); veNV(nDoi, f, x0 + 2.4, 0.2, 'tucgian', { y: yCau(x0 + 2.4, t) + 0.06 + buoc(t), di: t * 6.283, noi: true, rung: true }); } },
   // 11. Và họ giữ nhịp thật
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(0, 0, 0)); cauA = 3.6; lanRung = 2; const x0 = 3, cx = x0 + 5.5;
       datCam([cx, yCau(cx, t) + 0.9, 0.4], [x0 - 2, yCau(x0, t) + 1.7, 0], 54, Math.sin(t * 5.2) * 0.12);
-      hangHH(f, t, x0, 'tucgian', x => yCau(x, t) + 0.06 + buoc(t)); veNV(nDoi, f, x0 + 2.2, 0.2, 'tucgian', { y: yCau(x0 + 2.2, t) + 0.06 + buoc(t) }); } },
+      hangHH(f, t, x0, 'tucgian', x => yCau(x, t) + 0.06 + buoc(t)); veNV(nDoi, f, x0 + 2.2, 0.2, 'tucgian', { y: yCau(x0 + 2.2, t) + 0.06 + buoc(t), di: t * 6.283 }); } },
   // 12. Việc cuối cùng họ làm đều nhau…
   { ngoai: 1, ve(u, t, f) { datTD('ngay', V(0, 0, 0)); cauA = 4.0 + u * 0.8; lanRung = 2.5; const x0 = 4;
       const [p, l] = quaDiem([[0, [-2, 1.5, 15], [0, 1, 0]], [1, [-6, 4, 24], [0, 1.5, 0]]], u, vao); datCam(p, l, 52, -0.04);
