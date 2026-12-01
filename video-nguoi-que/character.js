@@ -63,7 +63,8 @@ function veDau(c, nv, bc) { // tâm đầu ở (0,0), R = 0.5
   if (nv.tocSau) nv.tocSau(c);
   c.beginPath(); c.arc(0, 0.018, 0.55, 0, 7); c.fillStyle = VIEN; c.fill();   // viền dày ở đáy
   const g = c.createRadialGradient(-0.16,-0.2,0.05, 0,0,0.56);
-  g.addColorStop(0,'#ffffff'); g.addColorStop(0.62,'#f6f1ee'); g.addColorStop(1,'#cfc3cf');
+  if (nv._mat) { g.addColorStop(0,nv._mat[0]); g.addColorStop(1,nv._mat[1]); } // mặt đổi màu khi tức
+  else { g.addColorStop(0,'#ffffff'); g.addColorStop(0.62,'#f6f1ee'); g.addColorStop(1,'#cfc3cf'); }
   c.beginPath(); c.arc(0,0,0.5,0,7); c.fillStyle = g; c.fill();
   if (nv.ma) { c.fillStyle='rgba(240,120,120,.28)'; c.beginPath(); c.ellipse(-0.31,0.12,0.075,0.05,0,0,7); c.ellipse(0.31,0.12,0.075,0.05,0,0,7); c.fill(); }
   c.save(); c.scale(1.16,1.16); veMat(c, bc); c.restore(); // mắt mày to hơn cho đậm nét
@@ -76,6 +77,11 @@ function veDau(c, nv, bc) { // tâm đầu ở (0,0), R = 0.5
     c.beginPath(); c.ellipse(0,0.245,0.05+0.06*nv._noi,0.02+0.075*nv._noi,0,0,7); c.fillStyle='#7a1f2b'; c.fill(); c.lineWidth=0.026; c.strokeStyle=VIEN; c.stroke();
   }
   if (nv.toc) nv.toc(c, bc);
+  if (nv._khoi) { // khói bốc hai bên đầu, _khoi chạy 0..1 lặp lại
+    [-1,1].forEach(k=>{ const u=(nv._khoi+(k>0?0.5:0))%1, x=k*(0.5+u*0.16), y=-0.42-u*0.3, r=0.1+u*0.07;
+      c.globalAlpha=1-u*0.7; [[0,0,r],[r*0.8,0.03,r*0.75],[-r*0.7,0.05,r*0.7],[0.02,-r*0.6,r*0.7]].forEach(p=>{ c.beginPath(); c.arc(x+p[0],y+p[1],p[2],0,7); c.fillStyle='#fff'; c.fill(); c.lineWidth=0.02; c.strokeStyle=VIEN; c.stroke(); });
+      [[0,0,r],[r*0.8,0.03,r*0.75],[-r*0.7,0.05,r*0.7],[0.02,-r*0.6,r*0.7]].forEach(p=>{ c.beginPath(); c.arc(x+p[0],y+p[1],p[2]-0.012,0,7); c.fillStyle='#fff'; c.fill(); }); c.globalAlpha=1; });
+  }
 }
 
 function duongThan(c, hw, yT, yB) {
