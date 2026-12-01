@@ -2,15 +2,15 @@
 <script src="character.js"></script><script src="characters.js"></script><script>
 const cv=document.getElementById('cv'), c=cv.getContext('2d'), W=2880, H=2500;
 const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#f6efe2'); g.addColorStop(1,'#eadfcd'); c.fillStyle=g; c.fillRect(0,0,W,H);
-c.fillStyle='#271927'; c.font='800 46px sans-serif'; c.fillText('BẢNG NHÂN VẬT — BẢN THỬ 2 · 12 NGƯỜI',60,78);
-c.font='400 24px sans-serif'; c.fillStyle='#6b5d68'; c.fillText('Dáng đứng dùng biểu cảm mặc định theo tính cách · mắt mày to hơn bản 1 · mỗi người một câu cửa miệng',60,118);
+c.fillStyle='#271927'; c.font='800 46px sans-serif'; c.fillText('CHARACTER BOARD — 12 CHARACTERS',60,78);
+c.font='400 24px sans-serif'; c.fillStyle='#6b5d68'; c.fillText('Each pose uses the character’s default mood · one catchphrase each',60,118);
 const cw=(W-120)/6, BC4=['binhthuong','vui','ngacnhien','tucgian'];
 NHAN_VAT.forEach((nv,i)=>{
   const x0=60+(i%6)*cw, y0=150+Math.floor(i/6)*1170, cx=x0+cw/2;
   c.fillStyle='rgba(255,255,255,.5)'; c.beginPath(); c.roundRect(x0+8,y0,cw-16,1150,22); c.fill();
-  veNguoi(c,nv,cx-(nv.ten==='LINH'?40:0),y0+690,178*(nv.tyLe||1),nv.mac);
+  veNguoi(c,nv,cx-(nv.ten==='LILY'?40:0),y0+690,178*(nv.tyLe||1),nv.mac);
   c.textAlign='center'; c.fillStyle='#271927'; c.font='800 32px sans-serif'; c.fillText(nv.ten,cx,y0+758);
-  c.font='400 21px sans-serif'; c.fillStyle='#6b5d68'; c.fillText(nv.nghe+' · '+nv.dang.split(' ')[0],cx,y0+790);
+  c.font='400 21px sans-serif'; c.fillStyle='#6b5d68'; c.fillText(nv.nghe,cx,y0+790);
   c.fillStyle='#271927'; c.font='600 20px sans-serif'; c.fillText(nv.tinh,cx,y0+826);
   c.fillStyle='#b4531f'; c.font='italic 21px sans-serif'; c.fillText(nv.cau,cx,y0+858);
   BC4.forEach((bc,j)=>{ const hx=x0+cw/2+(j-1.5)*108, hy=y0+975, D=84;

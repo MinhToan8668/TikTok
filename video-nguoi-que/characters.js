@@ -3,7 +3,7 @@ function soi(c, ds, mau) { ds.forEach(p=>{c.beginPath(); c.moveTo(p[0],p[1]); c.
 function to(c, f, mau) { c.beginPath(); f(); c.closePath(); c.fillStyle=mau; c.fill(); c.lineWidth=0.034; c.lineJoin='round'; c.strokeStyle=VIEN; c.stroke(); }
 
 const NHAN_VAT = [
- { ten:'BẢO', nghe:'Học viên mới · 19 tuổi', dang:'thường · 0.8D', rong:0.8, ao:['#99DF00','#5f9a00'],
+ { ten:'LEO', nghe:'New student · 19', dang:'thường · 0.8D', rong:0.8, ao:['#99DF00','#5f9a00'],
    toc(c){ to(c,()=>{ c.moveTo(-0.5,-0.08); c.quadraticCurveTo(-0.56,-0.5,-0.2,-0.56); c.lineTo(-0.12,-0.68); c.lineTo(-0.02,-0.57); c.lineTo(0.1,-0.7); c.lineTo(0.19,-0.56); c.lineTo(0.33,-0.63); c.quadraticCurveTo(0.58,-0.42,0.5,-0.08);
        c.quadraticCurveTo(0.4,-0.3,0.2,-0.3); c.lineTo(0.1,-0.22); c.lineTo(0,-0.31); c.lineTo(-0.12,-0.22); c.lineTo(-0.22,-0.31); c.quadraticCurveTo(-0.42,-0.28,-0.5,-0.08); },'#2b2430');
      soi(c,[[-0.3,-0.5,-0.2,-0.42,-0.16,-0.34],[0.02,-0.56,0.04,-0.46,0.02,-0.36],[0.3,-0.52,0.26,-0.44,0.26,-0.36]],'rgba(255,255,255,.28)'); },
@@ -13,7 +13,7 @@ const NHAN_VAT = [
    tay:[{k:[-0.62,1.15],b:[-0.5,1.42]},{k:[0.75,1.1],b:[0.72,0.72]}],
    cam(c){ c.save(); c.translate(0.72,0.62); c.rotate(0.12); c.beginPath(); c.roundRect(-0.075,-0.13,0.15,0.26,0.03); c.fillStyle='#2b2430'; c.fill(); c.lineWidth=0.02; c.strokeStyle=VIEN; c.stroke(); c.fillStyle='#7ad7ff'; c.fillRect(-0.05,-0.1,0.1,0.18); c.restore(); } },
 
- { ten:'CHỊ NGỌC', nghe:'Chủ shop online · 30 tuổi', dang:'gầy · 0.6D', rong:0.62, ao:['#ff7a59','#c94a35'], ma:true,
+ { ten:'RUBY', nghe:'Milk tea shop owner · 30', dang:'gầy · 0.6D', rong:0.62, ao:['#ff7a59','#c94a35'], ma:true,
    tocSau(c){ to(c,()=>{ c.arc(0.02,-0.62,0.19,0,7); },'#6b3a2a'); },
    toc(c){ to(c,()=>{ c.moveTo(-0.52,0.12); c.quadraticCurveTo(-0.62,-0.5,-0.05,-0.57); c.quadraticCurveTo(0.6,-0.55,0.52,0.12); c.quadraticCurveTo(0.46,-0.12,0.36,-0.26); c.quadraticCurveTo(0.0,-0.22,-0.22,-0.4); c.quadraticCurveTo(-0.42,-0.2,-0.52,0.12); },'#6b3a2a');
      soi(c,[[-0.2,-0.5,0.1,-0.4,0.34,-0.34],[-0.36,-0.4,-0.44,-0.2,-0.47,-0.02],[0.3,-0.48,0.42,-0.3,0.46,-0.1]],'rgba(255,220,180,.35)'); },
@@ -24,7 +24,7 @@ const NHAN_VAT = [
    tay:[{k:[-0.6,1.05],b:[-0.5,1.22]},{k:[0.5,1.2],b:[0.42,1.3],sau:true}],
    cam(c){ c.save(); c.translate(-0.56,1.22); c.rotate(-0.08); c.beginPath(); c.rect(-0.17,-0.13,0.34,0.26); c.fillStyle='#d9a46a'; c.fill(); c.lineWidth=0.024; c.lineJoin='round'; c.strokeStyle=VIEN; c.stroke(); c.fillStyle='#f3dcb4'; c.fillRect(-0.03,-0.13,0.06,0.26); c.restore(); } },
 
- { ten:'THẦY KHOA', nghe:'Người hướng dẫn · 42 tuổi', dang:'thường · 0.85D', rong:0.85, ao:['#3d6bff','#2743b8'],
+ { ten:'MR. COLE', nghe:'Mentor · 42', dang:'thường · 0.85D', rong:0.85, ao:['#3d6bff','#2743b8'],
    toc(c){ to(c,()=>{ c.moveTo(-0.51,-0.02); c.quadraticCurveTo(-0.6,-0.52,-0.1,-0.57); c.quadraticCurveTo(0.56,-0.6,0.51,-0.02); c.quadraticCurveTo(0.47,-0.24,0.38,-0.3); c.quadraticCurveTo(0.0,-0.44,-0.3,-0.3); c.quadraticCurveTo(-0.46,-0.24,-0.51,-0.02); },'#3a3340');
      soi(c,[[-0.28,-0.5,0.0,-0.52,0.3,-0.42],[-0.4,-0.4,-0.1,-0.46,0.2,-0.4]],'rgba(255,255,255,.25)');
      // kính vuông
@@ -38,7 +38,7 @@ const NHAN_VAT = [
    tay:[{k:[-0.8,1.0],b:[-0.9,0.62]},{k:[0.66,1.15],b:[0.52,1.4]}],
    cam(c){ net(c,()=>{c.moveTo(-0.9,0.66); c.lineTo(-1.02,0.1);},0.03); c.beginPath(); c.arc(-1.025,0.08,0.035,0,7); c.fillStyle='#ff5a4d'; c.fill(); c.lineWidth=0.016; c.strokeStyle=VIEN; c.stroke(); } },
 
- { ten:'BÀ SÁU', nghe:'Chủ tiệm tạp hoá · 63 tuổi', dang:'mập · 1.2D', rong:1.2, ao:['#8b5cf6','#5b34b8'], ma:true,
+ { ten:'GRANNY MAE', nghe:'Corner store owner · 63', dang:'mập · 1.2D', rong:1.2, ao:['#8b5cf6','#5b34b8'], ma:true,
    tocSau(c){ to(c,()=>{ c.arc(0.3,-0.52,0.17,0,7); },'#d9d6e0'); },
    toc(c){ to(c,()=>{ c.moveTo(-0.52,0.02); c.quadraticCurveTo(-0.6,-0.52,0,-0.57); c.quadraticCurveTo(0.6,-0.52,0.52,0.02); c.quadraticCurveTo(0.44,-0.3,0.02,-0.36); c.quadraticCurveTo(-0.44,-0.3,-0.52,0.02); },'#d9d6e0');
      soi(c,[[0.0,-0.55,0.0,-0.46,0.02,-0.37],[-0.3,-0.48,-0.38,-0.34,-0.45,-0.16],[0.3,-0.48,0.38,-0.34,0.45,-0.16]],'rgba(90,80,110,.45)'); },
@@ -52,7 +52,7 @@ const NHAN_VAT = [
    cam(c){ c.save(); c.translate(0.98,0.7); c.rotate(0.25); to(c,()=>{ c.moveTo(0,0); c.arc(0,0,0.36,-2.3,-0.84); },'#ffd98a');
      c.strokeStyle=VIEN; c.lineWidth=0.012; for(let a=-2.1;a<-0.9;a+=0.24){ c.beginPath(); c.moveTo(0,0); c.lineTo(Math.cos(a)*0.36,Math.sin(a)*0.36); c.stroke(); } c.restore(); } },
 
- { ten:'ANH TÂM', nghe:'Shipper · 27 tuổi', dang:'thường · 0.8D', rong:0.8, ao:['#20b8a6','#11796d'],
+ { ten:'SAM', nghe:'Delivery rider · 27', dang:'thường · 0.8D', rong:0.8, ao:['#20b8a6','#11796d'],
    toc(c,bc){ c.save(); c.translate(0,-0.17); to(c,()=>{ c.moveTo(-0.56,-0.12); c.quadraticCurveTo(-0.62,-0.66,0,-0.68); c.quadraticCurveTo(0.62,-0.66,0.56,-0.12); c.lineTo(0.66,-0.1); c.lineTo(0.66,-0.03); c.lineTo(-0.56,-0.03); },'#ffb629');
      c.beginPath(); c.moveTo(-0.05,-0.675); c.lineTo(-0.05,-0.04); c.lineTo(0.05,-0.04); c.lineTo(0.05,-0.675); c.fillStyle='#fff'; c.fill();
      soi(c,[[-0.42,-0.5,-0.3,-0.6,-0.16,-0.62]],'rgba(255,255,255,.7)'); c.restore();
@@ -64,7 +64,7 @@ const NHAN_VAT = [
      c.fillStyle='#f3dcb4'; c.fillRect(-0.05,-0.2,0.1,0.42); c.fillStyle='#fff'; c.fillRect(0.12,-0.02,0.18,0.14); c.lineWidth=0.012; c.strokeRect(0.12,-0.02,0.18,0.14); c.restore();
      net(c,()=>{c.moveTo(-0.44,1.28); c.lineTo(-0.36,1.3);},0.055); net(c,()=>{c.moveTo(0.44,1.28); c.lineTo(0.36,1.3);},0.055); } },
 
- { ten:'BÉ NA', nghe:'Học sinh lớp 3 · 8 tuổi', dang:'nhỏ · 0.6D', rong:0.6, tyLe:0.74, ao:['#ffd23f','#d9a400'], ma:true,
+ { ten:'NINA', nghe:'Third grader · 8', dang:'nhỏ · 0.6D', rong:0.6, tyLe:0.74, ao:['#ffd23f','#d9a400'], ma:true,
    tocSau(c){ [-1,1].forEach(s=>{ to(c,()=>{ c.arc(s*0.62,-0.06,0.17,0,7); },'#2b2430'); to(c,()=>{ c.arc(s*0.5,-0.2,0.06,0,7); },'#ff5a4d'); }); },
    toc(c){ to(c,()=>{ c.moveTo(-0.51,0); c.quadraticCurveTo(-0.6,-0.55,0,-0.57); c.quadraticCurveTo(0.6,-0.55,0.51,0); c.quadraticCurveTo(0.4,-0.3,0,-0.3); c.quadraticCurveTo(-0.4,-0.3,-0.51,0); },'#2b2430');
      soi(c,[[-0.2,-0.52,0,-0.46,0.24,-0.44]],'rgba(255,255,255,.28)'); },
@@ -72,7 +72,7 @@ const NHAN_VAT = [
    tay:[{k:[-0.5,1.1],b:[-0.42,1.38]},{k:[0.62,1.0],b:[0.62,0.7]}],
    cam(c){ net(c,()=>{c.moveTo(0.62,0.72); c.lineTo(0.68,0.4);},0.03); to(c,()=>{ c.arc(0.69,0.3,0.13,0,7); },'#ff8fc0'); net(c,()=>{ c.arc(0.69,0.3,0.06,0,4.5); },0.02); } },
 
- { ten:'ANH ĐẠT', nghe:'Chủ quán cà phê · 48 tuổi', dang:'mập · 1.15D', rong:1.15, ao:['#e2483d','#a52a22'],
+ { ten:'DON', nghe:'Café owner · 48', dang:'mập · 1.15D', rong:1.15, ao:['#e2483d','#a52a22'],
    toc(c){ [-1,1].forEach(s=>to(c,()=>{ c.moveTo(s*0.5,-0.06); c.quadraticCurveTo(s*0.62,-0.3,s*0.42,-0.4); c.quadraticCurveTo(s*0.44,-0.2,s*0.5,-0.06); },'#3a3340'));
      soi(c,[[-0.26,-0.36,-0.1,-0.44,0.06,-0.44]],'rgba(255,255,255,.9)');
      to(c,()=>{ c.moveTo(-0.2,0.13); c.quadraticCurveTo(0,0.02,0.2,0.13); c.quadraticCurveTo(0,0.2,-0.2,0.13); },'#3a3340'); },
@@ -81,7 +81,7 @@ const NHAN_VAT = [
    tay:[{k:[-1.0,0.95],b:[-0.6,1.2]},{k:[0.95,1.15],b:[0.9,0.84]}],
    cam(c){ to(c,()=>{ c.moveTo(0.8,0.62); c.lineTo(1.0,0.62); c.lineTo(0.97,0.88); c.lineTo(0.83,0.88); },'#6b3a2a'); net(c,()=>{c.moveTo(0.92,0.62); c.lineTo(0.98,0.44);},0.024); } },
 
- { ten:'CÔ HẠNH', nghe:'Kế toán · 35 tuổi', dang:'gầy · 0.7D', rong:0.7, ao:['#34406b','#1f2747'],
+ { ten:'MS. HANNAH', nghe:'Accountant · 35', dang:'gầy · 0.7D', rong:0.7, ao:['#34406b','#1f2747'],
    tocSau(c){ to(c,()=>{ c.moveTo(-0.54,-0.1); c.lineTo(-0.57,0.6); c.quadraticCurveTo(0,0.72,0.57,0.6); c.lineTo(0.54,-0.1); },'#1d1a22'); },
    toc(c){ to(c,()=>{ c.moveTo(-0.52,0.1); c.quadraticCurveTo(-0.6,-0.52,0,-0.57); c.quadraticCurveTo(0.6,-0.52,0.52,0.1); c.quadraticCurveTo(0.44,-0.25,0,-0.42); c.quadraticCurveTo(-0.44,-0.25,-0.52,0.1); },'#1d1a22');
      net(c,()=>{c.moveTo(0,-0.56); c.lineTo(0,-0.42);},0.018);
@@ -90,7 +90,7 @@ const NHAN_VAT = [
    tay:[{k:[-0.6,1.1],b:[-0.2,1.12]},{k:[0.6,1.1],b:[0.2,1.02]}],
    cam(c){ to(c,()=>{ c.roundRect(-0.15,0.84,0.3,0.4,0.03); },'#2b2430'); c.fillStyle='#b9f5c4'; c.fillRect(-0.11,0.88,0.22,0.09); c.fillStyle='#fff'; for(let i=0;i<9;i++) c.fillRect(-0.1+(i%3)*0.075,1.0+Math.floor(i/3)*0.07,0.05,0.045); } },
 
- { ten:'LINH', nghe:'TikToker · 22 tuổi', dang:'gầy · 0.66D', rong:0.66, ao:['#ff5fa2','#c93a7c'], ma:true,
+ { ten:'LILY', nghe:'TikToker · 22', dang:'gầy · 0.66D', rong:0.66, ao:['#ff5fa2','#c93a7c'], ma:true,
    tocSau(c){ [-1,1].forEach(s=>to(c,()=>{ c.arc(s*0.38,-0.54,0.18,0,7); },'#f9a8d0')); },
    toc(c){ to(c,()=>{ c.moveTo(-0.52,0.05); c.quadraticCurveTo(-0.6,-0.54,0,-0.57); c.quadraticCurveTo(0.6,-0.54,0.52,0.05); c.quadraticCurveTo(0.42,-0.3,0.1,-0.32); c.lineTo(0.02,-0.24); c.lineTo(-0.08,-0.32); c.quadraticCurveTo(-0.42,-0.3,-0.52,0.05); },'#f9a8d0');
      soi(c,[[-0.3,-0.48,-0.1,-0.5,0.1,-0.42],[0.2,-0.5,0.36,-0.4,0.44,-0.2]],'rgba(255,255,255,.6)');
@@ -100,7 +100,7 @@ const NHAN_VAT = [
    cam(c){ net(c,()=>{c.moveTo(0.95,0.44); c.lineTo(1.08,-0.2);},0.03); c.save(); c.translate(1.1,-0.32); c.rotate(0.2); to(c,()=>{ c.roundRect(-0.09,-0.15,0.18,0.3,0.03); },'#2b2430'); c.fillStyle='#7ad7ff'; c.fillRect(-0.06,-0.11,0.12,0.2); c.restore();
      net(c,()=>{c.moveTo(-0.82,0.6); c.lineTo(-0.9,0.46); c.moveTo(-0.82,0.6); c.lineTo(-0.78,0.44);},0.04); } },
 
- { ten:'ÔNG BA', nghe:'Về hưu · 70 tuổi', dang:'gầy · 0.58D', rong:0.58, ao:['#8a5a3c','#5e3a24'],
+ { ten:'GRANDPA BILL', nghe:'Retired · 70', dang:'gầy · 0.58D', rong:0.58, ao:['#8a5a3c','#5e3a24'],
    toc(c){ [-1,1].forEach(s=>to(c,()=>{ c.moveTo(s*0.5,0.02); c.quadraticCurveTo(s*0.62,-0.16,s*0.5,-0.3); c.quadraticCurveTo(s*0.46,-0.12,s*0.5,0.02); },'#e6e3ea'));
      to(c,()=>{ c.moveTo(-0.55,-0.26); c.quadraticCurveTo(-0.62,-0.7,0.05,-0.67); c.quadraticCurveTo(0.74,-0.62,0.55,-0.26); c.quadraticCurveTo(0,-0.4,-0.55,-0.26); },'#3d5a45'); to(c,()=>{ c.arc(0.05,-0.68,0.04,0,7); },'#3d5a45');
      to(c,()=>{ c.moveTo(-0.09,0.36); c.lineTo(0,0.62); c.lineTo(0.09,0.36); },'#e6e3ea'); },
@@ -108,7 +108,7 @@ const NHAN_VAT = [
    tay:[{k:[-0.5,1.2],b:[-0.18,1.36],sau:true},{k:[0.6,1.15],b:[0.64,1.46]}],
    cam(c){ net(c,()=>{ c.moveTo(0.5,1.46); c.quadraticCurveTo(0.56,1.34,0.66,1.44); c.lineTo(0.7,2.68); },0.05); } },
 
- { ten:'CHÚ DŨNG', nghe:'Thợ sửa xe · 45 tuổi', dang:'đậm · 1.0D', rong:1.0, ao:['#f08a24','#b85f0e'],
+ { ten:'DUKE', nghe:'Mechanic · 45', dang:'đậm · 1.0D', rong:1.0, ao:['#f08a24','#b85f0e'],
    toc(c){ to(c,()=>{ c.moveTo(-0.53,-0.2); c.quadraticCurveTo(-0.58,-0.66,0,-0.66); c.quadraticCurveTo(0.58,-0.66,0.53,-0.2); c.quadraticCurveTo(0,-0.36,-0.53,-0.2); },'#d6402f');
      to(c,()=>{ c.roundRect(-0.14,-0.42,0.28,0.1,0.03); },'#fff');
      c.fillStyle='rgba(39,25,39,.55)'; for(let a=0.35;a<2.8;a+=0.16) for(let r=0.36;r<0.46;r+=0.05){ c.beginPath(); c.arc(Math.cos(a)*r,Math.sin(a)*r+0.02,0.011,0,7); c.fill(); } },
@@ -118,7 +118,7 @@ const NHAN_VAT = [
    cam(c){ c.save(); c.translate(0.95,0.56); c.rotate(0.3); net(c,()=>{c.moveTo(0,0.12); c.lineTo(0,-0.26);},0.07); c.strokeStyle='#b9c2cc'; c.lineWidth=0.04; c.beginPath(); c.moveTo(0,0.12); c.lineTo(0,-0.26); c.stroke();
      to(c,()=>{ c.arc(0,-0.36,0.12,-1.0,4.14); c.lineTo(-0.04,-0.33); c.lineTo(0.04,-0.33); },'#b9c2cc'); c.restore(); } },
 
- { ten:'MI', nghe:'Thiết kế tự do · 25 tuổi', dang:'gầy · 0.64D', rong:0.64, ao:['#3a3340','#221d27'],
+ { ten:'MIA', nghe:'Freelance designer · 25', dang:'gầy · 0.64D', rong:0.64, ao:['#3a3340','#221d27'],
    toc(c){ to(c,()=>{ c.moveTo(-0.52,0.2); c.quadraticCurveTo(-0.62,-0.55,0,-0.58); c.quadraticCurveTo(0.62,-0.55,0.52,0.2); c.quadraticCurveTo(0.47,-0.15,0.3,-0.32); c.quadraticCurveTo(0.12,-0.2,-0.02,0.08); c.quadraticCurveTo(-0.25,0.16,-0.52,0.2); },'#1d1a22');
      soi(c,[[-0.1,-0.5,-0.3,-0.3,-0.36,0.06],[0.0,-0.5,-0.16,-0.3,-0.2,0.04]],'#20b8a6'); },
    do(c,hw,yT){ c.beginPath(); c.moveTo(-0.3,yT+0.14); c.quadraticCurveTo(0,yT+0.36,0.3,yT+0.14); c.lineWidth=0.07; c.strokeStyle=VIEN; c.stroke(); c.lineWidth=0.04; c.strokeStyle='#20b8a6'; c.stroke();
@@ -127,19 +127,19 @@ const NHAN_VAT = [
    cam(c){ to(c,()=>{ c.moveTo(0.3,0.86); c.lineTo(0.52,0.86); c.lineTo(0.49,1.16); c.lineTo(0.33,1.16); },'#f4efe6'); to(c,()=>{ c.roundRect(0.28,0.8,0.26,0.07,0.02); },'#6b3a2a'); } },
 ];
 
-// Tính cách: mac = biểu cảm mặc định khi đứng yên, cau = câu cửa miệng
+// Tính cách: mac = biểu cảm mặc định khi đứng yên, cau = câu cửa miệng (tiếng Anh, kênh hướng tới khán giả nước ngoài)
 const TINH = {
- 'BẢO':['Háo hức, cả tin, thấy gì cũng muốn thử','“Cái này chắc viral nè!”','vui'],
- 'CHỊ NGỌC':['Tháo vát, tính toán từng đồng','“Lời bao nhiêu đã?”','dacy'],
- 'THẦY KHOA':['Điềm tĩnh, thích giảng giải, hay đố ngược','“Thử nghĩ ngược lại coi.”','binhthuong'],
- 'BÀ SÁU':['Nhiều chuyện, đa nghi, thương con nít','“Tao bán 30 năm chưa thấy ai làm vậy.”','binhthuong'],
- 'ANH TÂM':['Vội, thật thà, biết hết chuyện trong xóm','“Lẹ lẹ, còn 12 đơn nữa!”','lolang'],
- 'BÉ NA':['Tò mò, hỏi tới cùng, nói thật mất lòng','“Mà tại sao vậy cô?”','ngacnhien'],
- 'ANH ĐẠT':['Keo kiệt, sĩ diện, ghét bị qua mặt','“Tốn tiền! Dẹp!”','tucgian'],
- 'CÔ HẠNH':['Kỹ tính, lạnh, chỉ tin con số','“Số liệu đâu?”','binhthuong'],
- 'LINH':['Ồn ào, bắt trend, cái gì cũng quay','“Mọi người ơiiii!”','vui'],
- 'ÔNG BA':['Bảo thủ, hay cằn nhằn, khó thuyết phục','“Thời tụi tao đâu có vậy.”','tucgian'],
- 'CHÚ DŨNG':['Xuề xoà, khoái cá độ, nói to','“Cá một ly cà phê không?”','dacy'],
- 'MI':['Ít nói, quan sát kỹ, nói câu nào trúng câu đó','“…ủa, vậy là bị dụ rồi.”','binhthuong'],
+ 'LEO':['Eager, gullible, tries everything','“This one’s going viral!”','vui'],
+ 'RUBY':['Resourceful, counts every cent','“What’s the margin first?”','dacy'],
+ 'MR. COLE':['Calm, loves to explain, flips the question','“Try thinking backwards.”','binhthuong'],
+ 'GRANNY MAE':['Nosy, skeptical, soft on kids','“Thirty years, never seen that.”','binhthuong'],
+ 'SAM':['Rushed, honest, knows all the gossip','“Hurry, twelve more orders!”','lolang'],
+ 'NINA':['Curious, never stops asking why','“But why, though?”','ngacnhien'],
+ 'DON':['Stingy, proud, hates being outsmarted','“Waste of money! Forget it!”','tucgian'],
+ 'MS. HANNAH':['Meticulous, cold, trusts only numbers','“Where’s the data?”','binhthuong'],
+ 'LILY':['Loud, trend-chasing, films everything','“Hey guuuys!”','vui'],
+ 'GRANDPA BILL':['Old-school, grumpy, hard to convince','“Back in my day…”','tucgian'],
+ 'DUKE':['Easygoing, loves a bet, talks loud','“Bet you a coffee?”','dacy'],
+ 'MIA':['Quiet, observant, always right','“…wait, we got played.”','binhthuong'],
 };
 NHAN_VAT.forEach(nv=>{ const t=TINH[nv.ten]; nv.tinh=t[0]; nv.cau=t[1]; nv.mac=t[2]; });

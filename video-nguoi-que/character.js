@@ -1,7 +1,7 @@
 // Bộ vẽ nhân vật người que bằng canvas 2D. Đơn vị: D = đường kính đầu.
 const VIEN = '#271927';
 const BIEU_CAM = ['binhthuong','vui','dacy','ngacnhien','lolang','tucgian'];
-const TEN_BC = {binhthuong:'Bình thường',vui:'Vui',dacy:'Đắc ý',ngacnhien:'Ngạc nhiên',lolang:'Lo lắng',tucgian:'Tức giận'};
+const TEN_BC = {binhthuong:'Neutral',vui:'Happy',dacy:'Smug',ngacnhien:'Surprised',lolang:'Worried',tucgian:'Angry'};
 
 function may(c, x, y, dai, nghieng, day) { // lông mày thuôn hai đầu
   c.save(); c.translate(x, y); c.rotate(nghieng);
