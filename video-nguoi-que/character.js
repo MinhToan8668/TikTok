@@ -66,7 +66,7 @@ function veDau(c, nv, bc) { // tâm đầu ở (0,0), R = 0.5
   g.addColorStop(0,'#ffffff'); g.addColorStop(0.62,'#f6f1ee'); g.addColorStop(1,'#cfc3cf');
   c.beginPath(); c.arc(0,0,0.5,0,7); c.fillStyle = g; c.fill();
   if (nv.ma) { c.fillStyle='rgba(240,120,120,.28)'; c.beginPath(); c.ellipse(-0.31,0.12,0.075,0.05,0,0,7); c.ellipse(0.31,0.12,0.075,0.05,0,0,7); c.fill(); }
-  veMat(c, bc);
+  c.save(); c.scale(1.16,1.16); veMat(c, bc); c.restore(); // mắt mày to hơn cho đậm nét
   if (nv.toc) nv.toc(c, bc);
 }
 
