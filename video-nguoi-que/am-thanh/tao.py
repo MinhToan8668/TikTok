@@ -1,9 +1,15 @@
 """Tổng hợp nhạc nền + hiệu ứng âm thanh cho video 01 bằng numpy (không dùng mẫu thu sẵn).
 Chạy: python3 tao.py  → ghi nhac.wav, sfx.wav trong thư mục out/ cạnh video.
 Mốc thời gian khớp bảng CANH trong phim01.js; đổi cảnh thì sửa danh sách CUES bên dưới."""
-import numpy as np, wave, os
+import numpy as np, wave, os, re, json
 
-SR, T = 44100, 69.8
+SR = 44100
+# Các mốc trong file này viết theo bản dựng gốc (CU). Nếu có ../moc.js từ giong.py thì dồn theo mốc mới.
+CU = [0, 4.6, 10.0, 15.6, 25.6, 28.6, 32.0, 40.4, 44.6, 52.4, 62.6, 64.6, 69.8]
+_m = re.search(r'window\.MOC = (\[[^\]]*\])', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'moc.js'), encoding='utf-8').read())
+MOI = json.loads(_m.group(1)) if _m else CU
+def doi(t): return float(np.interp(t, CU, MOI))
+T = MOI[-1]
 N = int(SR * T)
 rng = np.random.default_rng(7)
 
@@ -14,7 +20,7 @@ def loc(x, lo, hi):
     return np.fft.irfft(X, len(x))
 def on(dur, lo=20, hi=18000): return loc(rng.standard_normal(int(SR * dur)), lo, hi)
 def dat(buf, t0, x, am=1.0, pan=0.0):
-    i = int(t0 * SR)
+    i = int(doi(t0) * SR)
     if i >= N or i < 0: return
     x = x[: N - i]; l, r = np.sqrt((1 - pan) / 2), np.sqrt((1 + pan) / 2)
     buf[i:i + len(x), 0] += x * am * l * 1.414; buf[i:i + len(x), 1] += x * am * r * 1.414
@@ -62,8 +68,8 @@ doan(0.0, 28.5, [Dm, Dm, Bb, A], 'nhun')                              # mở đ�
 for i, m in enumerate([62, 65, 69, 67, 65, 62, 60, 62]): dat(nhac, 4.6 + i * P * 1.5 + 9.3, marimba(m + 12, 0.9), 0.2)
 doan(28.6, 44.5, [Dm, Dm, Gm, A], 'cang')                             # căng dần
 dat(nhac, 28.6, dem([38, 45, 50], 16.0, 3.0), 0.16)
-dat(nhac, 44.6, dem([46, 53, 58, 62], 6.7, 4.5), 0.3)                 # dâng lên rồi cắt
-for i in range(22): dat(nhac, 46.5 + i * 0.21, marimba(58 + (i % 3) * 5, 0.3), 0.04 + i * 0.008)
+dat(nhac, 44.6, dem([46, 53, 58, 62], 6.7, 4.5), 0.035)                 # dâng lên rồi cắt
+for i in range(8): dat(nhac, 44.8 + i * 0.84, kalimba(58 + (i % 3) * 5, 0.8), 0.07)
 # 51.3 → 52.4 im lặng: "the room goes silent"
 doan(52.4, 62.5, [F, C, Dm, Bb], 'nhe')                               # giải thích, nhẹ
 doan(62.6, 68.1, [F, C, Bb, C], 'nhun', 1.1)                          # kết, giọng trưởng
@@ -116,7 +122,7 @@ for i in range(12): dat(sfx, 28.9 + i * 0.24, phan(0.2), 0.3, -0.2)             
 for i in range(6): dat(sfx, 32.2 + i * 0.36, buoc(), 0.5, 0.5 - i * 0.12)                                         # 7: bước vào
 for i in range(10): dat(sfx, 35.4 + i * 0.31, go(0.05, 1500 if i % 2 else 1200), 0.1)                             #    đồng hồ tích tắc
 dat(sfx, 40.4, trong(), 0.7); dat(sfx, 40.9, hoi(1.4), 0.3); dat(sfx, 42.6, hoi(1.2), 0.22)                       # 8: tím mặt
-dat(sfx, 47.4, vut(1.6, 0.6), 0.6)                                                                                # 9: bay lên
+dat(sfx, 47.4, vut(1.6, 0.6), 0.3)                                                                                # 9: bay lên
 for i in range(30): dat(sfx, 52.7 + i * 0.09, bip(1100 + (i % 5) * 90), 0.1, (i % 7 - 3) * 0.2)                   # 10: chấm đạn
 dat(sfx, 55.5, dong_co(7.0, 70, 12), 0.3); dat(sfx, 57.2, chuong(), 0.3, 0.3)
 dat(sfx, 58.3, no(1.0), 0.45, -0.3); dat(sfx, 58.6, roi(2.2), 0.4, -0.3); dat(sfx, 60.2, coi(), 0.3)
