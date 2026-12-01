@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#111"><canvas id="cv" width="2400" height="1560"></canvas>
+<script src="character.js"></script><script src="characters.js"></script><script>
+const cv=document.getElementById('cv'), c=cv.getContext('2d'), W=2400, H=1560;
+const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#f6efe2'); g.addColorStop(1,'#eadfcd'); c.fillStyle=g; c.fillRect(0,0,W,H);
+c.fillStyle='#271927'; c.font='800 44px sans-serif'; c.fillText('BẢNG NHÂN VẬT — BẢN THỬ 1',60,78);
+c.font='400 24px sans-serif'; c.fillStyle='#6b5d68'; c.fillText('Người que 2D vẽ bằng code canvas · cao 3,2 đầu · viền #271927 dày ở đáy · mí sụp mặc định · 6 biểu cảm mỗi người',60,118);
+const cw=(W-120)/5;
+NHAN_VAT.forEach((nv,i)=>{
+  const x0=60+i*cw, cx=x0+cw/2;
+  c.fillStyle='rgba(255,255,255,.5)'; c.beginPath(); c.roundRect(x0+10,150,cw-20,H-180,22); c.fill();
+  const sd=c.createLinearGradient(0,800,0,880); sd.addColorStop(0,'rgba(190,170,150,0)'); sd.addColorStop(1,'rgba(190,170,150,.35)'); c.fillStyle=sd; c.fillRect(x0+10,800,cw-20,80);
+  veNguoi(c,nv,cx,850,205,'binhthuong');
+  c.textAlign='center'; c.fillStyle='#271927'; c.font='800 34px sans-serif'; c.fillText(nv.ten,cx,935);
+  c.font='400 22px sans-serif'; c.fillStyle='#6b5d68'; c.fillText(nv.nghe,cx,968); c.fillText('Dáng: '+nv.dang,cx,996);
+  BIEU_CAM.forEach((bc,j)=>{
+    const hx=x0+cw/2+((j%3)-1)*146, hy=1130+Math.floor(j/3)*230, D=118;
+    c.save(); c.translate(hx,hy); c.scale(D,D); veDau(c,nv,bc); c.restore();
+    c.font='400 20px sans-serif'; c.fillStyle='#6b5d68'; c.fillText(TEN_BC[bc],hx,hy+108);
+  });
+  c.textAlign='left';
+});
+</script>
