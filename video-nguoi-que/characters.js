@@ -13,7 +13,7 @@ const NHAN_VAT = [
    tay:[{k:[-0.62,1.15],b:[-0.5,1.42]},{k:[0.75,1.1],b:[0.72,0.72]}],
    cam(c){ c.save(); c.translate(0.72,0.62); c.rotate(0.12); c.beginPath(); c.roundRect(-0.075,-0.13,0.15,0.26,0.03); c.fillStyle='#2b2430'; c.fill(); c.lineWidth=0.02; c.strokeStyle=VIEN; c.stroke(); c.fillStyle='#7ad7ff'; c.fillRect(-0.05,-0.1,0.1,0.18); c.restore(); } },
 
- { ten:'CHỊ VY', nghe:'Chủ shop online · 30 tuổi', dang:'gầy · 0.6D', rong:0.62, ao:['#ff7a59','#c94a35'], ma:true,
+ { ten:'CHỊ NGỌC', nghe:'Chủ shop online · 30 tuổi', dang:'gầy · 0.6D', rong:0.62, ao:['#ff7a59','#c94a35'], ma:true,
    tocSau(c){ to(c,()=>{ c.arc(0.02,-0.62,0.19,0,7); },'#6b3a2a'); },
    toc(c){ to(c,()=>{ c.moveTo(-0.52,0.12); c.quadraticCurveTo(-0.62,-0.5,-0.05,-0.57); c.quadraticCurveTo(0.6,-0.55,0.52,0.12); c.quadraticCurveTo(0.46,-0.12,0.36,-0.26); c.quadraticCurveTo(0.0,-0.22,-0.22,-0.4); c.quadraticCurveTo(-0.42,-0.2,-0.52,0.12); },'#6b3a2a');
      soi(c,[[-0.2,-0.5,0.1,-0.4,0.34,-0.34],[-0.36,-0.4,-0.44,-0.2,-0.47,-0.02],[0.3,-0.48,0.42,-0.3,0.46,-0.1]],'rgba(255,220,180,.35)'); },
@@ -130,7 +130,7 @@ const NHAN_VAT = [
 // Tính cách: mac = biểu cảm mặc định khi đứng yên, cau = câu cửa miệng
 const TINH = {
  'BẢO':['Háo hức, cả tin, thấy gì cũng muốn thử','“Cái này chắc viral nè!”','vui'],
- 'CHỊ VY':['Tháo vát, tính toán từng đồng','“Lời bao nhiêu đã?”','dacy'],
+ 'CHỊ NGỌC':['Tháo vát, tính toán từng đồng','“Lời bao nhiêu đã?”','dacy'],
  'THẦY KHOA':['Điềm tĩnh, thích giảng giải, hay đố ngược','“Thử nghĩ ngược lại coi.”','binhthuong'],
  'BÀ SÁU':['Nhiều chuyện, đa nghi, thương con nít','“Tao bán 30 năm chưa thấy ai làm vậy.”','binhthuong'],
  'ANH TÂM':['Vội, thật thà, biết hết chuyện trong xóm','“Lẹ lẹ, còn 12 đơn nữa!”','lolang'],

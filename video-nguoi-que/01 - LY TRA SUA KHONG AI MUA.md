@@ -11,7 +11,7 @@ chọn gói đắt, thêm vào thì 84%.
 Một chủ quán thêm vào thực đơn một ly trà sữa không ai mua, và tháng đó lời gấp đôi.
 
 **2. Bối cảnh**
-Chuyện là quán chị Vy chỉ có hai cỡ: nhỏ hai lăm nghìn, lớn bốn lăm nghìn.
+Chuyện là quán chị Ngọc chỉ có hai cỡ: nhỏ hai lăm nghìn, lớn bốn lăm nghìn.
 Mười khách thì tám người chọn ly nhỏ. Bán mỏi tay mà cuối tháng vẫn chẳng dư đồng nào.
 
 **3. Người nghi ngờ**
@@ -20,7 +20,7 @@ Anh Đạt quán bên nghe được, cười sặc cà phê:
 — Vừa mà gần bằng giá lớn, ai ngu mà mua?
 
 **4. Leo thang**
-Chị Vy vẫn viết thêm một dòng lên bảng.
+Chị Ngọc vẫn viết thêm một dòng lên bảng.
 Hôm sau, Bảo đứng nhìn bảng giá một hồi rồi gọi ly lớn. Linh cũng ly lớn. Tới ông Ba khó tính nhất xóm cũng ly lớn.
 Hết tháng, cô Hạnh bấm máy tính ba lần vẫn ra một con số: lời gấp đôi.
 Còn ly cỡ vừa? Cả tháng không bán được ly nào.
@@ -39,7 +39,7 @@ Còn bé Na thì đứng trước tủ bánh hỏi mẹ: sao cái bánh nhỏ x�
 
 | Nhân vật | Vai trong video | Biểu cảm chính |
 |---|---|---|
-| Chị Vy | Chủ quán, nhân vật chính | lo lắng → đắc ý |
+| Chị Ngọc | Chủ quán, nhân vật chính | lo lắng → đắc ý |
 | Thầy Khoa | Người đưa ra ý lạ | bình thường |
 | Anh Đạt | Người chế giễu, cuối cùng bắt chước | tức giận → ngạc nhiên |
 | Bảo, Linh, Ông Ba | Ba lượt khách gọi ly lớn | vui / vui / tức giận |
