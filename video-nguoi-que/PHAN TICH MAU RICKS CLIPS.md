@@ -99,3 +99,20 @@ Công thức đúng:
 
 Ba kịch bản cũ của mình thiếu mục 1, 3, 6, 7: không có nguyên lý nhìn thấy được, không có đối thủ
 làm bản hoàn hảo, giải thích dài, kết bằng ý thông minh chứ không bằng sự việc.
+
+## 8. So hai phim đã làm với mẫu: bối cảnh, lời, tốc độ (2026-12-02)
+
+Nguồn: 5 video mẫu ở trên + bản đo 20 short trong `.claude/skills/cartoon-3d-short/references/` (STYLE_BIBLE.md, reports/motion.md)
++ số đo hai giọng đọc của mình (`twist/work/tu06.json`, `tu07.json`).
+
+| Mục | Mẫu | Phim 06 / 07 của mình | Việc phải đổi |
+|---|---|---|---|
+| Tốc độ đọc | 3,3–3,7 từ/giây (trung vị 3,7) | 2,58 / 2,62 từ/giây | giọng nhanh hơn khoảng 35% |
+| Khoảng nghỉ giữa câu | tổng dưới 1 giây cả video | 17,8 / 18,0 giây (38 lần nghỉ trên 0,25 s) | cắt khoảng lặng còn ~0,12 s |
+| Độ dài | 60–66 s với 210–235 từ | 88 s (226 từ) / 96 s (251 từ) | lời ≤ 220 từ, đích 60–65 s |
+| Nguyên lý | vật lý, hậu quả thấy được (gãy, sập, nổ, đâm) | 06: có cú đâm; 07: tâm lý, kết bằng một tờ khiếu nại | chọn nguyên lý vật lý có cú kết nhìn thấy |
+| Bối cảnh | nghề và thời cụ thể, có nguy hiểm: đường sắt, công viên, đồn lính, miền Tây | thị trấn / sảnh văn phòng chung chung | chỗ có gió, nước, lửa, độ cao; được mất là mạng sống hoặc cả gia sản |
+| Cắt cảnh | gần như không cắt cứng; chuyển bằng máy quay | chớp trắng mỗi lần đổi nơi | bám theo vật, lia nhanh, bay xuyên |
+| Máy quay | chỉ ~10% khung đứng yên; cú chuyển ~23 khung, vào ra đều; đẩy vào liên tục; 3 lần nghiêng mỗi 10 s | giữ một khung 8–10 s, trôi chậm | mỗi 2–3 s một cú chuyển, thêm nghiêng |
+| Nhân vật lúc đứng yên | đứng im hẳn; đổi nét mặt tức thì, trước chữ 0–3 khung | lúc nào cũng nhún nhẹ | bỏ nhún, chỉ diễn khi có việc |
+| Ánh sáng | đổi theo nhịp truyện: trưa → hoàng hôn → xanh đêm lúc giải thích | gần như một kiểu suốt phim | ba kiểu ánh sáng mỗi phim |
