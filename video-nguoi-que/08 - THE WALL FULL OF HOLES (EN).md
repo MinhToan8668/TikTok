@@ -1,7 +1,7 @@
 # 08 — The wall full of holes (chờ duyệt)
 
 Truyện ngụ ngôn kiểu Ricks Clips quanh một nguyên lý vật lý: **tường đặc hứng trọn sức gió như cánh buồm,
-tường có khe thì gió lọt qua**. 214 từ, đích 60–62 giây ở 3,5 từ/giây.
+tường có khe thì gió lọt qua**. 224 từ, đích khoảng 64 giây ở 3,5 từ/giây.
 
 Có thật: tường đá xếp khan không vữa ở quần đảo Aran (Ireland) nổi tiếng vì đầy khe hở; lời giải thích "khe cho gió
 lọt qua" là cách giải thích phổ biến trong sách báo du lịch và di sản, mình chưa tìm thấy nghiên cứu đo đạc riêng cho
