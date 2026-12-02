@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><title>Twist Everything — avatar và banner (phong cách mới)</title>
+<style>body{margin:0;background:#222}canvas{display:block;margin:10px}</style>
+<canvas id="avatar" width="800" height="800"></canvas><canvas id="banner" width="2560" height="1440"></canvas>
+<script type="module">
+// Avatar 800×800 và banner 2560×1440, vẽ bằng chính dàn nhân vật của phim (web/toon.js). Chạy: node chup.mjs
+import * as T from '../web/toon.js';
+const MUC = '#241726', KEM = '#fff6dc', VANG = '#ffd23a';
+const ve = (who, o = {}) => { const c = document.createElement('canvas'); c.width = 600; c.height = 1000; T.nguoi(new T.Pen(c.getContext('2d')), who, { seed: 3, ...o }); return c; };
+const dat = (g, c, x, chan, cao, lat = false) => { const k = cao / 1000; g.save(); g.translate(x, chan); g.scale(lat ? -k : k, k); g.drawImage(c, -300, -975); g.restore(); };
+const bong = (g, x, y, r) => { g.fillStyle = '#24172633'; g.beginPath(); g.ellipse(x, y, r, r * 0.22, 0, 0, 7); g.fill(); };
+{ // ---------- avatar: một gương mặt đang nhếch mép trên nền vàng ----------
+  const g = document.getElementById('avatar').getContext('2d'), W = 800;
+  g.fillStyle = VANG; g.fillRect(0, 0, W, W);
+  g.strokeStyle = '#ffffff55'; g.lineWidth = 46; for (let i = -2; i < 10; i++) { g.beginPath(); g.moveTo(i * 150, -20); g.lineTo(i * 150 - 320, W + 20); g.stroke(); }
+  const c = ve('tom', { seed: 12, expr: 'smirk', look: 0.5, headTilt: 5 });
+  g.save(); g.translate(W / 2 + 10, W / 2 + 40); g.scale(2.3, 2.3); g.drawImage(c, -300, -395); g.restore();
+}
+{ // ---------- banner: vùng an toàn 1546×423 ở giữa chứa tên, khẩu hiệu và sáu nhân vật chính ----------
+  const g = document.getElementById('banner').getContext('2d'), W = 2560, H = 1440, DAT = 930;
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#3f86dc'); sky.addColorStop(0.62, '#cfe4f6'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#ffffff'; for (const [x, y, s] of [[300, 300, 1.5], [1150, 210, 1.1], [2050, 330, 1.6], [760, 520, 0.8], [1750, 150, 0.9]]) { g.beginPath(); for (const [dx, dy, r] of [[-70, 8, 34], [-30, -14, 46], [22, -6, 40], [64, 10, 30]]) g.ellipse(x + dx * s, y + dy * s, r * s, r * s, 0, 0, 7); g.rect(x - 100 * s, y + 8 * s, 192 * s, 32 * s); g.fill(); }
+  // dãy nhà phía xa
+  const mau = ['#e8d6b0', '#d9a98a', '#b8c4cf', '#d6c0d2', '#bcd0b0', '#e6c38c']; let x = -40, i = 0;
+  while (x < W) { const w = 150 + (i * 53) % 120, h = 190 + (i * 97) % 230; g.fillStyle = mau[i % 6]; g.fillRect(x, DAT - h, w, h); g.lineWidth = 6; g.strokeStyle = MUC; g.strokeRect(x, DAT - h, w, h);
+    g.fillStyle = '#6f93b4'; for (let r = 0; r < Math.floor((h - 90) / 70); r++) for (let k = 0; k < Math.floor(w / 62); k++) { g.fillRect(x + 20 + k * 58, DAT - h + 26 + r * 70, 34, 44); g.strokeRect(x + 20 + k * 58, DAT - h + 26 + r * 70, 34, 44); } x += w; i++; }
+  g.fillStyle = '#ffffff66'; g.fillRect(0, 0, W, DAT);
+  g.fillStyle = '#5b5d68'; g.fillRect(0, DAT, W, H - DAT); g.strokeStyle = MUC; g.lineWidth = 8; g.beginPath(); g.moveTo(0, DAT); g.lineTo(W, DAT); g.stroke();
+  g.fillStyle = '#f2c531'; for (let k = 0; k < 12; k++) g.fillRect(40 + k * 220, DAT + 250, 120, 14);
+  // nhân vật: hai nhóm hai bên tên kênh (trong vùng an toàn), thêm người ở rìa cho màn hình lớn
+  const N = [['cole', { expr: 'grin', R: 'lift', prop: 'wrench' }, 610, 330], ['hannah', { seed: 21, expr: 'smile', L: 'hip' }, 760, 310], ['jan', { expr: 'smirk', R: 'hold', prop: 'watch' }, 900, 320],
+    ['eng', { seed: 81, expr: 'grin', R: 'up', prop: 'roll' }, 1670, 320], ['lily', { seed: 11, expr: 'happy', R: 'wave' }, 1810, 300], ['tenant', { seed: 61, expr: 'stern', R: 'hold', prop: 'paper' }, 1950, 330],
+    ['mae', { seed: 13, expr: 'smile' }, 330, 360], ['ruby', { seed: 15, expr: 'happy', L: 'up', R: 'up' }, 190, 250], ['duke', { seed: 31, expr: 'laugh', L: 'belly' }, 70, 370],
+    ['don', { seed: 22, expr: 'smirk', R: 'hold', prop: 'clip' }, 2230, 360], ['mia', { seed: 17, expr: 'happy', R: 'up' }, 2370, 250], ['bill', { seed: 41, expr: 'squint' }, 2490, 360]];
+  for (const [who, o, px, cao] of N) { bong(g, px, DAT + 6, cao * 0.2); dat(g, ve(who, o), px, DAT + 4, cao); }
+  // tên kênh + khẩu hiệu
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const chu = (s, y, cỡ, to) => { g.font = `900 ${cỡ}px Inter, Arial, sans-serif`; g.lineWidth = cỡ * 0.26; g.strokeStyle = MUC; g.strokeText(s, W / 2, y); g.fillStyle = to; g.fillText(s, W / 2, y); };
+  g.save(); g.translate(W / 2, 690); g.rotate(-0.03); g.translate(-W / 2, -690); chu('TWIST', 640, 150, VANG); chu('EVERYTHING', 760, 96, KEM); g.restore();
+  const cau = 'Every story has a twist'; g.font = '800 40px Inter, Arial, sans-serif'; const r = g.measureText(cau).width + 70; g.fillStyle = MUC; g.beginPath(); g.roundRect(W / 2 - r / 2, 846, r, 64, 32); g.fill(); g.fillStyle = KEM; g.fillText(cau, W / 2, 880);
+}
+document.fonts.ready.then(() => { window.XONG = true; });
+</script>
