@@ -18,6 +18,10 @@ export const DAN = {
   mia: { top: "#f2c14e", pants: "#5a7fc2", skin: SKIN, hair: "#8a5a2a", dress: "#f2c14e", kid: true },
   ruby: { top: "#7b5ac9", pants: "#3b3f52", skin: "#ecd0b6", cap: "#e2453c", kid: true },
   mae: { top: "#9a86b8", pants: "#5a5068", skin: "#f3d6bb", hair: "#dcd8d0", glasses: true, dress: "#9a86b8", stout: true },
+  jan: { top: "#6f8fa8", pants: "#56708a", skin: "#f5c9a0", cap: "#3f5a72", moustache: "#5a4030", shoes: "#3a2a22" },
+  eng: { top: "#f1ede2", pants: "#3b4660", skin: SKIN, tie: "#c0353a", hardhat: "#f4f4f0", glasses: true, stout: true, shoes: "#1f1a1a" },
+  owner: { top: "#3f5a48", pants: "#2f4438", skin: "#ecd0b6", suit: true, tie: "#d9a441", hair: "#8a8a92", moustache: "#8a8a92", stout: true, shoes: "#1f1a1a" },
+  tenant: { top: "#3a3a48", pants: "#2c2c38", skin: "#c99067", suit: true, tie: "#7b5ac9", hair: "#1e1714", shoes: "#1f1a1a" },
   tom: { top: "#5d8a3a", pants: "#3b3f52", skin: "#f5c9a0", hair: "#3b2a20" },
 };
 const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm + vành + gân giữa
@@ -75,6 +79,11 @@ export const nguoi = (p, key, opts = {}) => {
   const drawProp = (hx, hy, side) => {
     if (prop === "wrench") { const a = [hx - side * 4 * u, hy + 10 * u], b = [hx + side * 10 * u, hy - 58 * u]; p.band([a, b], "#aeb6bf", 6 * u, 1.6 * u, "round"); p.ell(b[0], b[1] - 6 * u, 11 * u, 11 * u, "#aeb6bf", 1.8 * u); p.poly([[b[0] - 5 * u, b[1] - 20 * u], [b[0] + 5 * u, b[1] - 20 * u], [b[0] + 4 * u, b[1] - 6 * u], [b[0] - 4 * u, b[1] - 6 * u]], "#00000000", 0); p.ell(b[0], b[1] - 12 * u, 4.5 * u, 6 * u, skin === "x" ? skin : "#f7f1e6", 0); }
     if (prop === "brush") { const a = [hx + 16 * u, hy - 26 * u], b = [hx - 96 * u, sole - 12 * u]; p.band([a, b], "#c9a070", 5 * u, 1.5 * u, "round"); p.poly([[b[0] - 30 * u, b[1] - 6 * u], [b[0] + 26 * u, b[1] - 12 * u], [b[0] + 30 * u, b[1] + 6 * u], [b[0] - 26 * u, b[1] + 12 * u]], "#3f6fb5", 1.8 * u); for (let i = -3; i <= 3; i++) p.stroke([[b[0] + i * 8 * u, b[1] + 6 * u], [b[0] + i * 9 * u - 3 * u, b[1] + 20 * u]], 2.2 * u, "#f4efe2"); }
+    if (prop === "watch") { p.ell(hx, hy - 16 * u, 15 * u, 15 * u, "#e8c45a", 2 * u); p.ell(hx, hy - 16 * u, 11 * u, 11 * u, "#fbfaf2", 1.2 * u); p.stroke([[hx, hy - 16 * u], [hx + 6 * u, hy - 23 * u]], 1.8 * u, "#c0353a"); p.poly(rrect(hx - 3 * u, hy - 36 * u, hx + 3 * u, hy - 30 * u, 1 * u), "#e8c45a", 1.2 * u); }
+    if (prop === "driver") { const b = [hx + side * 6 * u, hy - 50 * u]; p.band([[hx, hy + 4 * u], [hx + side * 3 * u, hy - 20 * u]], "#d2372f", 8 * u, 1.6 * u, "round"); p.band([[hx + side * 3 * u, hy - 20 * u], b], "#aeb6bf", 3 * u, 1.2 * u); }
+    if (prop === "roll") { p.band([[hx - 30 * u, hy + 6 * u], [hx + 34 * u, hy - 10 * u]], "#dfe9f5", 13 * u, 1.8 * u, "round"); p.ell(hx + 34 * u, hy - 10 * u, 4 * u, 6.5 * u, "#7fa8d8", 1.2 * u); }
+    if (prop === "paper") { const r = rrect(hx - 18 * u, hy - 44 * u, hx + 18 * u, hy + 6 * u, 2 * u); p.poly(r, "#fbfaf2", 1.8 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 12 * u, hy - 22 * u + i * 7 * u], [hx + 12 * u, hy - 22 * u + i * 7 * u]], 1.4 * u, "#8e8878"); p.band([[hx - 12 * u, hy - 34 * u], [hx + 12 * u, hy - 34 * u]], "#d2372f", 7 * u, 0); }
+    if (prop === "case") { const r = rrect(hx - 22 * u, hy + 4 * u, hx + 22 * u, hy + 38 * u, 4 * u); p.poly(r, "#6a4428", 1.8 * u); p.stroke([[hx - 8 * u, hy + 4 * u], [hx - 8 * u, hy - 3 * u], [hx + 8 * u, hy - 3 * u], [hx + 8 * u, hy + 4 * u]], 2.4 * u); p.dot(hx, hy + 20 * u, 2.4 * u, "#e8c45a"); }
     if (prop === "clip") { const r = rrect(hx - 20 * u, hy - 34 * u, hx + 20 * u, hy + 22 * u, 3 * u); p.poly(r, "#8a5a34", 1.8 * u); p.poly(rrect(hx - 16 * u, hy - 28 * u, hx + 16 * u, hy + 18 * u, 2 * u), "#fbfaf2", 1.2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 11 * u, hy - 18 * u + i * 9 * u], [hx + 11 * u, hy - 18 * u + i * 9 * u]], 1.4 * u, "#8e8878"); p.poly(rrect(hx - 7 * u, hy - 38 * u, hx + 7 * u, hy - 30 * u, 2 * u), "#aeb6bf", 1.2 * u); }
     if (prop === "phone") { p.poly(rrect(hx - 9 * u, hy - 30 * u, hx + 9 * u, hy + 6 * u, 3 * u), "#22242c", 1.4 * u); p.poly(rrect(hx - 6.5 * u, hy - 26 * u, hx + 6.5 * u, hy + 1 * u, 1.5 * u), "#9fd4ff", 0); }
     if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
