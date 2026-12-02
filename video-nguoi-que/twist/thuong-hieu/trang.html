@@ -15,23 +15,63 @@ const bong = (g, x, y, r) => { g.fillStyle = '#24172633'; g.beginPath(); g.ellip
   const c = ve('tom', { seed: 12, expr: 'smirk', look: 0.5, headTilt: 5 });
   g.save(); g.translate(W / 2 + 10, W / 2 + 40); g.scale(2.3, 2.3); g.drawImage(c, -300, -395); g.restore();
 }
-{ // ---------- banner: vùng an toàn 1546×423 ở giữa chứa tên, khẩu hiệu và sáu nhân vật chính ----------
+{ // ---------- banner: vùng an toàn 1546×423 ở giữa chứa tên, khẩu hiệu và sáu nhân vật chính; phần còn lại kín người, xe, nhà ----------
   const g = document.getElementById('banner').getContext('2d'), W = 2560, H = 1440, DAT = 930;
   const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#3f86dc'); sky.addColorStop(0.62, '#cfe4f6'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#ffffff'; for (const [x, y, s] of [[300, 300, 1.5], [1150, 210, 1.1], [2050, 330, 1.6], [760, 520, 0.8], [1750, 150, 0.9]]) { g.beginPath(); for (const [dx, dy, r] of [[-70, 8, 34], [-30, -14, 46], [22, -6, 40], [64, 10, 30]]) g.ellipse(x + dx * s, y + dy * s, r * s, r * s, 0, 0, 7); g.rect(x - 100 * s, y + 8 * s, 192 * s, 32 * s); g.fill(); }
-  // dãy nhà phía xa
-  const mau = ['#e8d6b0', '#d9a98a', '#b8c4cf', '#d6c0d2', '#bcd0b0', '#e6c38c']; let x = -40, i = 0;
-  while (x < W) { const w = 150 + (i * 53) % 120, h = 190 + (i * 97) % 230; g.fillStyle = mau[i % 6]; g.fillRect(x, DAT - h, w, h); g.lineWidth = 6; g.strokeStyle = MUC; g.strokeRect(x, DAT - h, w, h);
-    g.fillStyle = '#6f93b4'; for (let r = 0; r < Math.floor((h - 90) / 70); r++) for (let k = 0; k < Math.floor(w / 62); k++) { g.fillRect(x + 20 + k * 58, DAT - h + 26 + r * 70, 34, 44); g.strokeRect(x + 20 + k * 58, DAT - h + 26 + r * 70, 34, 44); } x += w; i++; }
-  g.fillStyle = '#ffffff66'; g.fillRect(0, 0, W, DAT);
-  g.fillStyle = '#5b5d68'; g.fillRect(0, DAT, W, H - DAT); g.strokeStyle = MUC; g.lineWidth = 8; g.beginPath(); g.moveTo(0, DAT); g.lineTo(W, DAT); g.stroke();
-  g.fillStyle = '#f2c531'; for (let k = 0; k < 12; k++) g.fillRect(40 + k * 220, DAT + 250, 120, 14);
-  // nhân vật: hai nhóm hai bên tên kênh (trong vùng an toàn), thêm người ở rìa cho màn hình lớn
-  const N = [['cole', { expr: 'grin', R: 'lift', prop: 'wrench' }, 610, 330], ['hannah', { seed: 21, expr: 'smile', L: 'hip' }, 760, 310], ['jan', { expr: 'smirk', R: 'hold', prop: 'watch' }, 900, 320],
-    ['eng', { seed: 81, expr: 'grin', R: 'up', prop: 'roll' }, 1670, 320], ['lily', { seed: 11, expr: 'happy', R: 'wave' }, 1810, 300], ['tenant', { seed: 61, expr: 'stern', R: 'hold', prop: 'paper' }, 1950, 330],
-    ['mae', { seed: 13, expr: 'smile' }, 330, 360], ['ruby', { seed: 15, expr: 'happy', L: 'up', R: 'up' }, 190, 250], ['duke', { seed: 31, expr: 'laugh', L: 'belly' }, 70, 370],
-    ['don', { seed: 22, expr: 'smirk', R: 'hold', prop: 'clip' }, 2230, 360], ['mia', { seed: 17, expr: 'happy', R: 'up' }, 2370, 250], ['bill', { seed: 41, expr: 'squint' }, 2490, 360]];
-  for (const [who, o, px, cao] of N) { bong(g, px, DAT + 6, cao * 0.2); dat(g, ve(who, o), px, DAT + 4, cao); }
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  const hop = (x, y, w, h, to, r = 0, lw = 6) => { g.fillStyle = to; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); if (lw) { g.lineWidth = lw; g.strokeStyle = MUC; g.stroke(); } };
+  const tron = (x, y, r, to, lw = 6) => { g.fillStyle = to; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (lw) { g.lineWidth = lw; g.strokeStyle = MUC; g.stroke(); } };
+  // mặt trời, mây, chim, khinh khí cầu, máy bay kéo băng rôn
+  tron(2330, 190, 150, '#fff3b055', 0); tron(2330, 190, 96, '#ffe27a');
+  g.fillStyle = '#ffffff'; for (const [x, y, s] of [[300, 300, 1.5], [1150, 150, 1.1], [1960, 420, 1.3], [760, 470, 0.8], [1640, 110, 0.9], [90, 120, 1.0]]) { g.beginPath(); for (const [dx, dy, r] of [[-70, 8, 34], [-30, -14, 46], [22, -6, 40], [64, 10, 30]]) g.ellipse(x + dx * s, y + dy * s, r * s, r * s, 0, 0, 7); g.rect(x - 100 * s, y + 8 * s, 192 * s, 32 * s); g.fill(); }
+  g.strokeStyle = MUC; g.lineWidth = 6; for (const [x, y, s] of [[520, 150, 1], [590, 190, 0.8], [1420, 300, 0.9], [1500, 260, 1.1], [2080, 120, 0.9], [880, 90, 0.8]]) { g.beginPath(); g.moveTo(x - 26 * s, y - 10 * s); g.quadraticCurveTo(x - 12 * s, y - 22 * s, x, y); g.quadraticCurveTo(x + 12 * s, y - 22 * s, x + 26 * s, y - 10 * s); g.stroke(); }
+  const kkc = (x, y, s, c1, c2, who, o) => { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = MUC; g.lineWidth = 5; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 62, 96); g.lineTo(k * 36, 190); g.stroke(); }
+    g.beginPath(); g.ellipse(0, 0, 120, 132, 0, 0, 7); g.fillStyle = c1; g.fill(); g.save(); g.clip(); g.fillStyle = c2; for (const k of [-2, 0, 2]) g.fillRect(k * 48 - 24, -140, 48, 290); g.restore(); g.lineWidth = 7; g.stroke();
+    g.restore(); dat(g, ve(who, o), x, y + 268 * s, 250 * s); g.save(); g.translate(x, y); g.scale(s, s); hop(-48, 190, 96, 66, '#b5653f', 8); g.restore(); };
+  kkc(430, 250, 1.0, '#e2453c', '#fff6dc', 'ruby', { seed: 15, expr: 'happy', R: 'wave' }); kkc(2010, 210, 0.8, '#7b5ac9', '#ffd23a', 'mia', { seed: 17, expr: 'happy', L: 'up' });
+  { const x = 1280, y = 330; g.strokeStyle = MUC; g.lineWidth = 4; g.beginPath(); g.moveTo(x + 40, y + 6); g.lineTo(x + 190, y + 20); g.stroke();
+    hop(x + 190, y - 22, 580, 84, '#fff6dc', 8); g.fillStyle = '#c8342c'; g.font = '900 46px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('WAIT FOR THE TWIST', x + 480, y + 22);
+    g.fillStyle = '#e9e4d6'; g.beginPath(); g.ellipse(x - 60, y, 110, 30, 0, 0, 7); g.fill(); g.lineWidth = 6; g.stroke(); g.fillStyle = '#c8342c'; g.beginPath(); g.moveTo(x + 30, y - 6); g.lineTo(x + 66, y - 52); g.lineTo(x + 44, y + 4); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x - 80, y + 4); g.lineTo(x - 30, y + 62); g.lineTo(x - 10, y + 8); g.closePath(); g.fill(); g.stroke(); tron(x - 172, y, 12, MUC, 0); hop(x - 130, y - 14, 44, 20, '#9fc4dc', 6, 4); }
+  // dãy nhà: xa (cao, nhạt) rồi gần, cửa sổ có người thò đầu
+  const mau = ['#e8d6b0', '#d9a98a', '#b8c4cf', '#d6c0d2', '#bcd0b0', '#e6c38c'];
+  let x = -60, i = 0; while (x < W) { const w = 170 + (i * 71) % 110, h = 420 + (i * 131) % 260; hop(x, DAT - h, w, h, ['#aebfd6', '#bccbe0', '#a7b8cf'][i % 3], 0, 5); g.fillStyle = '#8fa6c4'; for (let r = 0; r < Math.floor((h - 60) / 64); r++) for (let k = 0; k < Math.floor(w / 56); k++) g.fillRect(x + 18 + k * 52, DAT - h + 22 + r * 64, 28, 38); x += w + 6; i++; }
+  x = -40; i = 0; const cs = [];
+  while (x < W) { const w = 150 + (i * 53) % 120, h = 190 + (i * 97) % 230; hop(x, DAT - h, w, h, mau[i % 6]); hop(x - 8, DAT - h - 18, w + 16, 22, ['#8a4a3a', '#5a6272', '#7a5a48'][i % 3]);
+    for (let r = 0; r < Math.floor((h - 90) / 70); r++) for (let k = 0; k < Math.floor(w / 62); k++) { const wx = x + 20 + k * 58, wy = DAT - h + 26 + r * 70; hop(wx, wy, 34, 44, (i + r + k) % 5 === 0 ? '#f6dc8c' : '#6f93b4', 0, 5); if ((i * 3 + r * 5 + k * 7) % 11 === 0) cs.push([wx + 17, wy + 44]); }
+    if (i % 2 === 0) { hop(x + 14, DAT - 96, w - 28, 28, '#fff6dc', 0, 5); g.fillStyle = '#c8342c'; g.font = '900 20px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(['CAFE', 'BOOKS', 'BAKERY', 'TOYS', 'PIZZA', 'BARBER', 'FLOWERS'][(i / 2) % 7 | 0], x + w / 2, DAT - 81); hop(x + w / 2 - 20, DAT - 62, 40, 62, '#5a3a24', 0, 5); }
+    x += w; i++; }
+  g.fillStyle = '#ffffff55'; g.fillRect(0, 0, W, DAT);
+  const AI = ['tom', 'lily', 'leo', 'nina', 'sam', 'mae', 'bill', 'duke']; cs.forEach(([wx, wy], k) => { if (wx > 980 && wx < 1580) return; g.save(); g.beginPath(); g.rect(wx - 17, wy - 44, 34, 44); g.clip(); dat(g, ve(AI[k % 8], { seed: 10 + k, expr: ['happy', 'grin', 'shock', 'smile'][k % 4] }), wx, wy + 62, 110); g.restore(); });
+  // cây, đèn đường, đèn tín hiệu, biển báo
+  const cay = (cx) => { hop(cx - 8, DAT - 120, 16, 122, '#6a4a32', 0, 5); tron(cx, DAT - 150, 56, '#5c9a3c'); tron(cx + 34, DAT - 190, 38, '#78ad48'); tron(cx - 36, DAT - 176, 34, '#78ad48'); };
+  [30, 470, 1010, 1560, 2110, 2540].forEach(cay);
+  const den = (cx) => { hop(cx - 6, DAT - 300, 12, 302, '#4a4d58', 0, 5); hop(cx - 6, DAT - 300, 70, 12, '#4a4d58', 0, 5); hop(cx + 40, DAT - 292, 44, 18, '#fff3c8', 6, 5); }; [250, 1230, 2290].forEach(den);
+  { const cx = 1440; hop(cx - 7, DAT - 250, 14, 252, '#4a4d58', 0, 5); hop(cx - 28, DAT - 360, 56, 128, '#2b2d36', 8); tron(cx, DAT - 330, 15, '#ff4a3a', 4); tron(cx, DAT - 296, 15, '#5a4a2a', 4); tron(cx, DAT - 262, 15, '#2a4a3a', 4); }
+  const bien = (cx, h, to, chu) => { hop(cx - 4, DAT - h, 8, h, '#b9c0c8', 0, 4); tron(cx, DAT - h - 34, 38, '#fff'); g.lineWidth = 12; g.strokeStyle = to; g.beginPath(); g.arc(cx, DAT - h - 34, 27, 0, 7); g.stroke(); g.fillStyle = MUC; g.font = '900 30px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(chu, cx, DAT - h - 32); };
+  bien(1105, 150, '#d2372f', '30'); bien(2165, 190, '#d2372f', '37'); bien(540, 170, '#2f6fc0', '?');
+  // mặt đường
+  hop(0, DAT - 16, W, 26, '#c9c2b4', 0, 6); g.fillStyle = '#5b5d68'; g.fillRect(0, DAT + 8, W, H - DAT); g.strokeStyle = MUC; g.lineWidth = 8; g.beginPath(); g.moveTo(0, DAT + 8); g.lineTo(W, DAT + 8); g.stroke();
+  g.fillStyle = '#f2c531'; for (let k = 0; k < 13; k++) g.fillRect(-30 + k * 210, DAT + 262, 120, 12);
+  g.fillStyle = '#f1eee4'; for (let k = 0; k < 9; k++) g.fillRect(1090 + k * 44, DAT + 26, 26, 100);
+  // hàng giữa: 18 người trên vỉa hè (sáu người chính nằm trong vùng an toàn, hai bên tên kênh)
+  const D = T.DAN, V = (k, o) => ({ ...D[k], ...o });
+  const N = [['duke', { seed: 31, expr: 'laugh', L: 'belly' }, 70, 370], ['ruby', { seed: 15, expr: 'happy', L: 'up', R: 'up' }, 170, 250], ['mae', { seed: 13, expr: 'smile' }, 300, 350], [V('tom', { top: '#c8342c', hair: '#e8c45a' }), { seed: 12, expr: 'grin', R: 'wave' }, 410, 330],
+    ['cole', { expr: 'grin', R: 'lift', prop: 'wrench' }, 600, 330], ['hannah', { seed: 21, expr: 'smile', L: 'hip' }, 720, 310], ['owner', { seed: 71, expr: 'happy', R: 'thumb' }, 830, 330], ['jan', { expr: 'smirk', R: 'hold', prop: 'watch' }, 940, 320],
+    ['eng', { seed: 81, expr: 'grin', R: 'up', prop: 'roll' }, 1630, 320], ['lily', { seed: 11, expr: 'happy', R: 'wave' }, 1740, 300], ['tenant', { seed: 61, expr: 'stern', R: 'hold', prop: 'paper' }, 1850, 330], ['sam', { seed: 51, expr: 'smile', R: 'hold', prop: 'phone' }, 1960, 320],
+    [V('nina', { top: '#f28a1c' }), { seed: 14, expr: 'happy', L: 'wave' }, 2075, 320], ['don', { seed: 22, expr: 'smirk', R: 'hold', prop: 'clip' }, 2210, 360], ['mia', { seed: 17, expr: 'happy', R: 'up' }, 2330, 250], ['bill', { seed: 41, expr: 'squint' }, 2420, 350], [V('lily', { dress: '#5aa0d0', top: '#5aa0d0', hair: '#1e1714' }), { seed: 19, expr: 'grin' }, 2510, 320]];
+  for (const [who, o, px, cao] of N) { bong(g, px, DAT + 8, cao * 0.2); dat(g, ve(who, o), px, DAT + 6, cao); }
+  // xe trên đường
+  const banh = (cx, cy, r) => { tron(cx, cy, r, '#26262c', 7); tron(cx, cy, r * 0.42, '#b9c0c8', 4); };
+  const xeBuyt = (x0, y) => { hop(x0, y - 190, 560, 170, '#3f7fc8', 22, 8); hop(x0, y - 96, 560, 26, '#f1eee4', 0, 6); const tx = ['sam', 'lily', 'mae', 'tom', 'nina']; for (let k = 0; k < 5; k++) { const wx = x0 + 34 + k * 102; hop(wx, y - 172, 84, 66, '#bfe3f2', 8, 6); g.save(); g.beginPath(); g.rect(wx, y - 172, 84, 66); g.clip(); dat(g, ve(tx[k], { seed: 40 + k, expr: k % 2 ? 'smile' : 'happy' }), wx + 42, y - 40, 215); g.restore(); } banh(x0 + 110, y - 14, 42); banh(x0 + 440, y - 14, 42); hop(x0 + 540, y - 66, 26, 22, '#fff6c8', 6, 5); };
+  const xeCon = (x0, y, to, who, o, taxi) => { g.fillStyle = to; g.beginPath(); g.moveTo(x0, y - 34); g.lineTo(x0 + 8, y - 96); g.lineTo(x0 + 92, y - 108); g.lineTo(x0 + 130, y - 168); g.lineTo(x0 + 262, y - 168); g.lineTo(x0 + 312, y - 104); g.lineTo(x0 + 372, y - 92); g.lineTo(x0 + 378, y - 34); g.closePath(); g.fill(); g.lineWidth = 8; g.strokeStyle = MUC; g.stroke();
+    g.save(); g.beginPath(); g.moveTo(x0 + 142, y - 154); g.lineTo(x0 + 254, y - 154); g.lineTo(x0 + 290, y - 104); g.lineTo(x0 + 112, y - 104); g.closePath(); g.fillStyle = '#bfe3f2'; g.fill(); g.clip(); dat(g, ve(who, o), x0 + 206, y + 18, 250); g.restore(); g.lineWidth = 6; g.beginPath(); g.moveTo(x0 + 142, y - 154); g.lineTo(x0 + 254, y - 154); g.lineTo(x0 + 290, y - 104); g.lineTo(x0 + 112, y - 104); g.closePath(); g.stroke();
+    if (taxi) hop(x0 + 170, y - 196, 60, 28, '#fff6dc', 6, 6); banh(x0 + 84, y - 30, 36); banh(x0 + 296, y - 30, 36); hop(x0 + 360, y - 86, 20, 22, '#fff6c8', 5, 5); };
+  xeBuyt(110, DAT + 226); xeCon(800, DAT + 236, '#f2c531', 'leo', { seed: 16, expr: 'grin' }, true); xeCon(1530, DAT + 232, '#c8342c', 'bill', { seed: 41, expr: 'shock' }); xeCon(2090, DAT + 236, '#7fae6a', 'duke', { seed: 31, expr: 'smile' });
+  // hàng trước: 13 người to trên vạch qua đường, trải hết bề ngang
+  const F = [['jan', { expr: 'grin', R: 'lift', prop: 'driver' }, 110, 470], [V('mae', { dress: '#e2607a', top: '#e2607a' }), { seed: 23, expr: 'happy', R: 'wave' }, 300, 430], ['mia', { seed: 17, expr: 'happy', L: 'up', R: 'up' }, 460, 330], ['don', { seed: 22, expr: 'laugh', L: 'belly', R: 'point' }, 640, 470],
+    [V('sam', { top: '#5d8a3a', cap: '#3f6a2a' }), { seed: 52, expr: 'smile', R: 'hold', prop: 'cup' }, 840, 450], ['lily', { seed: 11, expr: 'shock', L: 'cheek', R: 'cheek' }, 1030, 430], ['cole', { expr: 'smirk', L: 'cross', R: 'cross' }, 1270, 500], ['tenant', { seed: 61, expr: 'stern', R: 'hold', prop: 'case' }, 1500, 470],
+    ['ruby', { seed: 15, expr: 'grin', R: 'point' }, 1670, 330], ['hannah', { seed: 21, expr: 'stern', R: 'up' }, 1840, 450], ['leo', { seed: 16, expr: 'happy', R: 'thumb' }, 2030, 460], ['eng', { seed: 81, expr: 'shock', L: 'cheek', R: 'cheek' }, 2240, 470], [V('tom', { top: '#7b5ac9' }), { seed: 12, expr: 'grin', R: 'wave' }, 2440, 450]];
+  for (const [who, o, px, cao] of F) { bong(g, px, 1392, cao * 0.2); dat(g, ve(who, o), px, 1390, cao); }
   // tên kênh + khẩu hiệu
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
   const chu = (s, y, cỡ, to) => { g.font = `900 ${cỡ}px Inter, Arial, sans-serif`; g.lineWidth = cỡ * 0.26; g.strokeStyle = MUC; g.strokeText(s, W / 2, y); g.fillStyle = to; g.fillText(s, W / 2, y); };
