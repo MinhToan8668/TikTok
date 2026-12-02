@@ -75,7 +75,7 @@ const RIGHT = [[4.2, -6.6, 2.6], [6.0, -7.6, 3.4], [7.6, -6.0, 2.0], [9.2, -7.4,
 const dan = (list) => list.map(([x, z, ry], i) => ({ x, z, ry, an: i % 3 === 1 })); // cứ ba con thì một con cúi gặm cỏ
 const truoc = (id, k, ben, o = {}) => { const c = CAMS[id][0], dx = c.look[0] - c.pos[0], dz = c.look[2] - c.pos[2], L = Math.hypot(dx, dz), d = (o.d || 0.34) * L, hw = d * Math.tan(c.fov * Math.PI / 360) * 0.5625;
   return { k, x: c.pos[0] + dx / L * d + (-dz / L) * ben * hw * (o.m || 0.92), z: c.pos[2] + dz / L * d + (dx / L) * ben * hw * (o.m || 0.92), y: o.y || 0, ry: Math.atan2(dx, dz) + (o.ry || 0), s: o.s || 1 }; };
-const TIEN = { lord: [truoc('lord', 'lau', -1, { m: 1.25 })], proper: [truoc('proper', 'lau', 1, { m: 1.3, d: 0.3 })], mock: [truoc('mock', 'lau', -1, { d: 0.4, m: 1.2 })], notes: [truoc('notes', 'lau', 1, { d: 0.45, m: 1.15 })], sky: [truoc('sky', 'lau', 1, { d: 0.5, s: 1.2, m: 1.1 })],
+const TIEN = { lord: [truoc('lord', 'lau', -1, { m: 1.25 })], mock: [truoc('mock', 'lau', -1, { d: 0.4, m: 1.2 })], notes: [truoc('notes', 'lau', 1, { d: 0.45, m: 1.15 })], 
   storm: [truoc('storm', 'coc', 1, { d: 0.26, ry: 1.3, m: 1.05 })], racket: [truoc('racket', 'lau', -1, { d: 0.4, m: 1.2 })], count: [truoc('count', 'da', -1, { d: 0.3, m: 1.35, s: 0.8 })], end: [truoc('end', 'coc', -1, { d: 0.26, ry: -1.2, m: 1.05 })] };
 export const worldAt = (f) => {
   const S = shotAt(f), g = f - S.a, L = LIGHTS[S.light], W = { bien: L.bien, tien: TIEN[S.id], gio: S.light === 'storm' ? 1 : S.light === 'dusk' ? 0.25 : 0.08, cuu: [...dan(LEFT), ...dan(RIGHT)] };
