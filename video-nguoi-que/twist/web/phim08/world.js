@@ -1,6 +1,7 @@
 // Thế giới phim 08 "The wall full of holes": cánh đồng trên vách đá, biển ở phía bắc (-z).
 // Tường chạy dọc mép vách ở z = WZ. Ruộng của "our guy" là x < 0 (tường có khe), của đối thủ là x > 0 (tường đặc).
 export const WZ = -10, EDGE = -12.5, WH = 1.55, LEN = 17;
+export const PBR = true; // vật liệu thật (Poly Haven CC0) + tone map ACES + môi trường phản chiếu
 export const TWO_TONE = true; // bật tô hai tông của engine (bóng xanh tím, mặt sáng ấm)
 
 export function build(E) {
@@ -9,6 +10,10 @@ export function build(E) {
   const cv = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; };
   const flat = (c) => toon({ color: c });
   const texMat = (c, rx = 1, ry = 1, o = {}) => new THREE.MeshToonMaterial({ gradientMap: grad, map: P.tex(c, rx, ry), ...o });
+  // ---------- vật liệu thật: ảnh màu + pháp tuyến + độ nhám, tải từ web/tai-san (python3 tai-vat-lieu.py) ----------
+  const cho = [], loader = new THREE.TextureLoader();
+  const anh = (ten, rx, ry, srgb) => { const t = loader.load(`tai-san/${ten}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; cho.push(new Promise((ok) => { const k = setInterval(() => { if (t.image && t.image.complete !== false && t.image.width) { clearInterval(k); ok(); } }, 30); })); return t; };
+  const pbr = (id, rx = 1, ry = 1, o = {}) => new THREE.MeshStandardMaterial({ map: anh(id + '_mau', rx, ry, true), normalMap: anh(id + '_phap', rx, ry), roughnessMap: anh(id + '_nham', rx, ry), roughness: 1, metalness: 0, envMapIntensity: 0.55, ...o });
   /** khối tròn méo: cầu bị đẩy lồi lõm theo nhiễu, cho đá và lông cừu khỏi tròn vo */
   const lump = (r, detail, amp, freq, seed) => { const g = new THREE.IcosahedronGeometry(r, detail), p = g.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = Math.sin(v.x * freq + seed) * Math.cos(v.y * freq * 1.3 + seed * 2) + Math.sin(v.z * freq * 0.9 + seed * 3) * 0.6 + Math.sin((v.x + v.z) * freq * 2.1 + seed) * 0.35; v.multiplyScalar(1 + amp * n); p.setXYZ(i, v.x, v.y, v.z); }
@@ -34,15 +39,15 @@ export function build(E) {
   const ra = cv(256, 256, (g, w, h) => { g.fillStyle = '#b89650'; g.fillRect(0, 0, w, h); const r = P.rng(81); for (let i = 0; i < 500; i++) { g.strokeStyle = ['#9a7a3c', '#d0b068', '#8a6a30', '#c4a45c'][i % 4]; g.lineWidth = 2; const x = r() * w, y = r() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + r() * 6 - 3, y + 16 + r() * 22); g.stroke(); } });
   const voi = cv(256, 256, (g, w, h) => { g.fillStyle = '#efe9da'; g.fillRect(0, 0, w, h); const r = P.rng(91); for (let i = 0; i < 22; i++) { g.strokeStyle = '#c9c0ac'; g.lineWidth = 3; g.beginPath(); g.ellipse(r() * w, r() * h, 16 + r() * 22, 10 + r() * 12, r(), 0, 7); g.stroke(); } for (let i = 0; i < 120; i++) { g.fillStyle = r() > 0.5 ? '#ffffff55' : '#00000012'; g.fillRect(r() * w, r() * h, 3 + r() * 8, 2 + r() * 4); } });
   const bienTex = P.tex(song, 60, 40);
-  const M = { co: texMat(co, 34, 34), da: texMat(daVach, 14, 1), xay: texMat(xay, 1, 1), bien: new THREE.MeshToonMaterial({ gradientMap: grad, map: bienTex, color: '#2f7fa8' }), bot: flat('#f4fafc'), dat: texMat(dat, 1, 18), len: texMat(len, 2, 2), lenToi: texMat(len, 2, 2, { color: '#d9d0c0' }),
-    den: flat('#2e2a30'), mong: flat('#1c1a1e'), go: flat('#7a5434'), mai: texMat(ra, 2, 1), voi: texMat(voi, 2, 1), do: flat('#c8342c'), hoaTim: flat('#a070c0'), hoaVang: flat('#f2c531'), hoaTrang: flat('#f7f3e8') };
-  const STONE = [['#9a968c', 1], ['#8a8478', 2], ['#a8a296', 3], ['#7c766c', 4], ['#b0aa9c', 5]].map(([c, sd]) => texMat(daVien(c, sd), 1, 1));
+  const M = { co: pbr('grass_ground', 110, 55, { color: '#cdf58a', normalScale: new THREE.Vector2(1.4, 1.4) }), da: pbr('cliff_side', 0.18, 0.18, { color: '#d2d6dc' }), daOld: texMat(daVach, 14, 1), xay: texMat(xay, 1, 1), bien: new THREE.MeshToonMaterial({ gradientMap: grad, map: bienTex, color: '#2f7fa8' }), bot: flat('#f4fafc'), dat: pbr('stony_dirt_path', 0.5, 0.5, { color: '#e6d2b0' }), len: new THREE.MeshStandardMaterial({ map: P.tex(len, 2, 2), roughness: 1, color: '#fffaf0', envMapIntensity: 0.5 }), lenToi: new THREE.MeshStandardMaterial({ map: P.tex(len, 2, 2), roughness: 1, color: '#d9d0c0', envMapIntensity: 0.5 }),
+    den: flat('#2e2a30'), mong: flat('#1c1a1e'), go: flat('#7a5434'), mai: texMat(ra, 2, 1), voi: pbr('stone_wall', 0.45, 0.45, { color: '#f4efe4' }), do: flat('#c8342c'), hoaTim: flat('#a070c0'), hoaVang: flat('#f2c531'), hoaTrang: flat('#f7f3e8') };
+  const STONE = ['#dfe3e8', '#cdd1d6', '#eceff2', '#bcc1c8', '#d6d9dc'].map((c, i) => { const m = pbr('rock_boulder_dry', 0.45, 0.45, { color: c }); for (const t of [m.map, m.normalMap, m.roughnessMap]) t.offset.set(i * 0.21, i * 0.37); return m; });
   const GRASS = ['#5c9438', '#86b85a', '#4f8a30', '#9ac060'].map(flat);
 
   // ---------- đất: mặt cỏ, gò thoải phía xa, dải đất đá sát mép vách ----------
   add(new THREE.PlaneGeometry(600, 300), M.co, 0, 0, EDGE + 150, world, { cast: false }).rotation.x = -Math.PI / 2;
   for (const [x, z, r, h] of [[-70, 60, 60, 9], [60, 80, 80, 12], [0, 150, 120, 16], [-150, 110, 90, 14], [150, 40, 70, 10]]) { const m = add(lump(1, 3, 0.05, 3, x), M.co, x, -1, z, world, { cast: false }); m.scale.set(r, h, r * 0.8); }
-  add(tbox(600, 0.06, 2.2, 3), texMat(daVien('#8f8878', 9), 1, 1), 0, 0.03, EDGE + 1.1, world, { cast: false });
+  add(tbox(600, 0.06, 2.2, 1), pbr('coast_land_rocks_01', 0.25, 0.25, { color: '#d8d4c8' }), 0, 0.03, EDGE + 1.1, world, { cast: false });
   // ---------- vách đá có thớ tầng, đá nhô, bọt sóng dưới chân ----------
   add(tbox(600, 16, 3, 16), M.da, 0, -8, EDGE - 1.5, world, { cast: false });
   for (let i = 0; i < 70; i++) { const x = -150 + i * 4.3 + rng() * 2, s = 1.2 + rng() * 2.2; const m = add(lump(1, 1, 0.14, 2.4, i), STONE[i % 5], x, -0.6 - rng() * 12, EDGE - 2.4 - rng() * 1.8, world, { cast: false }); m.scale.set(s * 1.3, s, s); m.rotation.set(rng(), rng() * 3, rng() * 0.5); }
@@ -101,7 +106,7 @@ export function build(E) {
     for (let i = 0; i < 9; i++) { g.strokeStyle = r() > 0.5 ? '#ffffff2a' : '#0000002a'; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + r() * 8 - 4, w * 0.7, y + r() * 8 - 4, w, y + r() * 6 - 3); g.stroke(); }
     for (let i = 0; i < 90; i++) { g.fillStyle = r() > 0.5 ? '#ffffff1c' : '#00000018'; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
     for (let i = 0; i < 3; i++) { g.fillStyle = ['#c9c46a99', '#e6e0c888', '#7f9a5488'][i % 3]; g.beginPath(); g.ellipse(r() * w, r() * h, 5 + r() * 12, 3 + r() * 8, r() * 3, 0, 7); g.fill(); } });
-  const VOI = [['#c6c4bc', 11], ['#b6b4ac', 12], ['#d2d0c6', 13], ['#a8a6a0', 14], ['#bebab0', 15], ['#cac6ba', 16]].map(([c, sd]) => texMat(voiDa(c, sd), 1, 1));
+  const VOI = ['#e2e6ec', '#ced3da', '#f0f2f5', '#bec4cc', '#d8dce0', '#e6e8ea'].map((c, i) => { const m = pbr('rock_boulder_dry', 0.5, 0.32, { color: c, normalScale: new THREE.Vector2(1.5, 1.5) }); for (const t of [m.map, m.normalMap, m.roughnessMap]) t.offset.set(i * 0.17, i * 0.29); return m; });
 
   // ---------- tường có khe (bên trái): đá phiến xếp khan thành từng hàng, viên tựa vào viên, xen đá dựng đứng,
   //            lỗ thông gió rải rác nhìn xuyên được, hàng đá nóc dựng nghiêng ----------
@@ -120,7 +125,7 @@ export function build(E) {
   // ---------- tường đặc (bên phải): đá đẽo vuông xây vữa, mạch so le, đá nóc phẳng, trụ đầu tường.
   //            Ba đoạn, trục xoay ở chân để đổ rạp về phía đất liền ----------
   const segs = [];
-  { const r = P.rng(33), vua = flat('#8f887a'), khoi = [['#e2dccb', 21], ['#dad3c1', 22], ['#e8e2d2', 23], ['#d6cfbd', 24]].map(([c, sd]) => texMat(voiDa(c, sd), 1, 1)), Lg = (LEN - 0.4) / 3, vuong = new THREE.BoxGeometry(1, 1, 1);
+  { const r = P.rng(33), vua = new THREE.MeshStandardMaterial({ color: '#8f887a', roughness: 1 }), khoi = ['#f6efdc', '#efe7d2', '#fbf5e6', '#e9e1cc'].map((c, i) => { const nm = anh('rock_boulder_dry_phap', 0.3, 0.16); nm.offset.set(i * 0.31, i * 0.13); return new THREE.MeshStandardMaterial({ color: c, normalMap: nm, normalScale: new THREE.Vector2(0.45, 0.45), roughness: 0.82, metalness: 0, envMapIntensity: 0.6 }); }), Lg = (LEN - 0.4) / 3, vuong = new THREE.BoxGeometry(1, 1, 1);
     for (let i = 0; i < 3; i++) { const cx = 1.3 + Lg / 2 + i * Lg, g = new THREE.Group(); g.position.set(cx, 0, WZ + 0.24); world.add(g);
       add(box(Lg - 0.02, WH - 0.02, 0.4), vua, 0, WH / 2, -0.24, g);
       for (let row = 0; row < 5; row++) { const bh = WH / 5; let x = -Lg / 2 - (row % 2 ? 0.3 : 0);
@@ -168,5 +173,5 @@ export function build(E) {
       g.userData.head.rotation.z = v.an ? -0.95 : (v.nhin ? 0.12 : -0.08) + (v.buoc ? Math.sin(f * 0.6 + i) * 0.06 : 0);
       const w = v.buoc ? Math.sin(f * 0.6 + i) * 0.5 : 0; g.userData.legs.forEach((l, k) => { l.rotation.z = (k % 2 ? -1 : 1) * (k < 2 ? 1 : -1) * w; }); });
   };
-  return { state };
+  return { state, ready: Promise.all(cho) };
 }

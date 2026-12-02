@@ -194,10 +194,10 @@ const rtNd = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minF
 const rtInk = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
 const fs = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, mat)); return s; };
-const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, px: { value: 1.6 }, fogCol: { value: new THREE.Color() }, logW: { value: 0 }, tintS: { value: new THREE.Vector3() }, tintH: { value: new THREE.Vector3() }, curve: { value: 0 },
+const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, px: { value: 1.6 }, fogCol: { value: new THREE.Color() }, logW: { value: 0 }, aces: { value: 0 }, expo: { value: 1 }, inkK: { value: 1 }, tintS: { value: new THREE.Vector3() }, tintH: { value: new THREE.Vector3() }, curve: { value: 0 },
   sat: { value: 1.08 }, lift: { value: new THREE.Color(0, 0, 0) }, gain: { value: new THREE.Color(1, 1, 1) }, vig: { value: 0.22 }, flash: { value: 0 } };
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, flash, logW, curve; uniform vec3 fogCol, lift, gain, tintS, tintH; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, flash, logW, curve, aces, expo, inkK; uniform vec3 fogCol, lift, gain, tintS, tintH; varying vec2 vUv;
   float edgeAt(vec2 uv, float r){
     vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.;
     float e = 0.; float rr = r * clamp(7./d, .62, 1.25); float ck = .9;
@@ -215,7 +215,8 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
   }
   void main(){
     vec3 c = texture2D(col, vUv).rgb;
-    float e = edgeAt(vUv, px);
+    if (aces > .5) { c *= expo; c = clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14), 0., 1.); } // ACES gọn (Narkowicz)
+    float e = edgeAt(vUv, px) * inkK;
     c = mix(c, vec3(.012,.01,.014), e);
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
@@ -243,12 +244,21 @@ dofScene.children[0].material.toneMapped = false;
 
 // ---------- per-frame state ----------
 const tmpV = new THREE.Vector3();
+// môi trường phản chiếu cho vật liệu PBR: dựng từ chính quả cầu bầu trời của preset, lưu theo màu trời
+const pmrem = new THREE.PMREMGenerator(renderer), envCache = {}, envScene = new THREE.Scene();
+envScene.add(new THREE.Mesh(sky.geometry, sky.material));
+function datMoiTruong(L) {
+  const key = [L.skyTop, L.skyMid, L.skyHor, L.sunDisc, L.az, L.el].join('|');
+  if (!envCache[key]) { const az = rx(L.az), el = rx(L.el); skyU.sunDir.value.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)); envCache[key] = pmrem.fromScene(envScene, 0.02).texture; }
+  scene.environment = envCache[key];
+}
 function applyLight(L, f) {
   hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi;
   sun.color.set(L.sun); sun.intensity = L.sunI;
   scene.fog.color.set(L.fog); scene.fog.near = L.fogNear; scene.fog.far = L.fogFar;
   skyU.top.value.set(L.skyTop); skyU.hor.value.set(L.skyHor); skyU.useMid.value = L.skyMid ? 1 : 0; if (L.skyMid) skyU.mid.value.set(L.skyMid); skyU.sunCol.value.set(L.sunDisc || '#000'); skyU.sunSize.value = L.sunSize || 0;
   inkU.sat.value = L.sat; inkU.gain.value.set(L.gain || '#ffffff'); inkU.lift.value.set(L.lift || '#000000');
+  inkU.aces.value = WD.PBR ? 1 : 0; inkU.expo.value = L.expo ?? 1; inkU.inkK.value = L.ink ?? 1; if (WD.PBR) datMoiTruong(L);
   inkU.logW.value = WD.TWO_TONE ? 1 : 0; inkU.tintS.value.set(...(L.tintS || [0, 0, 0])); inkU.tintH.value.set(...(L.tintH || [0, 0, 0])); inkU.curve.value = L.curve || 0;
   if (L.charTint) { CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade ?? 0.86; CHAR.uGrad.value = L.charGrad ?? 0.07; CHAR.uBodyGrad.value = L.bodyGrad ?? 0.2; CHAR.uSideTint.value.set(...(L.sideTint || [0.92, 0.9, 0.96])); }
   if (L.lit) { TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...(L.shadeLift || [0, 0, 0])); TONE.uTerm.value = L.term ?? 0.2; }
@@ -319,4 +329,5 @@ window.renderFrame = (f) => {
   return true;
 };
 window.TOTAL = TOTAL;
+if (WORLD.ready) await WORLD.ready; // chờ ảnh vật liệu tải xong rồi mới cho render
 window.ready = true;

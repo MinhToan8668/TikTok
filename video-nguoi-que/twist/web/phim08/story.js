@@ -16,17 +16,17 @@ const SH = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 // tintS / tintH / curve = chỉnh màu vùng tối, vùng sáng và độ tương phản; bien = [gần, giữa, xa, ngọn sóng, lõm sóng].
 // Hoàng hôn và bình minh là NGƯỢC SÁNG: mặt trời ở phía biển, bóng đổ dài về phía máy quay.
 export const LIGHTS = {
-  day: { az: 20, el: 48, lit: [1.3, 1.24, 1.1], shade: [0.42, 0.42, 0.6], shadeLift: [0.02, 0.025, 0.05], charTint: [1.0, 0.94, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.9, 0.96],
-    sky: '#dcecff', ground: '#b49a78', hemi: 0.55, sun: '#fff3e0', sunI: 2.8, fog: '#b8d0ec', fogNear: 40, fogFar: 620, skyTop: '#3373cc', skyMid: '#6a9fe0', skyHor: '#b8d0ec', sat: 1.14, tintS: [0.004, 0.0, 0.012], curve: 0.18, vig: 0.2, shadowExt: 20,
+  day: { expo: 1.25, ink: 0.55, az: 20, el: 48, lit: [1.3, 1.24, 1.1], shade: [0.42, 0.42, 0.6], shadeLift: [0.02, 0.025, 0.05], charTint: [1.0, 0.94, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.9, 0.96],
+    sky: '#dcecff', ground: '#b49a78', hemi: 1.6, sun: '#fff3e0', sunI: 3.4, fog: '#b8d0ec', fogNear: 40, fogFar: 620, skyTop: '#3373cc', skyMid: '#6a9fe0', skyHor: '#b8d0ec', sat: 1.14, tintS: [0.004, 0.0, 0.012], curve: 0.18, vig: 0.2, shadowExt: 20,
     bien: ['#1a5596', '#167fb2', '#8fcfe6', '#effaff', '#0e4a80'] },
-  dusk: { az: -78, el: 9, lit: [1.5, 0.92, 0.5], shade: [0.3, 0.29, 0.5], shadeLift: [0.03, 0.04, 0.1], term: 0.07, charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.8, 0.95],
-    sky: '#d8b0b8', ground: '#8a6a60', hemi: 0.5, sun: '#ffab5e', sunI: 4.2, fog: '#efb489', fogNear: 50, fogFar: 380, skyTop: '#8a6f8a', skyMid: '#e8967c', skyHor: '#ffc47c', sunDisc: '#ffcf9e', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.004, 0.03], tintH: [0.03, 0.012, 0.0], curve: 0.25, vig: 0.26, shadowExt: 22,
+  dusk: { expo: 1.5, ink: 0.55, az: -78, el: 9, lit: [1.5, 0.92, 0.5], shade: [0.3, 0.29, 0.5], shadeLift: [0.03, 0.04, 0.1], term: 0.07, charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.8, 0.95],
+    sky: '#d8b0b8', ground: '#8a6a60', hemi: 2.1, sun: '#ffab5e', sunI: 4.6, fog: '#efb489', fogNear: 50, fogFar: 380, skyTop: '#8a6f8a', skyMid: '#e8967c', skyHor: '#ffc47c', sunDisc: '#ffcf9e', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.004, 0.03], tintH: [0.03, 0.012, 0.0], curve: 0.25, vig: 0.26, shadowExt: 22,
     bien: ['#1e3a6e', '#355f96', '#e0aa8e', '#ffe2b0', '#16294f'] },
-  storm: { az: 60, el: 40, lit: [0.5, 0.58, 0.9], shade: [0.17, 0.2, 0.38], shadeLift: [0.01, 0.015, 0.04], charTint: [0.62, 0.72, 1.0], charShade: 0.8, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.8, 0.84, 1.0],
-    sky: '#5a6c9c', ground: '#2c3454', hemi: 0.5, sun: '#9fb4e8', sunI: 1.4, fog: '#1e2748', fogNear: 14, fogFar: 150, skyTop: '#0b1028', skyMid: '#162048', skyHor: '#263460', sat: 1.02, gain: '#e4ecff', tintS: [0.0, 0.004, 0.02], curve: 0.2, vig: 0.4, shadowExt: 20,
+  storm: { expo: 1.6, ink: 0.5, az: 60, el: 40, lit: [0.5, 0.58, 0.9], shade: [0.17, 0.2, 0.38], shadeLift: [0.01, 0.015, 0.04], charTint: [0.62, 0.72, 1.0], charShade: 0.8, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.8, 0.84, 1.0],
+    sky: '#5a6c9c', ground: '#2c3454', hemi: 1.6, sun: '#9fb4e8', sunI: 2.0, fog: '#1e2748', fogNear: 14, fogFar: 150, skyTop: '#0b1028', skyMid: '#162048', skyHor: '#263460', sat: 1.02, gain: '#e4ecff', tintS: [0.0, 0.004, 0.02], curve: 0.2, vig: 0.4, shadowExt: 20,
     bien: ['#0c1630', '#16264a', '#2c3c66', '#aebfe8', '#080f24'] },
-  dawn: { az: -104, el: 11, lit: [1.42, 1.02, 0.7], shade: [0.36, 0.33, 0.54], shadeLift: [0.03, 0.035, 0.08], term: 0.07, charTint: [1.0, 0.84, 0.66], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.86, 0.82, 0.96],
-    sky: '#ffd8c8', ground: '#8a7a70', hemi: 0.5, sun: '#ffc890', sunI: 3.6, fog: '#ffd0b0', fogNear: 50, fogFar: 400, skyTop: '#7f8fd0', skyMid: '#f0a890', skyHor: '#ffcfa0', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.003, 0.022], tintH: [0.025, 0.012, 0.0], curve: 0.22, vig: 0.22, shadowExt: 22,
+  dawn: { expo: 1.5, ink: 0.55, az: -104, el: 11, lit: [1.42, 1.02, 0.7], shade: [0.36, 0.33, 0.54], shadeLift: [0.03, 0.035, 0.08], term: 0.07, charTint: [1.0, 0.84, 0.66], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.86, 0.82, 0.96],
+    sky: '#ffd8c8', ground: '#8a7a70', hemi: 2.1, sun: '#ffc890', sunI: 4.0, fog: '#ffd0b0', fogNear: 50, fogFar: 400, skyTop: '#7f8fd0', skyMid: '#f0a890', skyHor: '#ffcfa0', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.003, 0.022], tintH: [0.025, 0.012, 0.0], curve: 0.22, vig: 0.22, shadowExt: 22,
     bien: ['#274a80', '#4f8cb8', '#f0c0a0', '#fff0d8', '#1a3460'] },
 };
 export const lightFor = (S) => ({ ...LIGHTS[S.light] });
