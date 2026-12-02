@@ -90,6 +90,39 @@ const DECK = 0;
 const world = new THREE.Group(); scene.add(world);
 const WORLD = WD.build({ THREE, scene, world, add, box, tbox, uvScale, toon, texM, M, P, T, grad, rx });
 
+// ---------- tô hai tông (học từ shade.ts của mromidev/claude-animated-shorts, MIT) ----------
+// Mỗi vật liệu toon của thế giới: màu gốc x mix(màu bóng, màu sáng, sunTerm). Bóng đổ ngả xanh tím thay vì xám,
+// mặt sáng ấm và rực hơn. Chỉ bật khi world.js của phim khai `export const TWO_TONE = true`, phim cũ giữ nguyên.
+const TONE = { uLitCol: { value: new THREE.Vector3(1.25, 1.2, 1.08) }, uShadeCol: { value: new THREE.Vector3(0.4, 0.4, 0.56) }, uShadeLift: { value: new THREE.Vector3() },
+  uLambert: { value: 0.35 }, uSideK: { value: 0.84 }, uTerm: { value: 0.2 }, uSat: { value: 1.08 } };
+if (WD.TWO_TONE) {
+  const LFB = THREE.ShaderChunk.lights_fragment_begin
+    .replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]', 'sunVis = ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]')
+    .replace('vDirectionalShadowCoord[ i ] ) : 1.0;', 'vDirectionalShadowCoord[ i ] ) : 1.0;\n\t\tdirectLight.color *= sunVis;');
+  if (!LFB.includes('directLight.color *= sunVis')) throw new Error('two-tone: lights_fragment_begin của three đã đổi');
+  const TT = `
+#if NUM_DIR_LIGHTS > 0
+{
+  vec3 sunV = directionalLights[ 0 ].direction;
+  vec3 upV = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz );
+  float ndl = max( dot( geometryNormal, sunV ), 0.0 );
+  float sunTerm = sunVis * smoothstep( 0.0, uTerm, ndl );
+  float skyK = mix( uSideK, 1.0, 0.5 + 0.5 * dot( geometryNormal, upV ) );
+  vec3 lit = uLitCol * mix( 1.0, ndl, uLambert );
+  vec3 alb = max( mix( vec3( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) ), diffuseColor.rgb, uSat ), 0.0 );
+  reflectedLight.directDiffuse = alb * mix( uShadeCol, lit, sunTerm ) * skyK + uShadeLift * ( 1.0 - sunTerm );
+  reflectedLight.indirectDiffuse = vec3( 0.0 );
+}
+#endif
+`;
+  const DECL = '#include <common>\nuniform vec3 uLitCol; uniform vec3 uShadeCol; uniform vec3 uShadeLift; uniform float uLambert; uniform float uSideK; uniform float uTerm; uniform float uSat;';
+  const seen = new Set();
+  scene.traverse((o) => { const m = o.isMesh && o.material; if (!m || !m.isMeshToonMaterial || seen.has(m)) return; seen.add(m);
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, TONE);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', DECL).replace('#include <lights_fragment_begin>', 'float sunVis = 1.0;\n' + LFB).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + TT); };
+    m.customProgramCacheKey = () => 'twoTone1'; m.needsUpdate = true; });
+}
+
 // clouds: painted billboards far away (no fog, no ink)
 const clouds = [];
 { const r = P.rng(90);
@@ -182,6 +215,7 @@ function applyLight(L, f) {
   scene.fog.color.set(L.fog); scene.fog.near = L.fogNear; scene.fog.far = L.fogFar;
   skyU.top.value.set(L.skyTop); skyU.hor.value.set(L.skyHor); skyU.sunCol.value.set(L.sunDisc || '#000'); skyU.sunSize.value = L.sunSize || 0;
   inkU.sat.value = L.sat; inkU.gain.value.set(L.gain || '#ffffff'); inkU.lift.value.set(L.lift || '#000000');
+  if (L.lit) { TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...(L.shadeLift || [0, 0, 0])); TONE.uTerm.value = L.term ?? 0.2; }
 }
 function placeSun(L, focus) {
   // sun direction from azimuth/elevation in world space

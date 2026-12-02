@@ -1,6 +1,7 @@
 // Thế giới phim 08 "The wall full of holes": cánh đồng trên vách đá, biển ở phía bắc (-z).
 // Tường chạy dọc mép vách ở z = WZ. Ruộng của "our guy" là x < 0 (tường có khe), của đối thủ là x > 0 (tường đặc).
 export const WZ = -10, EDGE = -12.5, WH = 1.55, LEN = 17;
+export const TWO_TONE = true; // bật tô hai tông của engine (bóng xanh tím, mặt sáng ấm)
 
 export function build(E) {
   const { THREE, world, add, box, tbox, toon, P, grad } = E;

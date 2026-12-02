@@ -11,11 +11,13 @@ export const TOTAL = IDS.length * N;
 export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SHOTS.length - 1];
 const SH = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 
+// lit / shade: màu nhân cho mặt sáng và mặt bóng (tô hai tông). Hoàng hôn và bình minh là NGƯỢC SÁNG: mặt trời ở phía biển
+// (trước ống kính), bóng đổ dài về phía máy quay; bầu trời và sương mù theo số đo trong references/reports của skill.
 export const LIGHTS = {
-  day: { az: 40, el: 50, sky: '#cfe0f6', ground: '#8f9a78', hemi: 1.2, sun: '#fff3de', sunI: 2.5, fog: '#cfe4f2', fogNear: 60, fogFar: 520, skyTop: '#3f86dc', skyHor: '#cfe8f6', sat: 1.14, vig: 0.2, shadowExt: 20, bien: '#2f7fa8' },
-  dusk: { az: 150, el: 18, sky: '#d8cce0', ground: '#7a7078', hemi: 1.25, sun: '#ffcfa0', sunI: 2.3, fog: '#f0c098', fogNear: 50, fogFar: 460, skyTop: '#6a68b0', skyHor: '#ffb878', sunDisc: '#fff0c8', sunSize: 0.004, sat: 1.1, gain: '#fff8f0', vig: 0.26, shadowExt: 20, bien: '#5a6a9a' },
-  storm: { az: 60, el: 38, sky: '#5a6c9c', ground: '#2c3454', hemi: 1.0, sun: '#9fb4e8', sunI: 1.3, fog: '#27304e', fogNear: 14, fogFar: 150, skyTop: '#0e1430', skyHor: '#2c3a66', sat: 1.0, gain: '#dfe8ff', lift: '#02030a', vig: 0.4, shadowExt: 20, bien: '#1c2c4a' },
-  dawn: { az: 20, el: 12, sky: '#ffd8c8', ground: '#8a7a70', hemi: 1.25, sun: '#ffc890', sunI: 2.6, fog: '#ffd9c0', fogNear: 50, fogFar: 480, skyTop: '#7fa8e0', skyHor: '#ffcfa8', sunDisc: '#fff4d0', sunSize: 0.004, sat: 1.14, gain: '#fff4ea', vig: 0.22, shadowExt: 20, bien: '#5f9cc0' },
+  day: { az: 20, el: 48, lit: [1.3, 1.24, 1.1], shade: [0.42, 0.42, 0.6], shadeLift: [0.02, 0.025, 0.05], sky: '#dcecff', ground: '#b49a78', hemi: 0.55, sun: '#fff3e0', sunI: 2.8, fog: '#b8d0ec', fogNear: 40, fogFar: 620, skyTop: '#3373cc', skyHor: '#b8d0ec', sat: 1.12, vig: 0.2, shadowExt: 20, bien: '#167fb2' },
+  dusk: { az: -78, el: 9, lit: [1.5, 0.92, 0.5], shade: [0.3, 0.29, 0.5], shadeLift: [0.03, 0.04, 0.1], term: 0.07, sky: '#d8b0b8', ground: '#8a6a60', hemi: 0.5, sun: '#ffab5e', sunI: 4.2, fog: '#efb489', fogNear: 50, fogFar: 380, skyTop: '#6a4f8c', skyHor: '#ffd08a', sunDisc: '#ffcf9e', sunSize: 0.0035, sat: 1.12, vig: 0.26, shadowExt: 22, bien: '#355f96' },
+  storm: { az: 60, el: 40, lit: [0.5, 0.58, 0.9], shade: [0.17, 0.2, 0.38], shadeLift: [0.01, 0.015, 0.04], sky: '#5a6c9c', ground: '#2c3454', hemi: 0.5, sun: '#9fb4e8', sunI: 1.4, fog: '#1e2748', fogNear: 14, fogFar: 150, skyTop: '#0b1028', skyHor: '#263460', sat: 1.02, gain: '#e4ecff', vig: 0.4, shadowExt: 20, bien: '#16264a' },
+  dawn: { az: -104, el: 11, lit: [1.42, 1.02, 0.7], shade: [0.36, 0.33, 0.54], shadeLift: [0.03, 0.035, 0.08], term: 0.07, sky: '#ffd8c8', ground: '#8a7a70', hemi: 0.5, sun: '#ffc890', sunI: 3.6, fog: '#ffd0b0', fogNear: 50, fogFar: 400, skyTop: '#6f8fd8', skyHor: '#ffcfa0', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.12, vig: 0.22, shadowExt: 22, bien: '#4f8cb8' },
 };
 export const lightFor = (S) => ({ ...LIGHTS[S.light] });
 
@@ -80,7 +82,7 @@ const P = (T, who, o, pos, extra = {}) => ({ key: (typeof who === 'string' ? who
 const cuoi = (f, k = 0) => ({ bob: q(Math.abs(Math.sin((f + k) * 0.55)) * 0.025, 3), tilt: q(4 * Math.sin((f + k) * 0.5), 1) });
 export const actorsAt = (f, T) => {
   const S = shotAt(f), g = f - S.a, out = [];
-  const tint = { day: '#ffffff', dusk: '#ffeede', storm: '#8fa2d8', dawn: '#ffe8d6' }[S.light];
+  const tint = { day: '#fff8f2', dusk: '#ffd2a8', storm: '#8fa2d8', dawn: '#ffdcc0' }[S.light];
   const put = (who, o, pos, extra = {}) => out.push(P(T, who, { seed: o.seed || 3, blink: blinkAt(f, o.seed || 3), ...o }, pos, { tint, ...extra }));
   switch (S.id) {
     case 'hook': { const set = M.back(ramp(g, 8, 18)); put('shep', { seed: 3, expr: g > 20 ? 'grin' : 'stubborn', R: set > 0.5 ? 'out' : 'lift', prop: set > 0.5 ? null : 'stone', L: 'hip', look: -0.3, facing: -1 }, [-5.75, 0, -9.1]); break; }
