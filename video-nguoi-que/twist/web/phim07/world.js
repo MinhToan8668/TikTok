@@ -1,6 +1,6 @@
 // Thế giới phim 07 "The slowest elevators in the city": sảnh toà nhà có hai thang máy, cửa hàng kim khí (x = SX).
 // Tường sau ở z = ZW. Thang trái (cũ, bằng đồng) tâm x = EL, thang phải (của kỹ sư) tâm x = ER. Bốn gương ở MX.
-export const ZW = -5, EL = -1.2, ER = 2.4, MX = [-6.6, -5.35, -4.1, -2.85], SX = 60;
+export const ZW = -5, EL = -1.2, ER = 2.4, MX = [-6.6, -5.35, -4.1, -2.85], SX = 60, BX = -80;
 
 export function build(E) {
   const { THREE, world, add, box, tbox, toon, P, T, grad } = E;
@@ -93,6 +93,18 @@ export function build(E) {
     add(box(0.6, 0.4, 0.5), flat('#4a4d58'), -1.7, 1.33, -0.9, g); add(box(0.5, 0.3, 0.05), basic('#9fe0b0'), -1.7, 1.62, -0.75, g, { cast: false });
     for (let i = 0; i < 4; i++) { const m = add(box(0.75, 1.2, 0.05), M.brass, 0.9 + i * 0.07, 1.74, -0.95 + i * 0.07, g); m.rotation.x = -0.14; plane(0.64, 1.08, new THREE.MeshBasicMaterial({ color: '#b9d2e2' }), 0, 0, 0.03, m); }
     plane(0.7, 0.42, new THREE.MeshBasicMaterial({ map: P.tex(label('$10 each', 256, 150, '#f2c531', INK, 'Arial, sans-serif')) }), 1.75, 1.36, -0.5, g).rotation.z = -0.08; }
+
+  // ---------- trạm xe buýt ngoài trời (x = BX), cho đoạn giải thích ----------
+  { const g = new THREE.Group(); g.position.set(BX, 0, 0); world.add(g);
+    add(new THREE.PlaneGeometry(400, 400), flat('#7aa64c'), 0, -0.12, 0, g, { cast: false }).rotation.x = -Math.PI / 2;
+    add(box(120, 0.12, 9), flat('#5b5d68'), 0, -0.06, 6.5, g, { cast: false }); add(tbox(120, 0.22, 4.5, 2), M.floor, 0, 0.0, 0, g, { cast: false });
+    for (let i = -6; i <= 6; i++) add(box(2.4, 0.02, 0.16), M.yellow, i * 5, 0.01, 6.5, g, { cast: false });
+    const pal = ['#e8d6b0', '#d9a98a', '#b8c4cf', '#d6c0d2', '#bcd0b0']; for (let i = -6; i <= 6; i++) { const h = 7 + ((i * 37) % 5 + 5) % 5 * 1.6; add(box(8.6, h, 6), flat(pal[(i + 6) % 5]), i * 9, h / 2, -6, g); for (let r = 0; r < Math.floor(h / 2.4) - 1; r++) for (let k = -1; k <= 1; k++) add(box(1.2, 1.4, 0.06), flat('#6f93b4'), i * 9 + k * 2.6, 2.6 + r * 2.4, -2.98, g, { cast: false }); }
+    // nhà chờ: khung thép, mái, ghế, biển
+    for (const s of [-1, 1]) add(box(0.1, 2.6, 0.1), M.steel, s * 1.6, 1.3, -1.2, g); add(box(3.6, 0.1, 1.5), flat('#3f7fc8'), 0, 2.65, -0.7, g); add(box(3.2, 1.5, 0.04), new THREE.MeshToonMaterial({ gradientMap: grad, color: '#bfe3f2', transparent: true, opacity: 0.55 }), 0, 1.6, -1.2, g, { cast: false });
+    add(box(2.6, 0.1, 0.5), M.wood, 0, 0.5, -0.8, g); for (const s of [-1, 1]) add(box(0.1, 0.5, 0.4), M.dark, s * 1.1, 0.25, -0.8, g);
+    add(new THREE.CylinderGeometry(0.05, 0.05, 3.0, 8), M.steel, 2.5, 1.5, -0.2, g); plane(0.9, 0.9, new THREE.MeshBasicMaterial({ map: P.tex(label('BUS', 256, 256, '#3f7fc8', '#ffffff', 'Arial, sans-serif')) }), 2.5, 2.9, -0.14, g);
+    plane(0.9, 0.42, new THREE.MeshBasicMaterial({ map: P.tex(label('LATE', 256, 120, '#10141c', '#ff5a4a', 'Arial, sans-serif')) }), 2.5, 2.2, -0.14, g); }
 
   // ---------- trạng thái ----------
   const HIDE = [0, -50, 0];
