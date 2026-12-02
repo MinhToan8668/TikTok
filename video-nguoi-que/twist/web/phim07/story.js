@@ -12,7 +12,7 @@ export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SH
 const SH = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 
 export const LIGHTS = {
-  lobby: { az: 62, el: 58, sky: '#fff4e0', ground: '#c9b596', hemi: 1.55, sun: '#fff0d8', sunI: 1.5, fog: '#efe2c8', fogNear: 30, fogFar: 200, skyTop: '#f1e9d8', skyHor: '#f1e9d8', sat: 1.12, vig: 0.24, shadowExt: 12 },
+  lobby: { az: 72, el: 40, sky: '#ffe9c4', ground: '#8f7fa8', hemi: 1.05, sun: '#ffe2b0', sunI: 2.5, fog: '#e9d6b4', fogNear: 30, fogFar: 200, skyTop: '#f1e9d8', skyHor: '#f1e9d8', sat: 1.16, gain: '#fff6e8', vig: 0.34, shadowExt: 12 },
   shop: { az: 70, el: 60, sky: '#fff6e6', ground: '#b9a184', hemi: 1.5, sun: '#fff0d8', sunI: 1.6, fog: '#e6d8bc', fogNear: 30, fogFar: 200, skyTop: '#d9c8a2', skyHor: '#d9c8a2', sat: 1.12, vig: 0.24, shadowExt: 10 },
   day: { az: 60, el: 46, sky: '#c9daf4', ground: '#8f8a78', hemi: 1.2, sun: '#fff1dc', sunI: 2.4, fog: '#cfe0f2', fogNear: 60, fogFar: 400, skyTop: '#3f86dc', skyHor: '#cfe4f6', sat: 1.12, vig: 0.2, shadowExt: 14 },
 };
