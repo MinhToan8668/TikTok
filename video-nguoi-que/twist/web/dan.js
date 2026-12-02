@@ -22,6 +22,9 @@ export const DAN = {
   eng: { top: "#f1ede2", pants: "#3b4660", skin: SKIN, tie: "#c0353a", hardhat: "#f4f4f0", glasses: true, stout: true, shoes: "#1f1a1a" },
   owner: { top: "#3f5a48", pants: "#2f4438", skin: "#ecd0b6", suit: true, tie: "#d9a441", hair: "#8a8a92", moustache: "#8a8a92", stout: true, shoes: "#1f1a1a" },
   tenant: { top: "#3a3a48", pants: "#2c2c38", skin: "#c99067", suit: true, tie: "#7b5ac9", hair: "#1e1714", shoes: "#1f1a1a" },
+  shep: { top: "#8a6a48", pants: "#4a4238", skin: "#f5c9a0", cap: "#5a5248", beard: "#7a5a3a", shoes: "#3a2a22" },
+  rival: { top: "#3f6a52", pants: "#3a3a44", skin: SKIN, suit: true, tie: "#8a2a30", cap: "#2f3a44", moustache: "#2a201a", stout: true, shoes: "#1f1a1a" },
+  lord: { top: "#3a2f4a", pants: "#2c2438", skin: "#ecd0b6", suit: true, tie: "#d9a441", tophat: true, moustache: "#8a8a92", stout: true, shoes: "#1f1a1a" },
   tom: { top: "#5d8a3a", pants: "#3b3f52", skin: "#f5c9a0", hair: "#3b2a20" },
 };
 const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm + vành + gân giữa
@@ -84,6 +87,12 @@ export const nguoi = (p, key, opts = {}) => {
     if (prop === "roll") { p.band([[hx - 30 * u, hy + 6 * u], [hx + 34 * u, hy - 10 * u]], "#dfe9f5", 13 * u, 1.8 * u, "round"); p.ell(hx + 34 * u, hy - 10 * u, 4 * u, 6.5 * u, "#7fa8d8", 1.2 * u); }
     if (prop === "paper") { const r = rrect(hx - 18 * u, hy - 44 * u, hx + 18 * u, hy + 6 * u, 2 * u); p.poly(r, "#fbfaf2", 1.8 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 12 * u, hy - 22 * u + i * 7 * u], [hx + 12 * u, hy - 22 * u + i * 7 * u]], 1.4 * u, "#8e8878"); p.band([[hx - 12 * u, hy - 34 * u], [hx + 12 * u, hy - 34 * u]], "#d2372f", 7 * u, 0); }
     if (prop === "case") { const r = rrect(hx - 22 * u, hy + 4 * u, hx + 22 * u, hy + 38 * u, 4 * u); p.poly(r, "#6a4428", 1.8 * u); p.stroke([[hx - 8 * u, hy + 4 * u], [hx - 8 * u, hy - 3 * u], [hx + 8 * u, hy - 3 * u], [hx + 8 * u, hy + 4 * u]], 2.4 * u); p.dot(hx, hy + 20 * u, 2.4 * u, "#e8c45a"); }
+    if (prop === "crook") { const a = [hx + side * 2 * u, sole - 6 * u], b = [hx - side * 2 * u, hy - 120 * u]; p.band([a, b], "#8a5a34", 5 * u, 1.5 * u, "round"); p.stroke(ellPts(b[0] + side * 14 * u, b[1], 14 * u, 16 * u, 180, 400, 0, 16), 5 * u + 3, INK); p.stroke(ellPts(b[0] + side * 14 * u, b[1], 14 * u, 16 * u, 180, 400, 0, 16), 5 * u, "#8a5a34"); }
+    if (prop === "trowel") { p.band([[hx, hy + 6 * u], [hx + side * 6 * u, hy - 22 * u]], "#8a5a34", 6 * u, 1.5 * u, "round"); p.poly([[hx + side * 2 * u, hy - 22 * u], [hx + side * 26 * u, hy - 30 * u], [hx + side * 8 * u, hy - 60 * u]], "#c9cfd6", 1.8 * u); }
+    if (prop === "stone") p.poly(ellPts(hx, hy - 16 * u, 22 * u, 15 * u, 0, 360, 0.2, 9), "#9a968c", 2 * u);
+    if (prop === "note") { p.poly(rrect(hx - 12 * u, hy - 24 * u, hx + 12 * u, hy - 4 * u, 1.5 * u), "#fbfaf2", 1.6 * u); p.stroke([[hx - 7 * u, hy - 17 * u], [hx + 7 * u, hy - 17 * u]], 1.3 * u, "#8e8878"); p.stroke([[hx - 7 * u, hy - 11 * u], [hx + 4 * u, hy - 11 * u]], 1.3 * u, "#8e8878"); }
+    if (prop === "racket") { p.band([[hx, hy + 8 * u], [hx + side * 6 * u, hy - 40 * u]], "#8a5a34", 4.5 * u, 1.5 * u, "round"); const c = [hx + side * 12 * u, hy - 82 * u], e = ellPts(c[0], c[1], 30 * u, 42 * u, 0, 360, 0.14 * side, 28); p.poly(e, "#ffffff22", 0); p.clip(e, () => { for (let i = -5; i <= 5; i++) { p.stroke([[c[0] + i * 9 * u, c[1] - 50 * u], [c[0] + i * 9 * u, c[1] + 50 * u]], 1.1 * u, "#f4efe2"); p.stroke([[c[0] - 40 * u, c[1] + i * 9 * u], [c[0] + 40 * u, c[1] + i * 9 * u]], 1.1 * u, "#f4efe2"); } }); p.stroke([...e, e[0]], 4.5 * u + 3, INK); p.stroke([...e, e[0]], 4.5 * u, "#c8342c"); }
+    if (prop === "umbrella") { const flip = opts.flip || 0, top = [hx + side * 8 * u, hy - 118 * u]; p.band([[hx, hy + 8 * u], top], "#4a4d58", 3.5 * u, 1.3 * u, "round"); const d = flip ? -1 : 1, pts = [...ellPts(top[0], top[1] + 6 * u, 78 * u, 46 * u * d, 180, 360, 0, 24)]; for (let i = 4; i >= 0; i--) { const x = top[0] - 78 * u + (i + 0.5) * 31.2 * u; pts.push([x + 15.6 * u, top[1] + 6 * u], [x, top[1] + (6 - 9 * d) * u]); } p.gradFill(pts, "#c8342c", "#8a2028", light); p.clip(pts, () => { for (const k of [-0.5, 0.5]) p.stroke([[top[0] + k * 62 * u, top[1] + 6 * u], [top[0], top[1] - 40 * u * d]], 1.6 * u); }); p.inkRing(pts, ow * 0.8, thick); }
     if (prop === "clip") { const r = rrect(hx - 20 * u, hy - 34 * u, hx + 20 * u, hy + 22 * u, 3 * u); p.poly(r, "#8a5a34", 1.8 * u); p.poly(rrect(hx - 16 * u, hy - 28 * u, hx + 16 * u, hy + 18 * u, 2 * u), "#fbfaf2", 1.2 * u); for (let i = 0; i < 4; i++) p.stroke([[hx - 11 * u, hy - 18 * u + i * 9 * u], [hx + 11 * u, hy - 18 * u + i * 9 * u]], 1.4 * u, "#8e8878"); p.poly(rrect(hx - 7 * u, hy - 38 * u, hx + 7 * u, hy - 30 * u, 2 * u), "#aeb6bf", 1.2 * u); }
     if (prop === "phone") { p.poly(rrect(hx - 9 * u, hy - 30 * u, hx + 9 * u, hy + 6 * u, 3 * u), "#22242c", 1.4 * u); p.poly(rrect(hx - 6.5 * u, hy - 26 * u, hx + 6.5 * u, hy + 1 * u, 1.5 * u), "#9fd4ff", 0); }
     if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
@@ -131,6 +140,7 @@ export const nguoi = (p, key, opts = {}) => {
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
   if (hat) mu(p, H, cx, hc, light, thick, ow, O.hardhat, u);
+  else if (O.tophat) hatOn(p, { hat: "tophat", jacket: O.top }, hp, H, cx, hc, light, seed, facing, false);
   else if (O.cap) hatOn(p, { hat: "cap", cap: O.cap, jacket: O.top }, hp, H, cx, hc, light, seed, facing, false);
   else if (O.hair) hatOn(p, { hat: "hair", hair: O.hair, jacket: O.top }, hp, H, cx, hc, light, seed, facing, false);
   if (O.beard && !back) {
@@ -144,4 +154,6 @@ export const nguoi = (p, key, opts = {}) => {
   arms.forEach((a, i) => { if (a.over) drawArm(a, i ? 1 : -1); });
 };
 /** thẻ chữ nổi (bảng, băng rôn nhỏ) dùng làm card 2D */
+/** vệt gió và mưa: các nét xiên trắng mờ; t (0..1) dịch pha */
+export const fxGio = (p, t, n = 9) => { const g = p.g; g.save(); g.lineCap = "round"; for (let i = 0; i < n; i++) { const y = 80 + ((i * 97 + t * 900) % 840), x = ((i * 211 + t * 1500) % 760) - 80, l = 90 + (i * 37) % 120; g.strokeStyle = `rgba(255,255,255,${0.35 + (i % 3) * 0.15})`; g.lineWidth = 5 + (i % 3) * 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + l * 0.22); g.stroke(); } g.restore(); };
 export const fxSweat = (p, t) => { for (let i = 0; i < 3; i++) { const k = (t + i / 3) % 1; p.ell(300 + (i - 1) * 60, 380 + k * 160, 14, 22, "#9fd4ff", 5); } };
