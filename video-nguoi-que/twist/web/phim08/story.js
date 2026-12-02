@@ -17,17 +17,17 @@ const SH = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 // Hoàng hôn và bình minh là NGƯỢC SÁNG: mặt trời ở phía biển, bóng đổ dài về phía máy quay.
 export const LIGHTS = {
   day: { expo: 1.25, ink: 0.55, az: 20, el: 48, lit: [1.3, 1.24, 1.1], shade: [0.42, 0.42, 0.6], shadeLift: [0.02, 0.025, 0.05], charTint: [1.0, 0.94, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.9, 0.96],
-    sky: '#dcecff', ground: '#b49a78', hemi: 1.6, sun: '#fff3e0', sunI: 3.4, fog: '#b8d0ec', fogNear: 40, fogFar: 620, skyTop: '#3373cc', skyMid: '#6a9fe0', skyHor: '#b8d0ec', sat: 1.14, tintS: [0.004, 0.0, 0.012], curve: 0.18, vig: 0.2, shadowExt: 20,
-    bien: ['#1a5596', '#167fb2', '#8fcfe6', '#effaff', '#0e4a80'] },
+    sky: '#dcecff', ground: '#b49a78', hemi: 1.6, sun: '#fff3e0', sunI: 3.4, fog: '#b8d0ec', fogNear: 60, fogFar: 1100, skyTop: '#3373cc', skyMid: '#6a9fe0', skyHor: '#b8d0ec', sat: 1.14, tintS: [0.004, 0.0, 0.012], curve: 0.18, vig: 0.2, shadowExt: 20,
+    bien: ['#06325c', '#1a7fa6', '#f4fbff'], nangK: 1.0 },
   dusk: { expo: 1.5, ink: 0.55, az: -78, el: 9, lit: [1.5, 0.92, 0.5], shade: [0.3, 0.29, 0.5], shadeLift: [0.03, 0.04, 0.1], term: 0.07, charTint: [1.0, 0.78, 0.56], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.85, 0.8, 0.95],
-    sky: '#d8b0b8', ground: '#8a6a60', hemi: 2.1, sun: '#ffab5e', sunI: 4.6, fog: '#efb489', fogNear: 50, fogFar: 380, skyTop: '#8a6f8a', skyMid: '#e8967c', skyHor: '#ffc47c', sunDisc: '#ffcf9e', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.004, 0.03], tintH: [0.03, 0.012, 0.0], curve: 0.25, vig: 0.26, shadowExt: 22,
-    bien: ['#1e3a6e', '#355f96', '#e0aa8e', '#ffe2b0', '#16294f'] },
+    sky: '#d8b0b8', ground: '#8a6a60', hemi: 2.1, sun: '#ffab5e', sunI: 4.6, fog: '#efb489', fogNear: 60, fogFar: 700, skyTop: '#8a6f8a', skyMid: '#e8967c', skyHor: '#ffc47c', sunDisc: '#ffcf9e', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.004, 0.03], tintH: [0.03, 0.012, 0.0], curve: 0.25, vig: 0.26, shadowExt: 22,
+    bien: ['#14274a', '#3a5a8a', '#ffe8d0'], nangK: 1.6 },
   storm: { expo: 1.6, ink: 0.5, az: 60, el: 40, lit: [0.5, 0.58, 0.9], shade: [0.17, 0.2, 0.38], shadeLift: [0.01, 0.015, 0.04], charTint: [0.62, 0.72, 1.0], charShade: 0.8, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.8, 0.84, 1.0],
     sky: '#5a6c9c', ground: '#2c3454', hemi: 1.6, sun: '#9fb4e8', sunI: 2.0, fog: '#1e2748', fogNear: 14, fogFar: 150, skyTop: '#0b1028', skyMid: '#162048', skyHor: '#263460', sat: 1.02, gain: '#e4ecff', tintS: [0.0, 0.004, 0.02], curve: 0.2, vig: 0.4, shadowExt: 20,
-    bien: ['#0c1630', '#16264a', '#2c3c66', '#aebfe8', '#080f24'] },
+    bien: ['#060c1c', '#12203c', '#c4d0ee'], nangK: 0.25 },
   dawn: { expo: 1.5, ink: 0.55, az: -104, el: 11, lit: [1.42, 1.02, 0.7], shade: [0.36, 0.33, 0.54], shadeLift: [0.03, 0.035, 0.08], term: 0.07, charTint: [1.0, 0.84, 0.66], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.86, 0.82, 0.96],
-    sky: '#ffd8c8', ground: '#8a7a70', hemi: 2.1, sun: '#ffc890', sunI: 4.0, fog: '#ffd0b0', fogNear: 50, fogFar: 400, skyTop: '#7f8fd0', skyMid: '#f0a890', skyHor: '#ffcfa0', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.003, 0.022], tintH: [0.025, 0.012, 0.0], curve: 0.22, vig: 0.22, shadowExt: 22,
-    bien: ['#274a80', '#4f8cb8', '#f0c0a0', '#fff0d8', '#1a3460'] },
+    sky: '#ffd8c8', ground: '#8a7a70', hemi: 2.1, sun: '#ffc890', sunI: 4.0, fog: '#ffd0b0', fogNear: 60, fogFar: 700, skyTop: '#7f8fd0', skyMid: '#f0a890', skyHor: '#ffcfa0', sunDisc: '#fff0c8', sunSize: 0.0035, sat: 1.12, tintS: [0.0, 0.003, 0.022], tintH: [0.025, 0.012, 0.0], curve: 0.22, vig: 0.22, shadowExt: 22,
+    bien: ['#1a3460', '#4a7fa8', '#fff2e2'], nangK: 1.5 },
 };
 export const lightFor = (S) => ({ ...LIGHTS[S.light] });
 
@@ -78,7 +78,7 @@ const truoc = (id, k, ben, o = {}) => { const c = CAMS[id][0], dx = c.look[0] - 
 const TIEN = { lord: [truoc('lord', 'lau', -1, { m: 1.25 })], mock: [truoc('mock', 'lau', -1, { d: 0.4, m: 1.2 })], notes: [truoc('notes', 'lau', 1, { d: 0.45, m: 1.15 })], 
   storm: [truoc('storm', 'coc', 1, { d: 0.26, ry: 1.3, m: 1.05 })], racket: [truoc('racket', 'lau', -1, { d: 0.4, m: 1.2 })], count: [truoc('count', 'da', -1, { d: 0.3, m: 1.35, s: 0.8 })], end: [truoc('end', 'coc', -1, { d: 0.26, ry: -1.2, m: 1.05 })] };
 export const worldAt = (f) => {
-  const S = shotAt(f), g = f - S.a, L = LIGHTS[S.light], W = { bien: L.bien, tien: TIEN[S.id], gio: S.light === 'storm' ? 1 : S.light === 'dusk' ? 0.25 : 0.08, cuu: [...dan(LEFT), ...dan(RIGHT)] };
+  const S = shotAt(f), g = f - S.a, L = LIGHTS[S.light], W = { bien: L.bien, troi: { top: L.skyTop, hor: L.skyHor, az: L.az, el: L.el, sun: L.sun, k: L.nangK ?? 1 }, tien: TIEN[S.id], gio: S.light === 'storm' ? 1 : S.light === 'dusk' ? 0.25 : 0.08, cuu: [...dan(LEFT), ...dan(RIGHT)] };
   switch (S.id) {
     case 'past': W.cuu = [-34.6, -33.2, -31.8, -30.6].map((x, i) => ({ x: x + g * 0.012 * (i + 1), z: EDGE + 0.7 + i * 0.25, ry: 1.2, rz: -0.18 - i * 0.06, y: i === 3 ? Math.max(0, (g - 30) * 0.03) : 0 }));
       W.cuu[3].x += Math.max(0, g - 30) * 0.02; W.cuu[3].z -= Math.max(0, g - 30) * 0.03; W.cuu[3].rz = -0.3 - Math.max(0, g - 30) * 0.04; break;
