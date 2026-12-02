@@ -12,7 +12,7 @@ export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SH
 const SH = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 
 export const LIGHTS = {
-  lobby: { az: 72, el: 40, sky: '#fbf4ea', ground: '#9a92b4', hemi: 1.15, sun: '#fff3de', sunI: 2.3, fog: '#ece4d6', fogNear: 30, fogFar: 200, skyTop: '#f1e9d8', skyHor: '#f1e9d8', sat: 1.12, vig: 0.3, shadowExt: 12 },
+  lobby: { az: 72, el: 40, sky: '#fbf4ea', ground: '#9a92b4', hemi: 1.15, sun: '#fff3de', sunI: 2.3, fog: '#ece4d6', fogNear: 30, fogFar: 200, skyTop: '#f1e9d8', skyHor: '#f1e9d8', sat: 1.12, vig: 0.3, shadowExt: 14 },
   shop: { az: 110, el: 44, sky: '#fbf4ea', ground: '#9a92b4', hemi: 1.15, sun: '#fff3de', sunI: 2.3, fog: '#e6d8bc', fogNear: 30, fogFar: 200, skyTop: '#d9c8a2', skyHor: '#d9c8a2', sat: 1.12, vig: 0.24, shadowExt: 10 },
   day: { az: 60, el: 46, sky: '#c9daf4', ground: '#8f8a78', hemi: 1.2, sun: '#fff1dc', sunI: 2.4, fog: '#cfe0f2', fogNear: 60, fogFar: 400, skyTop: '#3f86dc', skyHor: '#cfe4f6', sat: 1.12, vig: 0.2, shadowExt: 14 },
 };
@@ -44,7 +44,7 @@ export const camAt = (f) => {
   const S = shotAt(f), c = camFromKeys(CAMS[S.id], f, { kicks: KICKS }), d = f - S.a;
   const jump = ['store', 'laugh', 'bus', 'hate'].includes(S.id);
   c.flash = jump && d < 5 ? 0.7 * (1 - d / 5) : f >= F(30.4) && f < F(30.4) + 5 ? 0.8 * (1 - (f - F(30.4)) / 5) : 0;
-  c.shadowAt = S.id === 'store' ? [SX, 0, 0] : S.id === 'bus' ? [BX, 0, 0] : [c.look[0], 0, -1.5]; return c;
+  c.shadowAt = S.id === 'store' ? [SX, 0, 0] : S.id === 'bus' ? [BX, 0, 0] : [Math.round(CAMS[S.id][0].look[0] / 2) * 2, 0, -1.5]; return c;
 };
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);

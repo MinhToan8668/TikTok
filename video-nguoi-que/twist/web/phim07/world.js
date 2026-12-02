@@ -41,7 +41,7 @@ export function build(E) {
   for (const sx of [X0, X1]) { const m = add(tbox(0.3, H, Z1 - ZW, 2), M.wall, sx + (sx < 0 ? -0.15 : 0.15), H / 2, (ZW + Z1) / 2, world, { cast: false }); add(tbox(0.08, 1.0, Z1 - ZW, 1), M.wood, sx + (sx < 0 ? 0.04 : -0.04), 0.5, (ZW + Z1) / 2, world, { cast: false }); }
   // quầng sáng và vệt nắng: mặt phẳng cộng màu, không viền mực
   const glowTex = P.tex(cv(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }));
-  const sang = (w, h, col, op, x, y, z, rot = [0, 0, 0], tex = glowTex) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.position.set(x, y, z); m.rotation.set(...rot); m.userData.ndSkip = true; m.renderOrder = 3; world.add(m); return m; };
+  const sang = (w, h, col, op, x, y, z, rot = [0, 0, 0], tex = glowTex) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })); m.position.set(x, y, z); m.rotation.set(...rot); m.userData.ndSkip = true; m.renderOrder = 3; world.add(m); return m; };
   const FL = [-Math.PI / 2, 0, 0];
   // trần ô vuông + phào
   for (let i = 0; i <= 7; i++) add(box(0.3, 0.3, Z1 - ZW), M.wood, X0 + i * 2, H - 0.15, (ZW + Z1) / 2, world, { cast: false });
@@ -49,7 +49,7 @@ export function build(E) {
   add(box(X1 - X0, 0.28, 0.2), M.white, (X0 + X1) / 2, H - 0.45, ZW + 0.1, world, { cast: false });
   // đèn chùm thả
   for (const x of [-5, -1, 3]) for (const z of [-2, 3]) { add(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 5), M.brass, x, H - 0.8, z, world, { cast: false }); add(new THREE.CylinderGeometry(0.34, 0.2, 0.36, 12), basic('#fff0c0'), x, H - 1.45, z, world, { cast: false }); add(new THREE.TorusGeometry(0.34, 0.03, 6, 14), M.brass, x, H - 1.27, z, world, { cast: false }).rotation.x = Math.PI / 2;
-    sang(2.2, 2.2, '#ffecc4', 0.3, x, H - 1.45, z + 0.05); sang(5.2, 5.2, '#fff0d0', 0.12, x, 0.03, z, FL); }
+    sang(2.2, 2.2, '#ffecc4', 0.3, x, H - 1.45, z + 0.05); sang(5.2, 5.2, '#fff0d0', 0.12, x, 0.09, z, FL); }
   // đèn tường hai bên mỗi thang + quầng sáng hắt lên tường
   for (const x of [EL - 1.5, ER + 1.5, -7.3]) { const g = new THREE.Group(); g.position.set(x, 2.95, ZW); world.add(g);
     add(box(0.16, 0.42, 0.04), M.brass, 0, 0, 0.03, g, { cast: false }); add(new THREE.SphereGeometry(0.05, 8, 6), M.brass, 0, 0.26, 0.04, g, { cast: false }); add(new THREE.SphereGeometry(0.05, 8, 6), M.brass, 0, -0.26, 0.04, g, { cast: false });
@@ -59,10 +59,10 @@ export function build(E) {
   // cột ốp gỗ và vệt nắng từ cửa kính lớn phía trước
   for (const x of [X0 + 0.25, ER + 1.95 + 1.2, X1 - 0.25]) { add(tbox(0.5, H, 0.5, 2), M.wall, x, H / 2, ZW + 0.25, world, { cast: false }); add(box(0.62, 0.5, 0.62), M.wood, x, 0.25, ZW + 0.25, world); add(box(0.62, 0.3, 0.62), M.brass, x, H - 0.75, ZW + 0.25, world, { cast: false }); }
   const nang = P.tex(cv(64, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(6, 0, 52, 256); }));
-  for (const x of [-5.6, -2.6, 0.6, 3.8]) { const m = sang(1.7, 9, '#fff8e6', 0.26, x - 0.9, 0.035, 0.6, FL, nang); m.rotation.z = 0.32; }
+  for (const x of [-5.6, -2.6, 0.6, 3.8]) { const m = sang(1.7, 9, '#fff8e6', 0.26, x - 0.9, 0.11, 0.6, FL, nang); m.rotation.z = 0.32; }
   // thảm đỏ, cọc đồng và dây chắn, ghế dài, bảng chỉ dẫn, bình chữa cháy, tranh
   { const tham = cv(256, 512, (g, w, h) => { g.fillStyle = '#8e2430'; g.fillRect(0, 0, w, h); g.strokeStyle = '#d9a441'; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 3; g.strokeRect(30, 30, w - 60, h - 60); g.fillStyle = '#a83240'; for (let j = 0; j < 7; j++) { g.beginPath(); g.moveTo(w / 2, 60 + j * 60); g.lineTo(w / 2 + 40, 90 + j * 60); g.lineTo(w / 2, 120 + j * 60); g.lineTo(w / 2 - 40, 90 + j * 60); g.fill(); } });
-    for (const cx of [EL, ER]) add(box(2.0, 0.03, 4.6), texMat(tham), cx, 0.015, ZW + 2.5, world, { cast: false });
+    for (const cx of [EL, ER]) add(box(2.0, 0.05, 4.6), texMat(tham), cx, 0.025, ZW + 2.5, world, { cast: false });
     const coc = (x, z) => { add(new THREE.CylinderGeometry(0.16, 0.2, 0.06, 12), M.brass, x, 0.03, z, world); add(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 8), M.brass, x, 0.5, z, world); add(new THREE.SphereGeometry(0.075, 10, 8), M.brass, x, 1.0, z, world); };
     for (const z of [1.8, 3.6]) { coc(0.6, z); } const day = add(new THREE.CylinderGeometry(0.03, 0.03, 1.8, 6), M.rope, 0.6, 0.86, 2.7, world); day.rotation.x = Math.PI / 2;
     const ghe = add(box(2.2, 0.14, 0.6), flat('#7e2a30'), X0 + 0.75, 0.5, 1.6, world); ghe.rotation.y = Math.PI / 2; for (const dz of [-0.9, 0.9]) add(box(0.5, 0.45, 0.1), M.dark, X0 + 0.75, 0.22, 1.6 + dz, world);
@@ -153,10 +153,10 @@ export function build(E) {
     ['#c8342c', '#3f6fb5', '#f2c531', '#5d8a3a'].forEach((col, i) => { const x = 2.6 + (i % 2) * 0.5, y = 0.2 + Math.floor(i / 2) * 0.4, c = add(new THREE.CylinderGeometry(0.2, 0.2, 0.38, 12), M.steel, x, y, -1.9 + (i % 2) * 0.1, g); add(new THREE.CylinderGeometry(0.205, 0.205, 0.18, 12), flat(col), 0, 0, 0, c); });
     { const ld = new THREE.Group(); ld.position.set(-3.6, 0, -2.4); ld.rotation.x = -0.2; g.add(ld); for (const sx2 of [-1, 1]) add(box(0.08, 3.4, 0.08), M.yellow, sx2 * 0.3, 1.7, 0, ld); for (let i = 0; i < 8; i++) add(box(0.6, 0.06, 0.06), M.yellow, 0, 0.4 + i * 0.38, 0, ld); }
     { const t = add(new THREE.TorusGeometry(0.3, 0.09, 8, 16), flat('#e8853a'), -2.6, 0.1, 0.9, g); t.rotation.x = Math.PI / 2; }
-    add(box(3.4, 0.03, 2.2), flat('#3f6e8c'), 0.6, 0.015, 1.4, g, { cast: false }); add(box(3.0, 0.035, 1.8), flat('#4f86a8'), 0.6, 0.017, 1.4, g, { cast: false });
+    add(box(3.4, 0.04, 2.2), flat('#3f6e8c'), 0.6, 0.02, 1.4, g, { cast: false }); add(box(3.0, 0.04, 1.8), flat('#4f86a8'), 0.6, 0.045, 1.4, g, { cast: false });
     for (const x of [-1.6, 1.4]) { add(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 5), M.dark, x, 4.4, 0.4, g, { cast: false }); add(new THREE.ConeGeometry(0.42, 0.34, 14, 1, true), flat('#2f6a4a'), x, 3.75, 0.4, g, { cast: false }); add(new THREE.SphereGeometry(0.12, 10, 8), basic('#fff4d0'), x, 3.62, 0.4, g, { cast: false });
-      sang(2.4, 2.4, '#fff0cc', 0.35, SX + x, 3.6, 0.45); sang(4.4, 4.4, '#fff4dc', 0.16, SX + x, 0.03, 0.4, FL); }
-    for (const x of [-1.2, 1.6]) { const m = sang(1.5, 7, '#fff8e6', 0.24, SX + x, 0.035, 2.6, FL, nang); m.rotation.z = -0.3; } }
+      sang(2.4, 2.4, '#fff0cc', 0.35, SX + x, 3.6, 0.45); sang(4.4, 4.4, '#fff4dc', 0.16, SX + x, 0.11, 0.4, FL); }
+    for (const x of [-1.2, 1.6]) { const m = sang(1.5, 7, '#fff8e6', 0.24, SX + x, 0.13, 2.6, FL, nang); m.rotation.z = -0.3; } }
 
   // ---------- trạm xe buýt ngoài trời (x = BX), cho đoạn giải thích ----------
   { const g = new THREE.Group(); g.position.set(BX, 0, 0); world.add(g);
