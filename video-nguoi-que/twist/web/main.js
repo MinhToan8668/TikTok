@@ -67,12 +67,14 @@ const tbox = (w, h, d, t = 2) => {
 };
 
 // ---------- sky ----------
-const skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Color() }, sunSize: { value: 0 } };
+const skyU = { mid: { value: new THREE.Color() }, useMid: { value: 0 }, top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, sunCol: { value: new THREE.Color() }, sunSize: { value: 0 } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(1200, 32, 16), new THREE.ShaderMaterial({
   uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform vec3 top, hor, sunDir, sunCol; uniform float sunSize; varying vec3 vP;
-    void main(){ float h = clamp(vP.y,0.,1.); vec3 c = mix(hor, top, pow(h, .55)); if(vP.y<0.) c = hor;
+  fragmentShader: `uniform vec3 top, hor, mid, sunDir, sunCol; uniform float sunSize, useMid; varying vec3 vP;
+    void main(){ float h = clamp(vP.y,0.,1.); vec3 c = mix(hor, top, pow(h, .55));
+      if (useMid > .5) c = h < .16 ? mix(hor, mid, smoothstep(0., .16, h)) : mix(mid, top, smoothstep(.16, .62, h));
+      if(vP.y<0.) c = hor;
       float s = dot(normalize(vP), normalize(sunDir)); c += sunCol * (smoothstep(1.-sunSize, 1.-sunSize*.6, s) + .35*pow(max(s,0.), 24.)*step(.001,sunSize));
       gl_FragColor = vec4(c,1.); }`,
 }));
@@ -93,6 +95,8 @@ const WORLD = WD.build({ THREE, scene, world, add, box, tbox, uvScale, toon, tex
 // ---------- tô hai tông (học từ shade.ts của mromidev/claude-animated-shorts, MIT) ----------
 // Mỗi vật liệu toon của thế giới: màu gốc x mix(màu bóng, màu sáng, sunTerm). Bóng đổ ngả xanh tím thay vì xám,
 // mặt sáng ấm và rực hơn. Chỉ bật khi world.js của phim khai `export const TWO_TONE = true`, phim cũ giữ nguyên.
+const CHAR = { uCharTint: { value: new THREE.Vector3(1, 0.94, 0.92) }, uCharShade: { value: 0.86 }, uGrad: { value: 0.07 }, uBodyGrad: { value: 0.2 }, uSideTint: { value: new THREE.Vector3(0.92, 0.9, 0.96) } };
+let cardMat = null; // gán bên dưới khi phim bật TWO_TONE: thẻ nhân vật thành vật liệu có nhận sáng
 const TONE = { uLitCol: { value: new THREE.Vector3(1.25, 1.2, 1.08) }, uShadeCol: { value: new THREE.Vector3(0.4, 0.4, 0.56) }, uShadeLift: { value: new THREE.Vector3() },
   uLambert: { value: 0.35 }, uSideK: { value: 0.84 }, uTerm: { value: 0.2 }, uSat: { value: 1.08 } };
 if (WD.TWO_TONE) {
@@ -121,6 +125,32 @@ if (WD.TWO_TONE) {
     m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, TONE);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', DECL).replace('#include <lights_fragment_begin>', 'float sunVis = 1.0;\n' + LFB).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + TT); };
     m.customProgramCacheKey = () => 'twoTone1'; m.needsUpdate = true; });
+  // thẻ nhân vật (học từ cardshade.ts): nhuộm theo màu ánh sáng cảnh, vẫn sáng khi dính bóng đổ, nửa xa mặt trời tối và ngả tím nhẹ
+  const CARD = `
+vec3 tintK = mix( vec3( 1.0 ), uCharTint, 0.55 );
+tintK /= pow( max( dot( tintK, vec3( 0.2126, 0.7152, 0.0722 ) ), 0.2 ), 0.7 );
+vec3 outgoingLight = diffuseColor.rgb * tintK;
+#if NUM_DIR_LIGHTS > 0
+{
+  vec3 sunV = directionalLights[ 0 ].direction;
+  float side = sign( sunV.x ) * smoothstep( 0.0, 0.35, abs( sunV.x ) );
+  float head = smoothstep( 0.565, 0.6, vMapUv.y );
+  float hw = mix( 0.15, 0.2, head );
+  float uu = clamp( ( vMapUv.x - 0.5 ) / hw, -1.0, 1.0 ) * sign( dFdx( vMapUv.x ) + 1e-7 );
+  float t = uu * side;
+  float g = mix( uBodyGrad * 1.6, min( uGrad * 5.5, 0.4 ), head );
+  float dark = smoothstep( -0.15, 0.9, -t );
+  vec3 sideK = mix( vec3( 1.0 ), uSideTint, dark * 0.5 );
+  outgoingLight *= mix( uCharShade, 1.0, sunVis ) * ( 1.0 - g * dark ) * sideK * ( 1.0 + 0.04 * smoothstep( 0.0, 0.9, t ) ) * 1.03;
+}
+#endif
+`;
+  const CDECL = '#include <common>\nuniform vec3 uCharTint; uniform float uCharShade; uniform float uGrad; uniform float uBodyGrad; uniform vec3 uSideTint;';
+  cardMat = (map) => { const m = new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
+    m.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, CHAR);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', CDECL).replace('#include <lights_fragment_begin>', 'float sunVis = 1.0;\n' + LFB)
+        .replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', CARD); };
+    m.customProgramCacheKey = () => 'card1'; return m; };
 }
 
 // clouds: painted billboards far away (no fog, no ink)
@@ -142,8 +172,9 @@ class Card {
   constructor(scale = 1) {
     [this.c, this.g] = (() => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; })();
     this.t = new THREE.CanvasTexture(this.c); this.t.colorSpace = THREE.SRGBColorSpace; this.t.anisotropy = 4;
-    this.mat = new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
-    this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true;
+    this.lit = !!cardMat;
+    this.mat = cardMat ? cardMat(this.t) : new THREE.MeshBasicMaterial({ map: this.t, transparent: true, alphaTest: 0.02, side: THREE.DoubleSide, fog: true });
+    this.mesh = new THREE.Mesh(cardGeo, this.mat); this.mesh.receiveShadow = this.lit; this.mesh.userData.nd = cardNd(this.t); this.mesh.castShadow = true;
     this.mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: this.t, alphaTest: 0.5 });
     this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, fog: true }));
     this.blob.rotation.x = -Math.PI / 2; this.blob.userData.ndSkip = true; this.blob.renderOrder = 1;
@@ -163,13 +194,14 @@ const rtNd = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, minF
 const rtInk = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType });
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), fsGeo = new THREE.PlaneGeometry(2, 2);
 const fs = (mat) => { const s = new THREE.Scene(); s.add(new THREE.Mesh(fsGeo, mat)); return s; };
-const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, px: { value: 1.6 }, fogCol: { value: new THREE.Color() },
+const inkU = { col: { value: rtColor.texture }, nd: { value: rtNd.texture }, res: { value: new THREE.Vector2(W, H) }, px: { value: 1.6 }, fogCol: { value: new THREE.Color() }, logW: { value: 0 }, tintS: { value: new THREE.Vector3() }, tintH: { value: new THREE.Vector3() }, curve: { value: 0 },
   sat: { value: 1.08 }, lift: { value: new THREE.Color(0, 0, 0) }, gain: { value: new THREE.Color(1, 1, 1) }, vig: { value: 0.22 }, flash: { value: 0 } };
 const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, flash; uniform vec3 fogCol, lift, gain; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D col, nd; uniform vec2 res; uniform float px, sat, vig, flash, logW, curve; uniform vec3 fogCol, lift, gain, tintS, tintH; varying vec2 vUv;
   float edgeAt(vec2 uv, float r){
     vec4 c = texture2D(nd, uv); if (dot(c.rgb,c.rgb) < .01) return 0.; float d = c.a; vec3 n = c.rgb*2.-1.;
-    float e = 0.; float rr = r * clamp(7./d, .62, 1.25);
+    float e = 0.; float rr = r * clamp(7./d, .62, 1.25); float ck = .9;
+    if (logW > .5) { rr = mix(3.4, 2.2, clamp(log(max(d, 6.)/6.)/2.708, 0., 1.)); ck = .64; } // 3,4 px ở 6 m → 2,2 px ở 90 m; nếp gấp nhạt hơn
     for (int i=0;i<16;i++){ float a = float(i)*.785398 + (i>7 ? .39 : 0.); float k = i>7 ? .5 : 1.;
       vec2 o = vec2(cos(a), sin(a))*rr*k/res; vec4 s = texture2D(nd, uv+o);
       float ds = s.a; bool card = dot(s.rgb,s.rgb) < .01;
@@ -177,7 +209,7 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
       if (card) ds = 1e4;                        // sky
       vec3 ns = s.rgb*2.-1.;
       e = max(e, smoothstep(.006, .02, (ds - d)/d));                           // depth jump, near side only
-      if (!card && abs(ds-d)/d < .06) e = max(e, smoothstep(.88, .72, dot(n, ns)) * .9); // crease
+      if (!card && abs(ds-d)/d < .06) e = max(e, smoothstep(.88, .72, dot(n, ns)) * ck); // crease
     }
     return e * (1. - smoothstep(140., 520., d)*.8);
   }
@@ -187,6 +219,8 @@ const inkScene = fs(new THREE.ShaderMaterial({ uniforms: inkU, vertexShader: `va
     c = mix(c, vec3(.012,.01,.014), e);
     if (flash < -0.5) c = vec3(e);
     float l = dot(c, vec3(.299,.587,.114)); c = mix(vec3(l), c, sat);
+    c += tintS * (1. - smoothstep(0., .45, l)) + tintH * smoothstep(.5, 1., l);
+    c = mix(c, clamp(c, 0., 1.) * clamp(c, 0., 1.) * (3. - 2. * clamp(c, 0., 1.)), curve);
     c = c*gain + lift;
     vec2 q = vUv-.5; c *= 1. - vig*dot(q*vec2(1.,.75), q*vec2(1.,.75))*2.2;
     c = mix(c, vec3(1.), flash);
@@ -213,8 +247,10 @@ function applyLight(L, f) {
   hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemi;
   sun.color.set(L.sun); sun.intensity = L.sunI;
   scene.fog.color.set(L.fog); scene.fog.near = L.fogNear; scene.fog.far = L.fogFar;
-  skyU.top.value.set(L.skyTop); skyU.hor.value.set(L.skyHor); skyU.sunCol.value.set(L.sunDisc || '#000'); skyU.sunSize.value = L.sunSize || 0;
+  skyU.top.value.set(L.skyTop); skyU.hor.value.set(L.skyHor); skyU.useMid.value = L.skyMid ? 1 : 0; if (L.skyMid) skyU.mid.value.set(L.skyMid); skyU.sunCol.value.set(L.sunDisc || '#000'); skyU.sunSize.value = L.sunSize || 0;
   inkU.sat.value = L.sat; inkU.gain.value.set(L.gain || '#ffffff'); inkU.lift.value.set(L.lift || '#000000');
+  inkU.logW.value = WD.TWO_TONE ? 1 : 0; inkU.tintS.value.set(...(L.tintS || [0, 0, 0])); inkU.tintH.value.set(...(L.tintH || [0, 0, 0])); inkU.curve.value = L.curve || 0;
+  if (L.charTint) { CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade ?? 0.86; CHAR.uGrad.value = L.charGrad ?? 0.07; CHAR.uBodyGrad.value = L.bodyGrad ?? 0.2; CHAR.uSideTint.value.set(...(L.sideTint || [0.92, 0.9, 0.96])); }
   if (L.lit) { TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...(L.shadeLift || [0, 0, 0])); TONE.uTerm.value = L.term ?? 0.2; }
 }
 function placeSun(L, focus) {

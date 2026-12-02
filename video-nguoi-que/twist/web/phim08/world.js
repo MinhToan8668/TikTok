@@ -49,8 +49,29 @@ export function build(E) {
   for (let i = 0; i < 34; i++) { const s = 0.4 + rng() * 0.7, m = add(lump(1, 1, 0.16, 2.6, i * 3), STONE[i % 5], -70 + i * 4.2 + rng() * 2, s * 0.3, EDGE + 0.3 + rng() * 1.2, world); m.scale.set(s * 1.4, s * 0.7, s); m.rotation.y = rng() * 6; }
   const foam = []; for (let i = 0; i < 40; i++) { const m = add(lump(1, 1, 0.2, 2, i), M.bot, -150 + i * 7.6 + rng() * 3, -14.8, EDGE - 3.6 - rng() * 2.4, world, { cast: false }); m.scale.set(3 + rng() * 3, 0.3, 1.2 + rng()); m.userData.s0 = m.scale.clone(); m.userData.ph = rng() * 6.28; foam.push(m); }
   // ---------- biển có vân sóng trôi + dải bọt ----------
-  add(new THREE.PlaneGeometry(1800, 1000), M.bien, 0, -15, EDGE - 500, world, { cast: false }).rotation.x = -Math.PI / 2;
-  const waves = []; for (let i = 0; i < 60; i++) { const m = add(box(4 + rng() * 10, 0.05, 0.35 + rng() * 0.3), M.bot, -140 + rng() * 280, -14.95, EDGE - 8 - rng() * 190, world, { cast: false }); m.userData.x0 = m.position.x; m.userData.ph = rng() * 6.28; waves.push(m); }
+  const seaU = { t: { value: 0 }, gio: { value: 0 }, near: { value: new THREE.Color('#1a5596') }, mid: { value: new THREE.Color('#167fb2') }, far: { value: new THREE.Color('#7fc4e0') }, crest: { value: new THREE.Color('#e9f8ff') }, trough: { value: new THREE.Color('#0e4a80') } };
+  const seaMat = new THREE.ShaderMaterial({ uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...seaU }, fog: true,
+    vertexShader: `#include <fog_pars_vertex>
+      varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vec4 mvPosition = viewMatrix*w; gl_Position = projectionMatrix*mvPosition;
+      #include <fog_vertex>
+      }`,
+    fragmentShader: `#include <fog_pars_fragment>
+      uniform float t, gio; uniform vec3 near, mid, far, crest, trough; varying vec3 vW;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+      float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
+      void main(){ float d = distance(vW.xz, cameraPosition.xz); float k = smoothstep(8., 320., d);
+        vec3 c = k < .35 ? mix(near, mid, k/.35) : mix(mid, far, (k-.35)/.65);
+        vec2 p = vec2(vW.x*.07, vW.z*.55) + vec2(t*.12*(1.+gio), t*.35*(1.+gio*2.));
+        float n = noise(p) * .65 + noise(p*2.1 + 9.) * .35;
+        float w = .012 + .02*gio;                                         // gợn thưa: chỉ vài phần trăm mặt nước
+        c = mix(c, trough, smoothstep(.30 + w, .30, n) * (.5 - .3*k));
+        c = mix(c, crest, smoothstep(.74 - w*2., .78, n) * (.55 + .45*gio) * (1. - .5*k));
+        gl_FragColor = vec4(c,1.);
+        #include <fog_fragment>
+      }` });
+  for (const k in seaU) seaMat.uniforms[k] = seaU[k];
+  add(new THREE.PlaneGeometry(1800, 1000), seaMat, 0, -15, EDGE - 500, world, { cast: false }).rotation.x = -Math.PI / 2;
+  const waves = []; for (let i = 0; i < 0; i++) { const m = add(box(4 + rng() * 10, 0.05, 0.35 + rng() * 0.3), M.bot, -140 + rng() * 280, -14.95, EDGE - 8 - rng() * 190, world, { cast: false }); m.userData.x0 = m.position.x; m.userData.ph = rng() * 6.28; waves.push(m); }
   // ---------- mũi đất xa: khối đá méo có chỏm cỏ; hải đăng; đảo nhỏ ----------
   const mui = (x, z, w, h, d) => { const g = new THREE.Group(); g.position.set(x, -15, z); world.add(g); for (let i = 0; i < 5; i++) { const m = add(lump(1, 2, 0.1, 1.6, x + i), M.da, (i - 2) * w * 0.2, (h + 15) * 0.42, (i % 2) * d * 0.15, g, { cast: false }); m.scale.set(w * 0.2, (h + 15) * (0.5 + (i % 3) * 0.06), d * 0.5); }
     const c = add(lump(1, 2, 0.06, 2, x * 2), flat('#6aa040'), 0, h + 15 - 0.5, 0, g, { cast: false }); c.scale.set(w * 0.5, 5.5, d * 0.46); c.position.y = h + 15 - 3.2; return g; };
@@ -80,7 +101,7 @@ export function build(E) {
     for (let i = 0; i < 9; i++) { g.strokeStyle = r() > 0.5 ? '#ffffff2a' : '#0000002a'; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + r() * 8 - 4, w * 0.7, y + r() * 8 - 4, w, y + r() * 6 - 3); g.stroke(); }
     for (let i = 0; i < 90; i++) { g.fillStyle = r() > 0.5 ? '#ffffff1c' : '#00000018'; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
     for (let i = 0; i < 3; i++) { g.fillStyle = ['#c9c46a99', '#e6e0c888', '#7f9a5488'][i % 3]; g.beginPath(); g.ellipse(r() * w, r() * h, 5 + r() * 12, 3 + r() * 8, r() * 3, 0, 7); g.fill(); } });
-  const VOI = [['#a6a49c', 11], ['#96948c', 12], ['#b4b2a8', 13], ['#8a8880', 14], ['#9e9a90', 15], ['#aaa69a', 16]].map(([c, sd]) => texMat(voiDa(c, sd), 1, 1));
+  const VOI = [['#c6c4bc', 11], ['#b6b4ac', 12], ['#d2d0c6', 13], ['#a8a6a0', 14], ['#bebab0', 15], ['#cac6ba', 16]].map(([c, sd]) => texMat(voiDa(c, sd), 1, 1));
 
   // ---------- tường có khe (bên trái): đá phiến xếp khan thành từng hàng, viên tựa vào viên, xen đá dựng đứng,
   //            lỗ thông gió rải rác nhìn xuyên được, hàng đá nóc dựng nghiêng ----------
@@ -128,10 +149,17 @@ export function build(E) {
     return g; };
   const flock = Array.from({ length: 18 }, (_, i) => cuu(i));
 
+  // ---------- vật tiền cảnh đóng khung ----------
+  const TIEN = { coc: [], lau: [], da: [] };
+  for (let i = 0; i < 3; i++) { const g = new THREE.Group(); world.add(g); add(box(0.2, 2.3, 0.2), M.go, 0, 1.15, 0, g); add(box(0.26, 0.08, 0.26), flat('#5a3e26'), 0, 2.32, 0, g); const w = add(new THREE.CylinderGeometry(0.02, 0.02, 3.2, 5), flat('#6a6a72'), 1.5, 1.7, 0, g); w.rotation.z = Math.PI / 2 - 0.06; const w2 = add(new THREE.CylinderGeometry(0.02, 0.02, 3.2, 5), flat('#6a6a72'), 1.5, 1.1, 0, g); w2.rotation.z = Math.PI / 2 - 0.04; TIEN.coc.push(g); }
+  for (let i = 0; i < 3; i++) { const g = new THREE.Group(); world.add(g); for (let k = 0; k < 11; k++) { const h = 1.3 + ((k * 37) % 7) * 0.12, b = add(new THREE.ConeGeometry(0.035, h, 4), GRASS[k % 4], (k - 5) * 0.07, h / 2, ((k * 13) % 5) * 0.04, g, { cast: false }); b.rotation.z = (k - 5) * 0.06; if (k % 3 === 0) add(new THREE.SphereGeometry(0.05, 6, 5), flat('#d9c89a'), (k - 5) * 0.07 - (k - 5) * 0.06 * h * 0.5, h, 0, g, { cast: false }).scale.set(0.7, 2.4, 0.7); } TIEN.lau.push(g); }
+  for (let i = 0; i < 2; i++) { const g = new THREE.Group(); world.add(g); const m = add(PHIEN[i + 2], VOI[i + 1], 0, 0.9, 0, g); m.scale.set(0.7, 1.9, 0.5); m.rotation.z = 0.08; add(PHIEN[i], VOI[i + 3], 0.5, 0.25, 0.1, g).scale.set(0.6, 0.5, 0.5); TIEN.da.push(g); }
+
   // ---------- trạng thái ----------
   const state = (S, f) => {
     const t = f / 30, gio = S.gio || 0; // gio 0..1: sức gió
-    bienTex.offset.set(t * 0.004 * (1 + gio * 3), -t * 0.01 * (1 + gio * 4)); M.bien.color.set(S.bien || '#2f7fa8');
+    seaU.t.value = t; seaU.gio.value = gio; if (S.bien) { seaU.near.value.set(S.bien[0]); seaU.mid.value.set(S.bien[1]); seaU.far.value.set(S.bien[2]); seaU.crest.value.set(S.bien[3]); seaU.trough.value.set(S.bien[4]); }
+    const dem = { coc: 0, lau: 0, da: 0 }; for (const k in TIEN) TIEN[k].forEach((g) => g.position.set(0, -80, 0)); for (const v of S.tien || []) { const g = TIEN[v.k][dem[v.k]++]; if (!g) continue; g.position.set(v.x, v.y || 0, v.z); g.rotation.y = v.ry || 0; g.scale.setScalar(v.s || 1); }
     for (const m of waves) { m.position.x = m.userData.x0 + Math.sin(t * (0.5 + gio) + m.userData.ph) * (1.5 + gio * 3); m.scale.y = 1 + gio * 3; }
     for (const m of foam) { const k = 1 + (0.15 + gio * 0.5) * Math.sin(t * (1.2 + gio * 2) + m.userData.ph); m.scale.set(m.userData.s0.x * k, m.userData.s0.y * (1 + gio * 3), m.userData.s0.z * k); }
     for (const m of stones) { const p = m.userData.p0, k = gio * 0.012; m.position.set(p.x + Math.sin(f * 1.7 + m.userData.ph) * k, p.y + Math.abs(Math.sin(f * 2.3 + m.userData.ph)) * k, p.z + Math.cos(f * 1.3 + m.userData.ph) * k); }
