@@ -70,19 +70,42 @@ export function build(E) {
   for (let i = 0; i < 60; i++) { const x = (rng() - 0.5) * 110, z = WZ + 1.5 + rng() * 50; if (Math.abs(x) < 1.8) continue; const s = 0.3 + rng() * 0.4, b = add(lump(1, 1, 0.2, 3, i), flat('#4f7a34'), x, s * 0.35, z, world); b.scale.set(s * 1.3, s * 0.7, s); for (let k = 0; k < 5; k++) add(new THREE.SphereGeometry(0.08 + rng() * 0.05, 5, 4), [M.hoaTim, M.hoaTim, M.hoaVang, M.hoaTrang][(i + k) % 4], x + (rng() - 0.5) * s * 1.6, s * 0.6 + rng() * 0.15, z + (rng() - 0.5) * s, world, { cast: false }); }
   for (let i = 0; i < 40; i++) { const x = (rng() - 0.5) * 100, z = WZ + 2 + rng() * 50, s = 0.2 + rng() * 0.5; if (Math.abs(x) < 1.6) continue; const m = add(lump(1, 1, 0.16, 2.6, i * 5), STONE[i % 5], x, s * 0.35, z, world); m.scale.set(s * 1.3, s * 0.7, s); m.rotation.y = rng() * 6; }
 
-  // ---------- tường có khe (bên trái): đá méo xếp khan, chừa lỗ, đỉnh tường là hàng đá dựng nghiêng ----------
-  const stones = [];
-  { const r = P.rng(21), geo = [0, 1, 2, 3].map((k) => lump(0.5, 1, 0.13, 3.2, k * 7));
-    for (let row = 0; row < 6; row++) { let x = -LEN - 1 + (row % 2) * 0.3; while (x < -1.3) { const w = 0.42 + r() * 0.36, h = 0.22 + r() * 0.06, d = 0.38 + r() * 0.14;
-        if (r() > 0.12) { const m = add(geo[Math.floor(r() * 4)], STONE[Math.floor(r() * 5)], x + w / 2, 0.14 + row * 0.25, WZ + (r() - 0.5) * 0.08, world); m.scale.set(w * 1.12, h * 1.3, d * 1.2); m.rotation.set((r() - 0.5) * 0.25, r() * 6.28, (r() - 0.5) * 0.25); m.userData.p0 = m.position.clone(); m.userData.ph = r() * 6.28; stones.push(m); }
-        x += w + 0.09 + r() * 0.15; } }
-    for (let x = -LEN - 0.8; x < -1.5; x += 0.34) { const m = add(geo[Math.floor(r() * 4)], STONE[Math.floor(r() * 5)], x, 1.72, WZ, world); m.scale.set(0.3, 0.5, 0.44); m.rotation.set(0, r() * 0.4, 0.5 + r() * 0.3); m.userData.p0 = m.position.clone(); m.userData.ph = r() * 6.28; stones.push(m); }
-    for (let i = 0; i < 14; i++) { const m = add(geo[i % 4], STONE[i % 5], -5.2 + (i % 5) * 0.42, 0.14 + Math.floor(i / 5) * 0.22, WZ + 2.4 + (i % 3) * 0.3, world); m.scale.set(0.5, 0.34, 0.44); m.rotation.y = i; } }
+  // ---------- đá phiến góc cạnh: hộp bị xô lệch tám góc (đá vôi tách lớp, không tròn như cuội) ----------
+  const phien = (seed, k = 0.16) => { const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position, r = P.rng(seed), off = {};
+    for (let i = 0; i < p.count; i++) { const key = `${Math.sign(p.getX(i))}${Math.sign(p.getY(i))}${Math.sign(p.getZ(i))}`; if (!off[key]) off[key] = [(r() - 0.5) * k, (r() - 0.5) * k * 0.7, (r() - 0.5) * k]; const o = off[key]; p.setXYZ(i, p.getX(i) + o[0], p.getY(i) + o[1], p.getZ(i) + o[2]); }
+    g.computeVertexNormals(); return g; };
+  const PHIEN = [1, 2, 3, 4, 5, 6, 7].map((k) => phien(k * 13));
+  const voiDa = (base, seed) => cv(128, 128, (g, w, h) => { const r = P.rng(seed); g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9; i++) { g.strokeStyle = r() > 0.5 ? '#ffffff2a' : '#0000002a'; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + r() * 8 - 4, w * 0.7, y + r() * 8 - 4, w, y + r() * 6 - 3); g.stroke(); }
+    for (let i = 0; i < 90; i++) { g.fillStyle = r() > 0.5 ? '#ffffff1c' : '#00000018'; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
+    for (let i = 0; i < 3; i++) { g.fillStyle = ['#c9c46a99', '#e6e0c888', '#7f9a5488'][i % 3]; g.beginPath(); g.ellipse(r() * w, r() * h, 5 + r() * 12, 3 + r() * 8, r() * 3, 0, 7); g.fill(); } });
+  const VOI = [['#a6a49c', 11], ['#96948c', 12], ['#b4b2a8', 13], ['#8a8880', 14], ['#9e9a90', 15], ['#aaa69a', 16]].map(([c, sd]) => texMat(voiDa(c, sd), 1, 1));
 
-  // ---------- tường đặc (bên phải): ba đoạn, trục xoay ở chân để đổ rạp về phía đất liền ----------
+  // ---------- tường có khe (bên trái): đá phiến xếp khan thành từng hàng, viên tựa vào viên, xen đá dựng đứng,
+  //            lỗ thông gió rải rác nhìn xuyên được, hàng đá nóc dựng nghiêng ----------
+  const stones = [];
+  const dat1 = (geo, mat, x, y, z, sx, sy, sz, rx = 0, ry = 0, rz = 0) => { const m = add(geo, mat, x, y, z, world); m.scale.set(sx, sy, sz); m.rotation.set(rx, ry, rz); m.userData.p0 = m.position.clone(); m.userData.ph = rng() * 6.28; stones.push(m); return m; };
+  { const r = P.rng(21), X0 = -LEN - 1, X1 = -1.35; let y = 0.0;
+    for (let row = 0; row < 6; row++) { const h = row < 2 ? 0.3 : 0.24 + r() * 0.04; let x = X0 + r() * 0.2;
+      while (x < X1) { const dung = r() < 0.14 && row < 4; // đá dựng đứng, cao gấp đôi hàng
+        const w = dung ? 0.16 + r() * 0.1 : 0.34 + r() * 0.42, hh = dung ? h * 2 - 0.02 : h, d = 0.4 + r() * 0.12;
+        if (r() > 0.17 || row === 0) dat1(PHIEN[Math.floor(r() * 7)], VOI[Math.floor(r() * 6)], x + w / 2, y + hh / 2, WZ + (r() - 0.5) * 0.05, w * 0.98, hh * 0.96, d, (r() - 0.5) * 0.08, (r() - 0.5) * 0.14, dung ? (r() - 0.5) * 0.3 : (r() - 0.5) * 0.1);
+        x += w + (r() < 0.45 ? 0.07 + r() * 0.1 : 0.015); }
+      y += h; }
+    for (let x = X0; x < X1; x += 0.2 + r() * 0.06) dat1(PHIEN[Math.floor(r() * 7)], VOI[Math.floor(r() * 6)], x, y + 0.17, WZ, 0.13 + r() * 0.05, 0.36 + r() * 0.08, 0.44, 0, (r() - 0.5) * 0.2, 0.32 + r() * 0.25); // hàng nóc
+    for (let i = 0; i < 16; i++) { const m = add(PHIEN[i % 7], VOI[i % 6], -5.4 + (i % 5) * 0.5 + (i > 9 ? 0.2 : 0), 0.1 + Math.floor(i / 5) * 0.19, WZ + 2.5 + (i % 3) * 0.28, world); m.scale.set(0.5, 0.18, 0.4); m.rotation.y = i * 0.7; } }
+
+  // ---------- tường đặc (bên phải): đá đẽo vuông xây vữa, mạch so le, đá nóc phẳng, trụ đầu tường.
+  //            Ba đoạn, trục xoay ở chân để đổ rạp về phía đất liền ----------
   const segs = [];
-  for (let i = 0; i < 3; i++) { const L = (LEN - 0.4) / 3, cx = 1.3 + L / 2 + i * L, g = new THREE.Group(); g.position.set(cx, 0, WZ + 0.24); world.add(g);
-    add(tbox(L - 0.06, WH, 0.48, 1.6), M.xay, 0, WH / 2, -0.24, g); add(tbox(L, 0.16, 0.64, 1.6), M.xay, 0, WH + 0.08, -0.24, g); segs.push(g); }
+  { const r = P.rng(33), vua = flat('#8f887a'), khoi = [['#e2dccb', 21], ['#dad3c1', 22], ['#e8e2d2', 23], ['#d6cfbd', 24]].map(([c, sd]) => texMat(voiDa(c, sd), 1, 1)), Lg = (LEN - 0.4) / 3, vuong = new THREE.BoxGeometry(1, 1, 1);
+    for (let i = 0; i < 3; i++) { const cx = 1.3 + Lg / 2 + i * Lg, g = new THREE.Group(); g.position.set(cx, 0, WZ + 0.24); world.add(g);
+      add(box(Lg - 0.02, WH - 0.02, 0.4), vua, 0, WH / 2, -0.24, g);
+      for (let row = 0; row < 5; row++) { const bh = WH / 5; let x = -Lg / 2 - (row % 2 ? 0.3 : 0);
+        while (x < Lg / 2 - 0.02) { const w = 0.6, x0 = Math.max(x, -Lg / 2), x1 = Math.min(x + w, Lg / 2); if (x1 - x0 > 0.08) { const m = add(vuong, khoi[Math.floor(r() * 4)], (x0 + x1) / 2, row * bh + bh / 2, -0.24, g); m.scale.set((x1 - x0) - 0.03, bh - 0.03, 0.46); } x += w; } }
+      for (let x = -Lg / 2; x < Lg / 2 - 0.05; x += 0.94) { const w = Math.min(0.92, Lg / 2 - x), m = add(vuong, khoi[2], x + w / 2, WH + 0.07, -0.24, g); m.scale.set(w - 0.02, 0.14, 0.6); }
+      if (i === 0 || i === 2) { const px = (i === 0 ? -1 : 1) * (Lg / 2 - 0.3); add(box(0.62, WH + 0.34, 0.62), khoi[1], px, (WH + 0.34) / 2, -0.24, g); add(box(0.74, 0.12, 0.74), khoi[2], px, WH + 0.4, -0.24, g); const cp = add(new THREE.ConeGeometry(0.42, 0.3, 4), khoi[2], px, WH + 0.6, -0.24, g); cp.rotation.y = Math.PI / 4; }
+      segs.push(g); } }
   { const g = new THREE.Group(); g.position.set(4.6, 0, WZ + 1.6); world.add(g); add(new THREE.CylinderGeometry(0.26, 0.2, 0.42, 12), flat('#8f98a4'), 0, 0.21, 0, g); add(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 12), flat('#b9b2a4'), 0, 0.4, 0, g, { cast: false }); add(box(1.6, 0.05, 0.12), flat('#f2c531'), 1.0, 0.03, 0.3, g); }
 
   // ---------- cừu: thân lông xù lồi lõm, cổ, đầu thuôn có mõm, tai ngang, bốn chân có khớp và móng, đuôi ----------
