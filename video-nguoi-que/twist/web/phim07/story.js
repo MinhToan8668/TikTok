@@ -12,8 +12,8 @@ export const shotAt = (f) => SHOTS.find((s) => f >= s.a && f <= s.b) || SHOTS[SH
 const SH = Object.fromEntries(SHOTS.map((s) => [s.id, s]));
 
 export const LIGHTS = {
-  lobby: { az: 72, el: 40, sky: '#ffe9c4', ground: '#8f7fa8', hemi: 1.05, sun: '#ffe2b0', sunI: 2.5, fog: '#e9d6b4', fogNear: 30, fogFar: 200, skyTop: '#f1e9d8', skyHor: '#f1e9d8', sat: 1.16, gain: '#fff6e8', vig: 0.34, shadowExt: 12 },
-  shop: { az: 70, el: 60, sky: '#fff6e6', ground: '#b9a184', hemi: 1.5, sun: '#fff0d8', sunI: 1.6, fog: '#e6d8bc', fogNear: 30, fogFar: 200, skyTop: '#d9c8a2', skyHor: '#d9c8a2', sat: 1.12, vig: 0.24, shadowExt: 10 },
+  lobby: { az: 72, el: 40, sky: '#fbf4ea', ground: '#9a92b4', hemi: 1.15, sun: '#fff3de', sunI: 2.3, fog: '#ece4d6', fogNear: 30, fogFar: 200, skyTop: '#f1e9d8', skyHor: '#f1e9d8', sat: 1.12, vig: 0.3, shadowExt: 12 },
+  shop: { az: 110, el: 44, sky: '#fbf4ea', ground: '#9a92b4', hemi: 1.15, sun: '#fff3de', sunI: 2.3, fog: '#e6d8bc', fogNear: 30, fogFar: 200, skyTop: '#d9c8a2', skyHor: '#d9c8a2', sat: 1.12, vig: 0.24, shadowExt: 10 },
   day: { az: 60, el: 46, sky: '#c9daf4', ground: '#8f8a78', hemi: 1.2, sun: '#fff1dc', sunI: 2.4, fog: '#cfe0f2', fogNear: 60, fogFar: 400, skyTop: '#3f86dc', skyHor: '#cfe4f6', sat: 1.12, vig: 0.2, shadowExt: 14 },
 };
 export const lightFor = (S) => ({ ...LIGHTS[S.light] });
@@ -33,7 +33,7 @@ const CAMS = {
   stache: K('stache', [[0, [MX[1] + 0.15, 1.75, -2.2], [MX[1], 1.78, WZ], 36], [0.36, [MX[1] + 0.15, 1.75, -2.4], [MX[1], 1.78, WZ], 34], [0.56, [MX[1] + 0.75, 1.68, -0.3], [MX[1] + 0.5, 1.66, WZ], 42, { ease: 'easeOut' }], [1, [MX[1] + 0.85, 1.66, -1.2], [MX[1] + 0.8, 1.62, PZ], 34]]),
   fills: K('fills', [[0, [-2.2, 2.8, 7.4], [-3.2, 1.7, ZW], 46], [1, [-2.6, 2.5, 5.6], [-3.4, 1.7, ZW], 44]]),
   preen: K('preen', [[0, [MX[0] + 0.25, 1.75, 0.6], [MX[0] - 0.05, 1.75, WZ], 34], [0.24, [MX[0] + 0.25, 1.75, 0.4], [MX[0] - 0.05, 1.75, WZ], 33], [0.32, [MX[1] + 0.25, 1.75, 0.4], [MX[1] - 0.05, 1.75, WZ], 33], [0.52, [MX[1] + 0.25, 1.75, 0.3], [MX[1] - 0.05, 1.75, WZ], 33], [0.62, [MID + 0.2, 1.75, 1.6], [MID, 1.75, WZ], 38], [1, [MID + 0.2, 1.75, 1.2], [MID, 1.75, WZ], 36]]),
-  bus: K('bus', [[0, [BX + 0.9, 1.5, 4.2], [BX + 0.5, 1.45, -0.3], 40], [0.55, [BX + 0.8, 1.5, 3.6], [BX + 0.4, 1.45, -0.3], 38], [0.68, [BX + 0.6, 1.5, 2.6], [BX + 0.42, 1.5, -0.3], 40, { ease: 'easeOut' }], [1, [BX + 0.6, 1.5, 2.3], [BX + 0.42, 1.5, -0.3], 38]]),
+  bus: K('bus', [[0, [BX + 1.5, 1.7, 6.6], [BX + 1.2, 1.9, -0.3], 50], [0.55, [BX + 1.45, 1.7, 5.8], [BX + 1.15, 1.9, -0.3], 48], [0.68, [BX + 0.6, 1.5, 2.6], [BX + 0.42, 1.5, -0.3], 40, { ease: 'easeOut' }], [1, [BX + 0.6, 1.5, 2.3], [BX + 0.42, 1.5, -0.3], 38]]),
   hate: K('hate', [[0, [-4.3, 1.6, 2.2], [-4.6, 1.55, -1.0], 36], [1, [-4.35, 1.6, 1.7], [-4.6, 1.55, -1.0], 32]]),
   stop: K('stop', [[0, [EL + 0.1, 2.3, -1.6], [EL, 3.2, WZ], 34], [0.4, [EL + 0.1, 2.3, -1.4], [EL, 3.2, WZ], 33], [0.62, [EL + 0.4, 1.7, 2.6], [EL, 1.6, ZW], 44, { ease: 'easeOut' }], [1, [EL + 0.4, 1.7, 2.2], [EL, 1.6, ZW], 42]]),
   endA: K('endA', [[0, [ER - 2.6, 1.7, 4.6], [ER + 0.2, 1.9, ZW], 46], [0.45, [ER - 0.6, 1.6, 2.4], [ER + 0.3, 1.8, ZW], 46], [1, [ER - 0.3, 1.6, 2.0], [ER + 0.35, 1.7, ZW], 45]]),
