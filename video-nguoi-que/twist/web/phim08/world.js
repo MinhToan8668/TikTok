@@ -1,7 +1,9 @@
 // Thế giới phim 08 "The wall full of holes": cánh đồng trên vách đá, biển ở phía bắc (-z).
 // Tường chạy dọc mép vách ở z = WZ. Ruộng của "our guy" là x < 0 (tường có khe), của đối thủ là x > 0 (tường đặc).
 export const WZ = -10, EDGE = -12.5, WH = 1.55, LEN = 17;
-export const PBR = true; // vật liệu thật (Poly Haven CC0) + tone map ACES + môi trường phản chiếu
+// ?ve=1: bản vẽ tay kiểu Ricks Clips (màu phẳng rực, viền mực, không ảnh chụp) để so với bản vật liệu thật
+const VE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ve') === '1';
+export const PBR = !VE; // vật liệu thật (Poly Haven CC0) + tone map ACES + môi trường phản chiếu
 export const TWO_TONE = true; // bật tô hai tông của engine (bóng xanh tím, mặt sáng ấm)
 
 export function build(E) {
@@ -13,7 +15,12 @@ export function build(E) {
   // ---------- vật liệu thật: ảnh màu + pháp tuyến + độ nhám, tải từ web/tai-san (python3 tai-vat-lieu.py) ----------
   const cho = [], loader = new THREE.TextureLoader();
   const anh = (ten, rx, ry, srgb) => { const t = loader.load(`tai-san/${ten}.jpg`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; cho.push(new Promise((ok) => { const k = setInterval(() => { if (t.image && t.image.complete !== false && t.image.width) { clearInterval(k); ok(); } }, 30); })); return t; };
-  const pbr = (id, rx = 1, ry = 1, o = {}) => new THREE.MeshStandardMaterial({ map: anh(id + '_mau', rx, ry, true), normalMap: anh(id + '_phap', rx, ry), roughnessMap: anh(id + '_nham', rx, ry), roughness: 1, metalness: 0, envMapIntensity: 0.55, ...o });
+  const MAU_VE = { grass_ground: '#79c443', cliff_side: '#a7a3b4', rock_boulder_dry: '#c9c2b6', rock_wall_08: '#a39aa6', stone_wall: '#cfc2a6', stony_dirt_path: '#a9763f', coast_land_rocks_01: '#8f7b63', curly_teddy_natural: '#ffffff', mossy_rock: '#8fae58', rock_face: '#9a8f86' };
+  // tấm màu vẽ tay: nền phẳng + vài vệt cọ đậm nhạt, không hạt ảnh chụp
+  const veTam = (base, seed) => cv(160, 160, (g, w, h) => { const r = P.rng(seed); g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 46; i++) { g.globalAlpha = 0.05 + r() * 0.07; g.fillStyle = r() < 0.5 ? '#ffffff' : '#20123a'; const x = r() * w, y = r() * h, L = 14 + r() * 40, t = 3 + r() * 7; for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { g.beginPath(); g.ellipse(x + dx, y + dy, L, t, r() * 0.5 - 0.25, 0, 6.3); g.fill(); } } g.globalAlpha = 1; });
+  const veMat = (id, rx, ry, o) => { const c = new THREE.Color(MAU_VE[id] || '#bbbbbb'); if (o.color && !o.vertexColors) c.multiply(new THREE.Color(o.color).lerp(new THREE.Color('#ffffff'), 0.45)); else if (o.color) c.set(o.color); if (o.vertexColors) c.set('#ffffff');
+    return new THREE.MeshToonMaterial({ gradientMap: grad, map: o.vertexColors ? null : P.tex(veTam('#' + c.getHexString(), id.length * 7 + rx), Math.max(1, rx / 3), Math.max(1, ry / 3)), color: o.vertexColors ? c : '#ffffff', vertexColors: !!o.vertexColors, side: o.side ?? THREE.FrontSide }); };
+  const pbr = (id, rx = 1, ry = 1, o = {}) => VE ? veMat(id, rx, ry, o) : new THREE.MeshStandardMaterial({ map: anh(id + '_mau', rx, ry, true), normalMap: anh(id + '_phap', rx, ry), roughnessMap: anh(id + '_nham', rx, ry), roughness: 1, metalness: 0, envMapIntensity: 0.55, ...o });
   /** khối tròn méo: cầu bị đẩy lồi lõm theo nhiễu, cho đá và lông cừu khỏi tròn vo */
   const lump = (r, detail, amp, freq, seed) => { const g = new THREE.IcosahedronGeometry(r, detail), p = g.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = Math.sin(v.x * freq + seed) * Math.cos(v.y * freq * 1.3 + seed * 2) + Math.sin(v.z * freq * 0.9 + seed * 3) * 0.6 + Math.sin((v.x + v.z) * freq * 2.1 + seed) * 0.35; v.multiplyScalar(1 + amp * n); p.setXYZ(i, v.x, v.y, v.z); }
@@ -41,7 +48,7 @@ export function build(E) {
   const bienTex = P.tex(song, 60, 40);
   const M = { co: pbr('grass_ground', 110, 55, { color: '#cdf58a', normalScale: new THREE.Vector2(1.4, 1.4) }), da: pbr('cliff_side', 0.18, 0.18, { color: '#a4b2c0' }), daOld: texMat(daVach, 14, 1), xay: texMat(xay, 1, 1), bien: new THREE.MeshToonMaterial({ gradientMap: grad, map: bienTex, color: '#2f7fa8' }), bot: flat('#f4fafc'), dat: pbr('stony_dirt_path', 0.5, 0.5, { color: '#e6d2b0' }), len: new THREE.MeshStandardMaterial({ map: P.tex(len, 2, 2), roughness: 1, color: '#fffaf0', envMapIntensity: 0.5 }), lenToi: new THREE.MeshStandardMaterial({ map: P.tex(len, 2, 2), roughness: 1, color: '#d9d0c0', envMapIntensity: 0.5 }),
     den: flat('#2e2a30'), mong: flat('#1c1a1e'), go: flat('#7a5434'), mai: texMat(ra, 2, 1), voi: pbr('stone_wall', 0.45, 0.45, { color: '#f4efe4' }), do: flat('#c8342c'), hoaTim: flat('#a070c0'), hoaVang: flat('#f2c531'), hoaTrang: flat('#f7f3e8') };
-  const STONE = ['#dfe3e8', '#cdd1d6', '#eceff2', '#bcc1c8', '#d6d9dc'].map((c, i) => { const m = pbr('rock_boulder_dry', 0.45, 0.45, { color: c }); for (const t of [m.map, m.normalMap, m.roughnessMap]) t.offset.set(i * 0.21, i * 0.37); return m; });
+  const STONE = ['#dfe3e8', '#cdd1d6', '#eceff2', '#bcc1c8', '#d6d9dc'].map((c, i) => { const m = pbr('rock_boulder_dry', 0.45, 0.45, { color: c }); for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.offset.set(i * 0.21, i * 0.37); return m; });
   const GRASS = ['#5c9438', '#86b85a', '#4f8a30', '#9ac060'].map(flat);
 
   // ---------- đất: mặt cỏ, gò thoải phía xa, dải đất đá sát mép vách ----------
@@ -117,7 +124,7 @@ export function build(E) {
   const songNui = (x, y, o = 5) => { let s = 0, k = 0.5, w = 1; for (let i = 0; i < o; i++) { let n = 1 - Math.abs(2 * nh(x, y) - 1); n *= n; s += k * n * w; w = Math.min(1, n * 1.6 + 0.25); x = x * 2.07 + 5.1; y = y * 2.07 + 9.2; k *= 0.5; } return s; }; // nhiễu sống núi
   const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const nuiM = pbr('rock_boulder_dry', 1, 1, { envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
-  nuiM.onBeforeCompile = (sh) => {
+  if (!VE) nuiM.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTP; varying vec3 vTN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTP = (modelMatrix * vec4(transformed, 1.)).xyz; vTN = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTP; varying vec3 vTN;')
       .replace('#include <map_fragment>', `vec3 tW = pow(abs(normalize(vTN)), vec3(5.)); tW /= (tW.x + tW.y + tW.z); const float tS = 1. / 8.;
@@ -182,7 +189,7 @@ export function build(E) {
     for (let i = 0; i < 9; i++) { g.strokeStyle = r() > 0.5 ? '#ffffff2a' : '#0000002a'; g.lineWidth = 1 + r() * 2; const y = r() * h; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(w * 0.3, y + r() * 8 - 4, w * 0.7, y + r() * 8 - 4, w, y + r() * 6 - 3); g.stroke(); }
     for (let i = 0; i < 90; i++) { g.fillStyle = r() > 0.5 ? '#ffffff1c' : '#00000018'; g.fillRect(r() * w, r() * h, 1 + r() * 3, 1 + r() * 2); }
     for (let i = 0; i < 3; i++) { g.fillStyle = ['#c9c46a99', '#e6e0c888', '#7f9a5488'][i % 3]; g.beginPath(); g.ellipse(r() * w, r() * h, 5 + r() * 12, 3 + r() * 8, r() * 3, 0, 7); g.fill(); } });
-  const VOI = ['#e2e6ec', '#ced3da', '#f0f2f5', '#bec4cc', '#d8dce0', '#e6e8ea'].map((c, i) => { const m = pbr('rock_boulder_dry', 0.5, 0.32, { color: c, normalScale: new THREE.Vector2(1.5, 1.5) }); for (const t of [m.map, m.normalMap, m.roughnessMap]) t.offset.set(i * 0.17, i * 0.29); return m; });
+  const VOI = ['#e2e6ec', '#ced3da', '#f0f2f5', '#bec4cc', '#d8dce0', '#e6e8ea'].map((c, i) => { const m = pbr('rock_boulder_dry', 0.5, 0.32, { color: c, normalScale: new THREE.Vector2(1.5, 1.5) }); for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.offset.set(i * 0.17, i * 0.29); return m; });
 
   // ---------- tường có khe (bên trái): đá phiến xếp khan thành từng hàng, viên tựa vào viên, xen đá dựng đứng,
   //            lỗ thông gió rải rác nhìn xuyên được, hàng đá nóc dựng nghiêng ----------
