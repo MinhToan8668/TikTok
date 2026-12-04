@@ -6,7 +6,7 @@ i = 0
 while i < len(W):
     w, a, b = W[i]; txt = w
     # gộp chữ rất ngắn với chữ sau để mắt kịp đọc
-    while i + 1 < len(W) and (b - a < 0.2 or len(txt) <= 2) and len(txt) + len(W[i + 1][0]) <= 12 and W[i + 1][1] - b < 0.25:
+    while i + 1 < len(W) and not re.search(r'[.?!,;:]$', txt) and (b - a < 0.2 or len(txt) <= 2) and len(txt) + len(W[i + 1][0]) <= 12 and W[i + 1][1] - b < 0.25:
         i += 1; txt += " " + W[i][0]; b = W[i][2]
     out.append([re.sub(r"[,.;:]+$", "", txt), a, b]); i += 1
 for k in range(len(out) - 1):  # giữ chữ tới khi chữ sau xuất hiện (ngắt cứng), trừ khi nghỉ dài

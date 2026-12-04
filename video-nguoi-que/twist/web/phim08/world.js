@@ -273,9 +273,29 @@ export function build(E) {
   for (let i = 0; i < 3; i++) { const g = new THREE.Group(); world.add(g); for (let k = 0; k < 11; k++) { const h = 1.3 + ((k * 37) % 7) * 0.12, b = add(new THREE.ConeGeometry(0.035, h, 4), GRASS[k % 4], (k - 5) * 0.07, h / 2, ((k * 13) % 5) * 0.04, g, { cast: false }); b.rotation.z = (k - 5) * 0.06; if (k % 3 === 0) add(new THREE.SphereGeometry(0.05, 6, 5), flat('#d9c89a'), (k - 5) * 0.07 - (k - 5) * 0.06 * h * 0.5, h, 0, g, { cast: false }).scale.set(0.7, 2.4, 0.7); } TIEN.lau.push(g); }
   for (let i = 0; i < 2; i++) { const g = new THREE.Group(); world.add(g); const m = add(PHIEN[i + 2], VOI[i + 1], 0, 0.9, 0, g); m.scale.set(0.7, 1.9, 0.5); m.rotation.z = 0.08; add(PHIEN[i], VOI[i + 3], 0.5, 0.25, 0.1, g).scale.set(0.6, 0.5, 0.5); TIEN.da.push(g); }
 
+  // ---------- cỏ bụi, hoa dại rải khắp ruộng (gộp thành một lưới để vẫn có viền mực) ----------
+  { const r = P.rng(4242), pos = [], nor = [], col = [], c = new THREE.Color(), m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), v = new THREE.Vector3(), e = new THREE.Euler(), qq = new THREE.Quaternion();
+    const la = new THREE.ConeGeometry(0.034, 1, 4, 1, true).translate(0, 0.5, 0).toNonIndexed(), hoa = new THREE.IcosahedronGeometry(0.05, 0);
+    const gop = (geo, x, y, z, sx, sy, sz, rx, ry, rz, mau) => { m4.compose(v.set(x, y, z), qq.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)); n3.getNormalMatrix(m4); c.set(mau); const gp = geo.attributes.position, gn = geo.attributes.normal;
+      for (let i = 0; i < gp.count; i++) { v.fromBufferAttribute(gp, i).applyMatrix4(m4); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(gn, i).applyMatrix3(n3).normalize(); nor.push(v.x, v.y, v.z); col.push(c.r, c.g, c.b); } };
+    const CO = ['#4f9a32', '#6cb445', '#3f8a2c', '#8cc657', '#5aa63a'], HOA = ['#ffffff', '#ffe066', '#ff9fc0', '#ffffff'];
+    for (let i = 0; i < 1500; i++) { const x = -19 + r() * 38, z = -9.3 + r() * 15.5; if (Math.abs(x) < 1.35) continue; const n = 3 + Math.floor(r() * 3), h = 0.14 + r() * 0.24, mau = CO[Math.floor(r() * 5)];
+      for (let k = 0; k < n; k++) gop(la, x + (r() - 0.5) * 0.12, 0, z + (r() - 0.5) * 0.12, 1, h * (0.7 + r() * 0.5), 1, (r() - 0.5) * 0.7, r() * 6.28, (r() - 0.5) * 0.7, mau);
+      if (i % 9 === 0) { const hy = 0.16 + r() * 0.1; gop(la, x + 0.1, 0, z, 0.5, hy, 0.5, 0, 0, 0, '#4f9a32'); gop(hoa, x + 0.1, hy, z, 1, 0.7, 1, 0, r() * 6, 0, HOA[i % 4]); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    add(geo, new THREE.MeshToonMaterial({ gradientMap: grad, vertexColors: true, side: THREE.DoubleSide }), 0, 0, 0, world, { cast: false }); }
+  // ---------- đèn bão treo cọc bên ruộng của our guy: quầng sáng ấm trên nền xanh lạnh ----------
+  const denG = new THREE.Group(); denG.position.set(-11.6, 0, -7.6); world.add(denG);
+  { add(box(0.09, 1.7, 0.09), M.go, 0, 0.85, 0, denG); add(box(0.5, 0.07, 0.07), M.go, 0.2, 1.62, 0, denG);
+    const lo = add(box(0.2, 0.26, 0.2), new THREE.MeshBasicMaterial({ color: '#ffd98a', fog: false }), 0.4, 1.38, 0, denG, { cast: false }); add(box(0.24, 0.04, 0.24), flat('#3a2c20'), 0.4, 1.53, 0, denG); add(box(0.24, 0.04, 0.24), flat('#3a2c20'), 0.4, 1.23, 0, denG);
+    const quang = P.tex(cv(128, 128, (g) => { const gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(0.45, 'rgba(255,170,80,0.45)'); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }), 1, 1);
+    const sang = (w, op, x, y, z, rx) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: quang, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, side: THREE.DoubleSide })); m.position.set(x, y, z); m.rotation.x = rx; m.userData.ndSkip = true; denG.add(m); return m; };
+    sang(7.5, 0.75, 0.4, 0.05, 0, -Math.PI / 2); denG.userData.quang = [sang(1.5, 0.9, 0.4, 1.38, 0.12, 0), sang(1.5, 0.9, 0.4, 1.38, -0.12, 0)]; }
+
   // ---------- trạng thái ----------
   const state = (S, f) => {
     const t = f / 30, gio = S.gio || 0; // gio 0..1: sức gió
+    denG.visible = !!S.den; if (S.den) { const k = 0.9 + 0.1 * Math.sin(f * 1.3) * Math.sin(f * 0.37); for (const m of denG.userData.quang) m.material.opacity = 0.9 * k; denG.rotation.y = S.den === true ? 0 : S.den; }
     seaU.t.value = t; seaU.gio.value = gio; if (S.bien) { seaU.deep.value.set(S.bien[0]); seaU.shal.value.set(S.bien[1]); seaU.foam.value.set(S.bien[2]); }
     if (S.troi) { const az = S.troi.az * Math.PI / 180, el = S.troi.el * Math.PI / 180; seaU.sunDir.value.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)); seaU.skyHor.value.set(S.troi.hor); seaU.skyTop.value.set(S.troi.top); seaU.sunCol.value.set(S.troi.sun); seaU.sunK.value = S.troi.k; seaU.phan.value = S.troi.phan ?? 0.86; }
     const dem = { coc: 0, lau: 0, da: 0 }; for (const k in TIEN) TIEN[k].forEach((g) => g.position.set(0, -80, 0)); for (const v of S.tien || []) { const g = TIEN[v.k][dem[v.k]++]; if (!g) continue; g.position.set(v.x, v.y || 0, v.z); g.rotation.y = v.ry || 0; g.scale.setScalar(v.s || 1); }
