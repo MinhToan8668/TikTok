@@ -1,8 +1,9 @@
 // Thế giới phim 08 "The wall full of holes": cánh đồng trên vách đá, biển ở phía bắc (-z).
 // Tường chạy dọc mép vách ở z = WZ. Ruộng của "our guy" là x < 0 (tường có khe), của đối thủ là x > 0 (tường đặc).
 export const WZ = -10, EDGE = -12.5, WH = 1.55, LEN = 17;
-// ?ve=1: bản vẽ tay kiểu Ricks Clips (màu phẳng rực, viền mực, không ảnh chụp) để so với bản vật liệu thật
-const VE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ve') === '1';
+// Mặc định: bản vẽ tay kiểu Ricks Clips (màu phẳng rực, viền mực, không ảnh chụp). Thêm ?ve=0 để xem bản vật liệu thật.
+const VE = typeof location !== 'undefined' && new URLSearchParams(location.search).get('ve') !== '0';
+export const VE_TAY = VE;
 export const PBR = !VE; // vật liệu thật (Poly Haven CC0) + tone map ACES + môi trường phản chiếu
 export const TWO_TONE = true; // bật tô hai tông của engine (bóng xanh tím, mặt sáng ấm)
 
