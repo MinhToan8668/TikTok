@@ -9,6 +9,7 @@
    · COBALT_URL (+ COBALT_KEY) trong Script properties: máy tải riêng của khoá (thư mục may-tai/ trong repo,
      chạy yt-dlp trên Railway, nói đúng giao thức cobalt) hoặc một máy cobalt (github.com/imputnet/cobalt).
      Có máy này thì YouTube, Instagram, Facebook, Threads, Reddit… tải được đầy đủ. Cài bằng bot: /maytai.
+   · Pinterest: tvPin() đọc dữ liệu ghim nằm sẵn trong trang (video mp4, ảnh gốc, tiếng tách riêng, ghim nhiều trang).
    · Không có cobalt: đọc thẻ og:video / og:image / og:audio của trang (Pinterest, một số bài Facebook,
      Threads, Instagram công khai…). Được bao nhiêu trả bấy nhiêu, không hứa.
    ═══════════════════════════════════════════════════════════════ */
@@ -29,6 +30,10 @@ function taiVe(b){
     if (nen === 'x'){
       var fx = tvFx(url);
       if (fx) return jsonOut({ok:true, nen:nen, nguon:'fx', raw:fx});
+    }
+    if (nen === 'pinterest'){
+      var pin = tvPin(url);
+      if (pin && pin.items.length) return jsonOut({ok:true, nen:nen, nguon:'pin', id:pin.id, tieu_de:pin.tieu_de, tac_gia:pin.tac_gia, bia:pin.bia, giay:pin.giay, items:pin.items});
     }
     var cb = tvCobalt(url);
     if (cb && cb.ok) return jsonOut(cb);
@@ -126,6 +131,117 @@ function tvCobalt(url){
   }catch(e){ return {ok:false, loi:'cobalt nga: ' + String(e).slice(0, 120)}; }
 }
 
+/* ── Pinterest ──
+   Trang ghim (mở bằng UA trình duyệt) chứa sẵn dữ liệu ghim dạng JSON: link mp4, playlist HLS, ảnh mọi cỡ.
+   tvPinDoc là hàm thuần (chỉ đọc chuỗi html) để kiểm tra được bằng Node; tvPin lo phần gọi mạng. */
+var TV_PIN_BO = /pinner|creator|board|pin_?join|related|interest|promoter|attribution|owner|user|rich|visualObjects|aggregated|comment|shuffle|adData|section/i;   // nhánh chứa ảnh đại diện, ảnh bảng… không phải file của ghim
+
+function tvPinDoc(html){
+  html = String(html || '');
+  var ghim = [], re = /__PWS_RELAY_REGISTER_COMPLETED_REQUEST__\("[^"]*",\s*(\{[\s\S]*?\})\);?\s*<\/script>/g, m;
+  while ((m = re.exec(html))){
+    try{
+      var d = JSON.parse(m[1]).data || {};
+      for (var k in d){ var g = d[k] && d[k].data; if (g && typeof g === 'object' && (g.entityId || g.images_orig || g.videos || g.storyPinData)) ghim.push(g); }
+    }catch(e){}
+  }
+  var mp = html.match(/<script id="__PWS_INITIAL_PROPS__"[^>]*>([\s\S]*?)<\/script>/);   // dạng trang thứ hai của Pinterest: ghim nằm trong initialReduxState.pins, khoá kiểu snake_case
+  if (mp){
+    try{ var ps = (JSON.parse(mp[1]).initialReduxState || {}).pins || {}; for (var id in ps) if (ps[id] && typeof ps[id] === 'object') ghim.push(ps[id]); }catch(e){}
+  }
+  var vid = {}, thuTu = [], anh = {}, thuTuAnh = [];
+  function bam(u){ var h = String(u).match(/\/([0-9a-f]{32})[._]/i); return h ? h[1] : ''; }
+  function ghiVideo(u, o){
+    var h = bam(u); if (!h) return;
+    if (!vid[h]){ vid[h] = {mp4:[], hls:'', thumb:'', giay:0}; thuTu.push(h); }
+    var v = vid[h]; o = o || {};
+    if (o.thumbnail && !v.thumb) v.thumb = String(o.thumbnail);
+    if (o.duration && !v.giay) v.giay = Math.round(Number(o.duration) / 1000) || 0;
+    if (/\.m3u8(\?|$)/i.test(u)){ if (!v.hls) v.hls = u; return; }
+    if (!/\.mp4(\?|$)/i.test(u)) return;
+    for (var i = 0; i < v.mp4.length; i++) if (v.mp4[i].url === u) return;
+    v.mp4.push({url:u, w:Number(o.width) || 0, h:Number(o.height) || 0});
+  }
+  function ghiAnh(u){
+    if (/\/videos\/|_RS\/|\/upload\//i.test(u)) return;
+    var p = u.match(/i\.pinimg\.com\/([^\/]+)\/((?:[0-9a-f]{2}\/){3}[0-9a-f]{32}\.\w+)/i); if (!p) return;
+    var h = bam(u), co = p[1] === 'originals' ? 99999 : (parseInt(p[1], 10) || 0);
+    if (!anh[h]){ anh[h] = {url:u, co:co}; thuTuAnh.push(h); }
+    else if (co > anh[h].co) anh[h] = {url:u, co:co};
+  }
+  function di(o, sau){
+    if (!o || sau > 14) return;
+    if (typeof o === 'string'){
+      if (/^https?:\/\/v\d*\.pinimg\.com\/videos\//i.test(o)) ghiVideo(o);
+      else if (/^https?:\/\/i\.pinimg\.com\//i.test(o)) ghiAnh(o);
+      return;
+    }
+    if (typeof o !== 'object') return;
+    if (Array.isArray(o)){ for (var i = 0; i < o.length; i++) di(o[i], sau + 1); return; }
+    if (typeof o.url === 'string' && /pinimg\.com\/videos\//i.test(o.url)) ghiVideo(o.url, o);
+    for (var k in o) if (!TV_PIN_BO.test(k)) di(o[k], sau + 1);
+  }
+  ghim.forEach(function(g){ di(g, 0); });
+  if (!thuTu.length && !thuTuAnh.length){   // trang không có khối dữ liệu ghim (Pinterest đổi cấu trúc): quét thẳng link video trong html
+    var tho = tvGiaiMa(html.replace(/\\u002F/gi, '/')), rv = /https?:\/\/v\d*\.pinimg\.com\/videos\/[^"'\\\s<>]+?\.(?:mp4|m3u8)/ig;
+    while ((m = rv.exec(tho))) ghiVideo(m[0]);
+  }
+  var g0 = ghim[0] || {}, nguoi = {};
+  ghim.forEach(function(g){
+    ['title', 'gridTitle', 'grid_title', 'closeupUnifiedTitle', 'seoTitle', 'description', 'entityId', 'id'].forEach(function(k){ if (!g0[k] && g[k]) g0[k] = g[k]; });
+    var n = g.nativeCreator || g.native_creator || g.pinner || g.originPinner || g.origin_pinner; if (n && !nguoi.fullName && !nguoi.username) nguoi = n;
+  });
+  var items = [], nhieu = thuTu.length > 1, bia = '', giay = 0;
+  thuTu.forEach(function(h, i){
+    var v = vid[h]; bia = bia || v.thumb; giay = giay || v.giay;
+    var thuong = v.mp4.filter(function(f){ return !/hevc/i.test(f.url); });   // bản HEVC nhiều máy không mở được: chỉ giữ khi không còn bản nào khác
+    if (thuong.length) v.mp4 = thuong;
+    v.mp4.forEach(function(f){ f.co = f.w || Number((f.url.match(/_(\d+)w\.mp4/i) || [])[1]) || 0; });
+    v.mp4.sort(function(a, b){ return b.co - a.co; });
+    v.mp4.slice(0, 4).forEach(function(f){ items.push({loai:'video', url:f.url, thumb:v.thumb, ext:'mp4', nhan:'Video' + (nhieu ? ' ' + (i + 1) : '') + (f.w ? ' · ' + f.w + '×' + f.h : f.co ? ' · bản ' + f.co : '') + (/hevc/i.test(f.url) ? ' · HEVC' : '')}); });
+  });
+  var coVideo = thuTu.length > 0, soAnh = 0;
+  thuTuAnh.slice(0, 30).forEach(function(h){
+    var a = anh[h]; soAnh++;
+    if (coVideo && soAnh === 1){ items.push({loai:'anh', url:a.url, nhan:'Ảnh bìa', bia:true}); bia = bia || a.url; }
+    else items.push({loai:'anh', url:a.url, nhan: thuTuAnh.length > 1 ? 'Ảnh ' + soAnh : 'Ảnh gốc'});
+    if (!coVideo) bia = bia || a.url;
+  });
+  return {
+    id: String(g0.entityId || g0.id || '').replace(/\D/g, '').slice(0, 24), items: items, bia: bia, giay: giay,
+    tieu_de: String(g0.title || g0.gridTitle || g0.grid_title || g0.closeupUnifiedTitle || g0.seoTitle || g0.description || '').trim().slice(0, 300),
+    tac_gia: String(nguoi.fullName || nguoi.full_name || nguoi.username || '').slice(0, 80),
+    video: thuTu.map(function(h, i){ return {so: nhieu ? i + 1 : 0, hls: vid[h].hls, thumb: vid[h].thumb, coMp4: vid[h].mp4.length > 0}; })
+  };
+}
+
+/* Link CDN có tồn tại không: xin đúng 1 byte đầu để khỏi tải cả file. */
+function tvCo(url){
+  try{ var c = UrlFetchApp.fetch(url, {muteHttpExceptions:true, headers:{'User-Agent':TV_UA, 'Range':'bytes=0-0'}}).getResponseCode(); return c === 200 || c === 206; }
+  catch(e){ return false; }
+}
+
+function tvPin(url){
+  var html = '';
+  try{
+    var r = UrlFetchApp.fetch(url, {muteHttpExceptions:true, followRedirects:true, headers:{'User-Agent':TV_UA, 'Accept-Language':'en,vi;q=0.8'}});
+    if (r.getResponseCode() === 200) html = r.getContentText();
+  }catch(e){ return null; }
+  if (!html) return null;
+  var doc = tvPinDoc(html), them = [];
+  doc.video.slice(0, 3).forEach(function(v){
+    if (!v.hls) return;
+    var goc = v.hls.replace(/\.m3u8.*$/i, ''), so = v.so ? ' ' + v.so : '';
+    if (!v.coMp4){   // chỉ có playlist HLS: thử các tên file mp4 Pinterest hay đặt
+      var thu = [goc.replace('/hls/', '/expMp4/') + '_720w.mp4', goc.replace('/hls/', '/720p/') + '.mp4'];
+      for (var i = 0; i < thu.length; i++) if (tvCo(thu[i])){ them.push({loai:'video', url:thu[i], thumb:v.thumb, ext:'mp4', nhan:'Video' + so}); break; }
+    }
+    if (tvCo(goc + '_audio.cmfa')) them.push({loai:'am_thanh', url:goc + '_audio.cmfa', ext:'m4a', nhan:'Âm thanh của video' + so + ' (m4a)'});   // tiếng tách riêng, chỉ có ở video đời mới
+  });
+  doc.items = doc.items.concat(them); delete doc.video;
+  return doc;
+}
+
 /* Đọc thẻ meta của trang. UA facebookexternalhit giúp nhiều trang trả sẵn og:video thay vì trang bắt đăng nhập. */
 function tvOg(url){
   var html = '', uas = ['facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)', TV_UA];
@@ -145,7 +261,7 @@ function tvOg(url){
   }
   var items = [], da = {};
   function them(loai, u, nhan){
-    if (!u || !/^https?:\/\//i.test(u) || da[u]) return;
+    if (!u || !/^https?:\/\//i.test(u) || da[u] || /s\.pinimg\.com\/images\//i.test(u)) return;   // bỏ ảnh logo chung của Pinterest (link ghim sai hoặc đã xoá)
     da[u] = 1; items.push({loai:loai, url:u, nhan:nhan});
   }
   meta('og:video:secure_url').concat(meta('og:video:url'), meta('og:video'), meta('twitter:player:stream')).forEach(function(u){ if (!/\.(swf)(\?|$)/i.test(u) && !/\/embed\//i.test(u)) them('video', u, 'Video'); });
