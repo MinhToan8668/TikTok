@@ -196,8 +196,9 @@ function tvPinDoc(html){
     var v = vid[h]; bia = bia || v.thumb; giay = giay || v.giay;
     var thuong = v.mp4.filter(function(f){ return !/hevc/i.test(f.url); });   // bản HEVC nhiều máy không mở được: chỉ giữ khi không còn bản nào khác
     if (thuong.length) v.mp4 = thuong;
-    v.mp4.forEach(function(f){ f.co = f.w || Number((f.url.match(/_(\d+)w\.mp4/i) || [])[1]) || 0; });
-    v.mp4.sort(function(a, b){ return b.co - a.co; });
+    v.mp4.forEach(function(f){ f.co = f.w || Number((f.url.match(/_(\d+)w[._]/i) || [])[1]) || 0; });
+    v.mp4.sort(function(a, b){ return b.co - a.co || (/expMp4/i.test(b.url) ? 1 : 0) - (/expMp4/i.test(a.url) ? 1 : 0); });
+    var coRoi = {}; v.mp4 = v.mp4.filter(function(f){ if (coRoi[f.co]) return false; coRoi[f.co] = 1; return true; });   // mỗi cỡ giữ một bản
     v.mp4.slice(0, 4).forEach(function(f){ items.push({loai:'video', url:f.url, thumb:v.thumb, ext:'mp4', nhan:'Video' + (nhieu ? ' ' + (i + 1) : '') + (f.w ? ' · ' + f.w + '×' + f.h : f.co ? ' · bản ' + f.co : '') + (/hevc/i.test(f.url) ? ' · HEVC' : '')}); });
   });
   var coVideo = thuTu.length > 0, soAnh = 0;
