@@ -1,0 +1,57 @@
+# Mỗi ngày một phim — sổ tay cho phiên chạy tự động
+
+Phiên chạy theo lịch làm trọn một short cho kênh **Twist Everything** (tiếng Anh, 60–70 giây, 1080×1920) rồi gửi file
+cho người dùng. Không ai trả lời giữa chừng: tự quyết, không hỏi, không đăng lên đâu cả.
+
+## 0. Chuẩn bị
+
+1. Xưởng phim nằm ở nhánh `claude/epic-pascal-yqblb2`. Nếu thư mục `video-nguoi-que/twist/` chưa có, chạy
+   `git fetch origin claude/epic-pascal-yqblb2 && git merge --no-edit FETCH_HEAD`.
+2. `cd video-nguoi-que/twist && bash caidat.sh` (three.js, thư viện nhân vật, Kokoro, whisper).
+3. `bash da-lam.sh` để xem các đề tài đã làm. Số phim mới = số lớn nhất + 1 (viết hai chữ số, gọi là `NN`).
+
+## 1. Kịch bản (đọc `../PHAN TICH MAU RICKS CLIPS.md` mục 2, 7, 8 trước)
+
+- Truyện ngụ ngôn quanh **một nguyên lý vật lý phản trực giác có hậu quả nhìn thấy được** (gãy, sập, đổ, nổ, trôi).
+  Không trùng nguyên lý với phim cũ. Không lấy cốt truyện, câu chữ của kênh khác.
+- 210–230 từ. Câu mở là hành động lạ có con số. Câu hai bắt đầu "You see,". Không đặt tên: he / his rival / the landlord.
+- Có đối thủ làm bản "đúng, hoàn hảo", một câu chế giễu có hình ảnh, một hạn chót, một câu tự giễu của người kể,
+  lời giải thích là phép so sánh đời thường ngay trước cú trả giá, câu cuối rơi vào đối thủ rồi dừng. Không bài học.
+- Ghi vào `../NN - TÊN PHIM (EN).md`: lời đọc, phần nào có thật / hư cấu (phải kiểm chứng phần có thật), ghi chú dựng.
+- Lời đọc để riêng `work/loiNN.txt`, mỗi câu hoặc cụm câu một đoạn, cách nhau một dòng trống.
+
+## 2. Giọng và mốc chữ
+
+`python3 giong.py NN work/loiNN.txt` → `work/voiceNN.wav`, `work/tuNN.json`. Đích 3,3–3,8 từ/giây; chậm thì tăng
+tham số tốc độ (mặc định 1.1). Kiểm số từ nhận được gần bằng số từ trong lời.
+
+## 3. Dựng hình — lấy `web/phim08/` làm khuôn
+
+- `web/phimNN/world.js`: thế giới mới cho đúng bối cảnh truyện. Giữ `TWO_TONE = true`, `PBR = false` (bản vẽ tay:
+  màu phẳng rực, viền mực). Vật nào cũng dựng theo **hình thật** của nó (xem cừu, núi, sóng ở phim 08), không ghép
+  từ khối cầu / trụ. Rải đạo cụ dày: cỏ bụi, hoa, hàng rào, đèn, nhà xa, đá.
+- `web/phimNN/story.js`: `CUT` theo giây của chữ đầu câu trong `tuNN.json`; bốn kiểu ánh sáng đổi theo nhịp truyện
+  (trưa → hoàng hôn → đêm lúc giải thích → bình minh); máy quay đổi khung mỗi 2–3 giây; giữ `noi()` (lia nối cảnh cùng
+  ánh sáng) và chớp sáng khi đổi ánh sáng. Khung đầu tiên phải có người đang làm hành động của câu mở.
+- Mỗi câu một hình minh hoạ đúng nghĩa đen; đạo cụ gánh câu đùa (con chuột ở phim 08). Không cảnh nào chỉ có tường / nền.
+- Nhân vật lấy từ `web/dan.js` (`DAN`); thêm trang phục mới thì sửa ở đó rồi `cat web/toonbase.js web/dan.js > web/toon.js`.
+- `amNN.py` chép từ `am08.py`: đổi mốc nhạc và hiệu ứng theo truyện, `DUR`, tên file giọng (`work/voiceNN.wav`).
+
+## 4. Kiểm trước khi render
+
+1. Hai khung mỗi cảnh: `HASH="?phim=NN" node render.mjs stills/t "<danh sách khung>" && python3 sheet.py stills/t stills/sheet_t.jpg 10`,
+   mở ảnh ra xem. Sửa tới khi: thấy rõ nhân vật chính, không máy quay chui vào vật, không khung nào chỉ có nền,
+   cú trả giá ở cuối đọc được ngay.
+2. `python3 amNN.py && python3 phude.py work/tuNN.json work/phudeNN.ass`.
+
+## 5. Render và xuất
+
+`rm -rf frames && bash render-nhanh.sh NN <TOTAL> 3` (khoảng 0,7 giây máy cho mỗi khung hình), rồi
+`bash xuat.sh NN <ten-phim>-nhap1`. Dòng kiểm tra đứng hình / đen phải trống. Xuất thêm một ảnh tổng hợp và xem lại.
+
+## 6. Giao
+
+- Commit (tiếng Việt, mô tả kết quả) và push nhánh của phiên. `out/`, `frames/`, `work/` không vào git.
+- Gửi file MP4 cho người dùng kèm: tiêu đề (3 lựa chọn), mô tả, hashtag, tag, bình luận ghim, ghi chú
+  "Altered or synthetic content: Yes", và danh sách thật thà những chỗ còn yếu.
+- Trả lời bằng tiếng Anh, ngắn. Nếu hỏng giữa chừng: nói rõ hỏng ở bước nào, gửi thứ đã có (kịch bản, ảnh).
