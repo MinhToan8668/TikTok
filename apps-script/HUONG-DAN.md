@@ -310,7 +310,7 @@ Dán link là tải được video, ảnh, âm thanh. Không cần đăng nhập
 |---|---|---|
 | TikTok, Douyin | Video HD không logo, video có logo, ảnh slide, nhạc nền mp3, ảnh bìa | Trình duyệt gọi thẳng tikwm; lỗi thì máy chủ gọi thay |
 | X / Twitter | Video, GIF, ảnh gốc | Trình duyệt gọi thẳng fxtwitter; lỗi thì máy chủ gọi thay |
-| Pinterest | Ảnh gốc, video (nếu trang có) | Máy chủ đọc thẻ og: |
+| Pinterest | Video mp4, ảnh gốc, ảnh bìa, âm thanh của video (m4a, video đời mới), ghim nhiều trang | Máy chủ đọc dữ liệu ghim trong trang (`tvPin`); lỗi thì đọc thẻ og: |
 | YouTube | Ảnh bìa. Video và mp3 chỉ khi có cobalt | cobalt |
 | Instagram, Facebook, Threads, Reddit | Tùy bài công khai; đầy đủ khi có cobalt | cobalt, không có thì đọc thẻ og: |
 | Link thẳng tới file .mp4/.jpg/.mp3 | File đó | Trình duyệt |

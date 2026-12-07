@@ -154,7 +154,7 @@
       <h2>Dán link, tải về video · ảnh · âm thanh</h2>
       <p class="hint">Dán link bài đăng hoặc cả đoạn chữ "Chia sẻ" copy từ app, tool tự tìm link. Học viên và Pro tải không giới hạn.</p>
       <div class="inrow">
-        <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://vt.tiktok.com/… · x.com/… · youtube.com/… · instagram.com/…" aria-label="Link bài đăng">
+        <input id="link" type="url" inputmode="url" autocomplete="off" placeholder="https://vt.tiktok.com/… · x.com/… · youtube.com/… · pin.it/…" aria-label="Link bài đăng">
         <button class="btn" id="btnDan" type="button">📋 Dán</button>
         <button class="btn pro lg" id="btnLay" type="button">Lấy file</button>
       </div>
@@ -167,7 +167,7 @@
         <span title="Tùy bài công khai">Instagram</span>
         <span title="Tùy bài công khai">Facebook</span>
         <span title="Tùy bài công khai">Threads</span>
-        <span class="full" title="Ảnh gốc, video">Pinterest</span>
+        <span class="full" title="Video, ảnh gốc, ảnh bìa, âm thanh của video">Pinterest</span>
         <span class="full" title="Link thẳng tới file mp4, jpg, mp3…">Link file trực tiếp</span>
       </div>
       <div class="ls" id="lichSu"></div>
@@ -288,7 +288,7 @@ async function lay(tuLink) {
       let r = null;
       // YouTube qua máy chủ Cloudflare (hoiYtWorker) đã thử: YouTube chỉ cho tải ~16MB đầu rồi chặn, nên tạm không dùng
       try { r = await hoiMayChu(link); } catch (e) { r = { ok: false, error: 'loi_mang' }; }
-      if (r.ok) kq = { nen: r.nen || nen, id: '', tieu_de: r.tieu_de || '', tac_gia: r.tac_gia || '', items: r.items || [] };
+      if (r.ok) kq = { nen: r.nen || nen, id: r.id || '', tieu_de: r.tieu_de || '', tac_gia: r.tac_gia || '', bia: r.bia || '', giay: r.giay || 0, items: r.items || [] };
       else loi = r.error || 'khong_lay_duoc';
       if (nen === 'youtube') {   // ảnh bìa YouTube luôn lấy được, video/mp3 cần cobalt trên máy chủ
         const id = ytId(link);
