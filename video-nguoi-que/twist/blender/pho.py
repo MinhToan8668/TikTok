@@ -167,7 +167,7 @@ def bien(x, y, rz=None):
     s_ = 1 if y > 0 else -1
     bpy.ops.object.text_add(location=(x - 0.38 * s_, y - 0.03 * s_, 2.56), rotation=(math.pi / 2, 0, rz)); t = bpy.context.object; t.data.body = 'NO\nLITTERING'
     t.data.size = 0.16; t.data.align_x = 'LEFT'; t.data.space_line = 0.95; t.data.extrude = 0.004; t.data.materials.append(mat('chu_do', '#c0353a', 0.5, 0.0)); [c.objects.unlink(t) for c in t.users_collection]; KM.objects.link(t)
-for x in range(-12, 22, 3): bien(x + R.uniform(-0.6, 0.6), -5.9 + R.uniform(0, 0.4))
+for x in range(-12, 22, 3): bien(x + R.uniform(-0.6, 0.6), -4.25 + R.uniform(-0.15, 0.15))   # sát mép vỉa hè, không đụng mái hiên
 for x in range(-40, 41, 12): dat('security_camera_01', x, -3.95, rz=math.pi / 2, k=1.0)
 RAC = [('trashbag', 1.0), ('trashbag', 1.0), ('trashbag', 1.0), ('cardboard_box_01', 1.0), ('plastic_bottle_gallon', 1.0), ('can_rusted', 1.0)]
 def rac(x0, x1, n, y0=-5.9, y1=-3.8):
@@ -207,7 +207,7 @@ def may(pos, nhin, fov=40):
 def canh(id):
     if id == 'hook':      # sáng sớm, anh ta nhổ biển cấm khỏi phố mình
         troi(16, -40, 1.0, 0.5); may((3.2, 0.2, 1.5), (-0.6, 5.0, 1.7), 46)
-        bien(-1.9, 5.7); nguoi('sweep_keo', -0.6, 4.6)
+        bien(-1.9, 4.3); nguoi('sweep_keo', -0.6, 4.6)
     elif id == 'signs':   # đối thủ: rừng biển cấm + camera
         troi(48, 30); may((9.6, -0.4, 1.7), (5.4, -5.2, 2.0), 50)
         nguoi('capt_chi', 6.2, -4.5)
