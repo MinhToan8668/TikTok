@@ -1,8 +1,11 @@
 """Nhạc nền + hiệu ứng cho phim 11, trộn dưới giọng đọc work/voice11.wav (giọng tự động).
 Dùng: python3 am11.py  → work/mix11.wav (48 kHz stereo, khoảng -14 LUFS)."""
-import subprocess, numpy as np, wave
+import subprocess, numpy as np, wave, json, os
 
-SR = 48000; DUR = 1746 / 30; N = int(DUR * SR); rng = np.random.default_rng(11)
+# mốc thời gian dưới đây viết theo giọng Kokoro (58,2 s); có work/map11.json (giong-ngoai.py) thì dời theo giọng mới
+MAP = json.load(open("work/map11.json")) if os.path.exists("work/map11.json") else [[0, 0], [1746 / 30, 1746 / 30]]
+M = lambda t: float(np.interp(t, [a for a, _ in MAP], [b for _, b in MAP]))
+SR = 48000; DUR = MAP[-1][1]; N = int(DUR * SR); rng = np.random.default_rng(11)
 tg = lambda d: np.arange(int(d * SR)) / SR
 hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
@@ -10,8 +13,8 @@ def loc(x, lo, hi):
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR)
     X *= (1 / (1 + (f / hi) ** 6)) * (1 - 1 / (1 + (f / max(lo, 1)) ** 6)); return np.fft.irfft(X, len(x))
 on = lambda d, lo=20, hi=16000: loc(rng.standard_normal(int(d * SR)), lo, hi)
-def dat(buf, t0, x, am=1.0):
-    i = int(t0 * SR); j = min(len(buf), i + len(x))
+def dat(buf, t0, x, am=1.0, goc=False):
+    i = int((t0 if goc else M(t0)) * SR); j = min(len(buf), i + len(x))
     if 0 <= i < len(buf): buf[i:j] += x[: j - i] * am
 
 # ---------- nhạc cụ ----------
@@ -26,25 +29,25 @@ BPM = 118; beat = 60 / BPM; bar = 4 * beat
 PROG = [(48, [60, 64, 67]), (45, [57, 60, 64]), (41, [53, 57, 60]), (43, [55, 59, 62])]
 MOT = [[72, None, 76, 79, None, 76, 72, None], [69, None, 72, 76, None, 72, 69, None], [65, None, 69, 72, None, 69, 77, None], [67, None, 71, 74, None, 79, 74, None]]
 def khuc(t0, t1, am=1.0, thua=False):
-    t = t0; i = 0
+    t0, t1 = M(t0), M(t1); t = t0; i = 0
     while t < t1 - 0.05:
         root, ch = PROG[i % 4]
         for k in range(4):
             if t + k * beat >= t1: break
-            dat(music, t + k * beat, bass(root + (0 if k % 2 == 0 else 7)), 0.55 * am)
-            if not thua and k in (1, 3): dat(music, t + k * beat, sum(marimba(n, 0.25) for n in ch) / 3, 0.35 * am); dat(music, t + k * beat, bop(), 0.18 * am)
-            if not thua and k in (0, 2): dat(music, t + k * beat, trong(), 0.3 * am)
+            dat(music, t + k * beat, bass(root + (0 if k % 2 == 0 else 7)), 0.55 * am, True)
+            if not thua and k in (1, 3): dat(music, t + k * beat, sum(marimba(n, 0.25) for n in ch) / 3, 0.35 * am, True); dat(music, t + k * beat, bop(), 0.18 * am, True)
+            if not thua and k in (0, 2): dat(music, t + k * beat, trong(), 0.3 * am, True)
         for k, n in enumerate(MOT[i % 4]):
             if t + k * beat / 2 >= t1: break
-            if not thua: dat(music, t + k * beat / 2, lac(), 0.12 * am)
-            if n and (not thua or k % 4 == 0): dat(music, t + k * beat / 2, marimba(n), 0.4 * am)
+            if not thua: dat(music, t + k * beat / 2, lac(), 0.12 * am, True)
+            if n and (not thua or k % 4 == 0): dat(music, t + k * beat / 2, marimba(n), 0.4 * am, True)
         t += bar; i += 1
 # nhạc nhún vui suốt phim, thưa lại ở đoạn đối thủ chê và đoạn giải thích, bung lại ở cú kết
 khuc(0.0, 11.8); khuc(11.9, 25.0, 0.9); khuc(25.1, 37.4, 0.8, thua=True); khuc(37.5, 43.1, 0.75, thua=True)
 for k in range(10): dat(music, 43.2 + k * 0.68, trong(), 0.35)
 khuc(50.1, 58.2, 0.95)
 for a, b in ((11.6, 11.9), (37.2, 37.5), (49.9, 50.1), (57.7, 58.0)):
-    i, j = int(a * SR), int(b * SR); music[i:j] *= np.linspace(1, 0, j - i); music[j:int((b + 0.15) * SR)] *= 0
+    a, b = M(a), M(b); i, j = int(a * SR), int(b * SR); music[i:j] *= np.linspace(1, 0, j - i); music[j:int((b + 0.15) * SR)] *= 0
 
 # ---------- hiệu ứng ----------
 sfx = np.zeros(N)
