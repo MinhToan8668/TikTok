@@ -30,6 +30,9 @@ export const DAN = {
   mason: { top: "#d0643a", pants: "#3f5a78", skin: "#f5c9a0", cap: "#ece4cc", moustache: "#5a3a22", shoes: "#3a2a22" },
   rafter: { top: "#2f8a72", pants: "#3a3a44", skin: SKIN, cap: "#8a4a2a", beard: "#a0522d", stout: true, shoes: "#5a3a22" },
   miller: { top: "#f4efe2", pants: "#8a7a62", skin: "#ecd0b6", hair: "#cfcac0", moustache: "#cfcac0", stout: true, glasses: true, shoes: "#3a2a22" },
+  sweep: { top: "#e8a33a", pants: "#3f5a78", skin: "#c99067", cap: "#2f6a8a", moustache: "#2a201a", shoes: "#3a2a22" },
+  capt: { top: "#2f3a55", pants: "#2a3148", skin: SKIN, suit: true, tie: "#c0353a", hair: "#3a2a20", moustache: "#3a2a20", stout: true, glasses: true, shoes: "#1f1a1a" },
+  mayor: { top: "#8c3b6a", pants: "#4a2f45", skin: "#ecd0b6", suit: true, sash: "#e8c45a", hair: "#3a2a22", shoes: "#3a2030" },
   tom: { top: "#5d8a3a", pants: "#3b3f52", skin: "#f5c9a0", hair: "#3b2a20" },
 };
 const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm + vành + gân giữa
@@ -106,6 +109,8 @@ export const nguoi = (p, key, opts = {}) => {
     if (prop === "paint") { const tp = [hx + side * 14 * u, hy - 40 * u]; p.band([[hx, hy + 6 * u], tp], "#c9a070", 5 * u, 1.4 * u, "round"); p.poly(rrect(tp[0] - 7 * u, tp[1] - 18 * u, tp[0] + 7 * u, tp[1] + 2 * u, 2 * u), "#e2453c", 1.6 * u); }
     if (prop === "hammer") { const tp = [hx + side * 8 * u, hy - 46 * u]; p.band([[hx, hy + 8 * u], tp], "#8a5a34", 6 * u, 1.5 * u, "round"); p.poly(rrect(tp[0] - 20 * u, tp[1] - 12 * u, tp[0] + 20 * u, tp[1] + 6 * u, 3 * u), "#6a707a", 1.8 * u); }
     if (prop === "sack") { p.poly([[hx - 24 * u, hy + 4 * u], [hx - 6 * u, hy - 6 * u], [hx + 22 * u, hy + 2 * u], [hx + 26 * u, hy + 40 * u], [hx - 2 * u, hy + 50 * u], [hx - 26 * u, hy + 38 * u]], "#a89468", 1.8 * u); p.band([[hx - 14 * u, hy + 18 * u], [hx + 14 * u, hy + 30 * u]], "#6a8fb0", 5 * u, 0); }
+    if (prop === "broom") { const tp = [hx + side * 14 * u, hy + 150 * u]; p.band([[hx - side * 6 * u, hy - 70 * u], tp], "#a5784a", 6 * u, 1.5 * u, "round"); p.poly([[tp[0] - 34 * u, tp[1] + 34 * u], [tp[0] - 12 * u, tp[1] - 6 * u], [tp[0] + 12 * u, tp[1] - 6 * u], [tp[0] + 34 * u, tp[1] + 34 * u]], "#e2b84a", 1.8 * u); for (const k of [-16, -5, 6, 17]) p.stroke([[tp[0] + k * 0.5 * u, tp[1]], [tp[0] + k * u, tp[1] + 32 * u]], 1.4 * u); p.band([[tp[0] - 14 * u, tp[1] + 2 * u], [tp[0] + 14 * u, tp[1] + 2 * u]], "#c0353a", 5 * u, 1.2 * u); }
+    if (prop === "sign") { const tp = [hx + side * 6 * u, hy - 70 * u]; p.band([[hx, hy + 20 * u], tp], "#7a7f88", 5 * u, 1.4 * u, "round"); p.poly(rrect(tp[0] - 46 * u, tp[1] - 34 * u, tp[0] + 46 * u, tp[1] + 10 * u, 4 * u), "#f4f1e8", 2 * u); p.g.save(); p.g.fillStyle = "#c0353a"; p.g.font = `900 ${13 * u}px sans-serif`; p.g.textAlign = "center"; p.g.fillText("NO", tp[0], tp[1] - 16 * u); p.g.fillText("LITTERING", tp[0], tp[1] + 0 * u); p.g.restore(); }
     if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
   };
   const drawArm = (a, side) => {
