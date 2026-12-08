@@ -236,5 +236,6 @@ def render(id, path):
     ls.select_by_collection = True; ls.collection = KM; ls.collection_negation = 'EXCLUSIVE'
     r.filepath = path; r.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('XONG', path)
 
-os.makedirs(OUT, exist_ok=True)
-canh(CANH); render(CANH, os.path.abspath(os.path.join(OUT, CANH + '.png')))
+if not globals().get('THU_VIEN'):
+    os.makedirs(OUT, exist_ok=True)
+    canh(CANH); render(CANH, os.path.abspath(os.path.join(OUT, CANH + '.png')))
