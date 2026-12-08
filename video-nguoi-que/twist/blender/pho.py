@@ -53,30 +53,76 @@ for x in range(-44, 45, 6): hop(2.6, 0.18, 0.01, (x, 0, 0.005), mat('vach', '#f4
 # ---------- nhà phố: thân, cửa sổ có khung và bậu, cửa, mái hiên, gờ mái ----------
 TUONG = ['#e8b4a0', '#a8c8d8', '#f2d58a', '#b8d4a8', '#e0a8b8', '#d8c0a0', '#a8b0d8', '#f0c8a0']
 HIEN = ['#c0353a', '#2f8a72', '#3f6fb5', '#e8a33a', '#7b5ac9']
+def gach(ten, mau, mvua='#efe6d8'):   # tường gạch: hoạ tiết gạch + mạch vữa, hơi lệch màu từng viên
+    k = (ten, mau)
+    if k in MATS: return MATS[k]
+    m = bpy.data.materials.new(ten); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; bs = N['Principled BSDF']; bs.inputs['Roughness'].default_value = 0.9
+    tc = N.new('ShaderNodeTexCoord'); br = N.new('ShaderNodeTexBrick'); br.inputs['Scale'].default_value = 1.0; br.inputs['Mortar Size'].default_value = 0.012
+    br.inputs['Brick Width'].default_value = 0.25; br.inputs['Row Height'].default_value = 0.08; c = Vector(srgb(mau)[:3])
+    br.inputs['Color1'].default_value = tuple(c * 0.9) + (1,); br.inputs['Color2'].default_value = tuple(c * 1.08) + (1,); br.inputs['Mortar'].default_value = srgb(mvua)
+    L.new(tc.outputs['Object'], br.inputs['Vector']); L.new(br.outputs['Color'], bs.inputs['Base Color'])
+    bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.25; bp.invert = True; L.new(br.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], bs.inputs['Normal'])
+    MATS[k] = m; return m
+
+def chu(text, loc, rz, size, mau, ext=0.01):
+    bpy.ops.object.text_add(location=loc, rotation=(math.pi / 2, 0, rz)); t = bpy.context.object; t.data.body = text; t.data.size = size; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'
+    t.data.extrude = ext; t.data.materials.append(mat('chu_' + mau, mau, 0.5, 0.0)); [c.objects.unlink(t) for c in t.users_collection]; KM.objects.link(t); return t
+
+TIEM = [('BAKERY', '#7a4a2a', '#f4d9a0'), ('CAFE', '#2f6a5a', '#f4efe2'), ('BOOKS', '#3a3f6a', '#f2c230'), ('FLOWERS', '#c0507a', '#fbf6ea'), ('BARBER', '#c0353a', '#fbf6ea'),
+        ('HARDWARE', '#4a5a3a', '#f2c230'), ('PHARMACY', '#2f6aa5', '#fbf6ea'), ('DELI', '#8a3a2a', '#f4efe2'), ('LAUNDRY', '#5a6aa0', '#fbf6ea'), ('TOYS', '#e8a33a', '#3a2a22')]
+REM = ['#f4d9e0', '#d8eaf4', '#fbefc8', '#e0f0d8']
 def nha(x, w, h, s, i):
-    y0 = s * 6.1; dy = s  # mặt tiền hướng ra đường (về y = 0)
-    tm = mat(f't{i % 8}', TUONG[i % 8], 0.85, 0.1)
+    y0 = s * 6.1; rz = 0 if s > 0 else math.pi; tx = -s   # mặt tiền ở y = y0, nhìn ra đường
+    gachv = i % 3 == 1
+    tm = gach(f'g{i % 8}', TUONG[i % 8]) if gachv else mat(f't{i % 8}', TUONG[i % 8], 0.85, 0.1)
+    vien = mat('vien', '#fbf6ea', 0.6, 0.05); toi = mat(f'chan{i % 3}', ['#8a7a6a', '#6a6a78', '#7a5a4a'][i % 3], 0.8, 0.1)
     hop(w, 5, h, (x, y0 + s * 2.5, h / 2), tm, ten='nha')
-    hop(w + 0.3, 0.5, 0.35, (x, y0 - s * 0.05, h + 0.15), mat('go_mai', '#f4efe2'))           # gờ mái
-    hop(w, 0.4, 0.5, (x, y0 + s * 0.2, h + 0.45), tm)                                          # tường chắn mái
-    tang = int((h - 1) // 3)
+    hop(w + 0.04, 0.12, 0.5, (x, y0 - s * 0.04, 0.25), toi)                                     # chân tường
+    for xx in (x - w / 2 + 0.12, x + w / 2 - 0.12): hop(0.24, 0.14, h, (xx, y0 - s * 0.05, h / 2), vien)   # trụ góc
+    hop(w + 0.04, 0.16, 0.16, (x, y0 - s * 0.06, 3.35), vien)                                   # gờ giữa tầng trệt
+    hop(w + 0.4, 0.6, 0.32, (x, y0 - s * 0.12, h + 0.12), vien)                                  # gờ mái
+    for k in range(int(w // 0.8)): hop(0.12, 0.22, 0.22, (x - w / 2 + 0.4 + k * 0.8, y0 - s * 0.12, h - 0.12), vien, col=KM)   # con sơn đỡ gờ
+    hop(w, 0.4, 0.55, (x, y0 + s * 0.2, h + 0.55), tm)                                           # tường chắn mái
+    if i % 2 == 0: hop(0.7, 0.7, 1.3, (x + w * 0.25, y0 + s * 2.8, h + 0.65), gach('ongkhoi', '#9a5a48')); hop(0.85, 0.85, 0.12, (x + w * 0.25, y0 + s * 2.8, h + 1.33), vien)
+    hop(0.12, 0.12, h, (x + w / 2 - 0.35, y0 - s * 0.14, h / 2), mat('ong', '#6a6f78', 0.4), col=KM)   # ống thoát nước
+    # tầng trệt: mặt tiệm, kính lớn sáng ấm bên trong, bảng hiệu chữ nổi, cửa
+    ten, mb, mc = TIEM[i % len(TIEM)]
+    hop(w - 0.8, 0.14, 0.7, (x, y0 - s * 0.08, 3.0), mat('bang' + mb, mb, 0.5, 0.06))
+    chu(ten, (x, y0 - s * 0.17, 3.0), rz, 0.42, mc)
+    hop(w - 2.4, 0.08, 1.9, (x - 0.5, y0 - s * 0.02, 1.45), mat('kinh_tiem', '#f2d6a0', 0.6, 0.08, ksang=0.35), col=KM)
+    for k in range(3): hop(0.06, 0.12, 1.9, (x - 0.5 - (w - 2.4) / 2 + k * (w - 2.4) / 2, y0 - s * 0.06, 1.45), vien, col=KM)
+    hop(w - 2.3, 0.22, 0.1, (x - 0.5, y0 - s * 0.12, 0.5), vien)
+    for k in range(3): hop(w - 2.6, 0.3, 0.05, (x - 0.5, y0 - s * 0.2, 0.9 + k * 0.5), mat('ke_tiem', '#f4efe2'), col=KM); [hop(0.18, 0.2, 0.22, (x - 0.5 - (w - 2.8) / 2 + j * 0.45, y0 - s * 0.2, 1.04 + k * 0.5), mat('hang' + str((i + j + k) % 4), ['#e8506a', '#3f6fb5', '#f2c230', '#2f8a72'][(i + j + k) % 4], 0.6), col=KM) for j in range(int((w - 2.8) / 0.45))]
+    hop(0.95, 0.12, 2.2, (x + w / 2 - 1.1, y0 - s * 0.02, 1.1), mat('cua', ['#3a5a48', '#6a3a2a', '#2f3a55'][i % 3]), col=KM)
+    # mái hiên sọc
+    hm = bpy.data.materials.get(f'soc{i % 5}')
+    if not hm:
+        hm = bpy.data.materials.new(f'soc{i % 5}'); hm.use_nodes = True; N = hm.node_tree.nodes; L = hm.node_tree.links; wv = N.new('ShaderNodeTexWave'); wv.bands_direction = 'X'; wv.inputs['Scale'].default_value = 6; wv.inputs['Distortion'].default_value = 0
+        cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation = 'CONSTANT'; cr.color_ramp.elements[0].color = srgb(HIEN[i % 5]); cr.color_ramp.elements[1].position = 0.5; cr.color_ramp.elements[1].color = srgb('#fbf6ea')
+        tcd = N.new('ShaderNodeTexCoord'); L.new(tcd.outputs['Object'], wv.inputs['Vector']); L.new(wv.outputs['Fac'], cr.inputs[0]); L.new(cr.outputs[0], N['Principled BSDF'].inputs['Base Color'])
+    hop(w * 0.82, 1.3, 0.06, (x - 0.3, y0 - s * 0.6, 2.42), hm, rot=(s * -0.34, 0, 0))
+    # tầng trên: cửa sổ có khung, rèm, cửa chớp, bậu hoa, ban công
+    tang = int((h - 3.4) // 2.9)
+    n = max(1, int(w // 1.9))
     for t in range(tang):
-        z = 1.6 + t * 3.0 if t > 0 else 1.6
-        n = max(1, int(w // 1.9))
+        zz = 4.3 + t * 2.9
+        if t == 0 and i % 3 == 2:   # ban công tầng hai
+            hop(w - 1.0, 0.9, 0.1, (x, y0 - s * 0.45, zz - 0.62), vien)
+            for k in range(int((w - 1.0) / 0.22)): hop(0.03, 0.03, 0.85, (x - (w - 1.0) / 2 + k * 0.22, y0 - s * 0.86, zz - 0.17), mat('sat', '#2a2a32', 0.4), col=KM)
+            hop(w - 1.0, 0.06, 0.06, (x, y0 - s * 0.86, zz + 0.27), mat('sat', '#2a2a32', 0.4), col=KM)
         for k in range(n):
             xx = x - w / 2 + (k + 0.5) * w / n
-            if t == 0 and k == n // 2:   # cửa ra vào
-                hop(1.1, 0.12, 2.2, (xx, y0 - s * 0.02, 1.1), mat('cua', ['#3a5a48', '#6a3a2a', '#2f3a55'][i % 3]), col=KM)
-                hop(1.4, 0.5, 0.15, (xx, y0 - s * 0.25, 0.25), mat('bac', '#bfb6a6'))
-                continue
-            zz = z if t > 0 else 1.7
-            hop(1.0, 0.1, 1.4, (xx, y0 - s * 0.01, zz + 0.3), mat('kinh', '#3a5a78', 0.15, 0.05), col=KM)
-            hop(1.2, 0.16, 0.12, (xx, y0 - s * 0.05, zz + 1.06), mat('khung', '#fbf6ea'), col=KM)
-            hop(1.24, 0.3, 0.1, (xx, y0 - s * 0.12, zz - 0.44), mat('khung', '#fbf6ea'), col=KM)
-            hop(0.08, 0.14, 1.4, (xx, y0 - s * 0.04, zz + 0.3), mat('khung', '#fbf6ea'), col=KM)
-    # mái hiên vải sọc ở tầng trệt
-    hm = mat(f'h{i % 5}', HIEN[i % 5], 0.9, 0.08)
-    a = hop(w * 0.9, 1.4, 0.08, (x, y0 - s * 0.65, 2.9), hm, rot=(s * -0.32, 0, 0))
+            hop(1.0, 0.1, 1.45, (xx, y0 - s * 0.01, zz), mat('kinh', '#3a5a78', 0.12, 0.05), col=KM)
+            hop(0.86, 0.04, 1.3, (xx, y0 + s * 0.03, zz + 0.04), mat('rem' + REM[(i + k + t) % 4], REM[(i + k + t) % 4], 0.9, 0.05), col=KM)
+            hop(1.2, 0.16, 0.12, (xx, y0 - s * 0.06, zz + 0.78), vien, col=KM)
+            hop(1.26, 0.32, 0.1, (xx, y0 - s * 0.13, zz - 0.76), vien, col=KM)
+            hop(0.06, 0.13, 1.45, (xx, y0 - s * 0.05, zz), vien, col=KM); hop(1.0, 0.13, 0.06, (xx, y0 - s * 0.05, zz + 0.2), vien, col=KM)
+            if (i + k) % 2 == 0:   # cửa chớp hai bên
+                cm = mat('chop' + HIEN[(i + 2) % 5], HIEN[(i + 2) % 5], 0.7, 0.08)
+                for d in (-0.72, 0.72): hop(0.42, 0.06, 1.45, (xx + d, y0 - s * 0.06, zz), cm, col=KM)
+            if (i + k + t) % 3 == 0:  # bậu hoa
+                hop(1.0, 0.26, 0.22, (xx, y0 - s * 0.24, zz - 0.62), mat('bauhoa', '#7a5234', 0.8), col=KM)
+                for j in range(5): bpy.ops.mesh.primitive_ico_sphere_add(radius=0.1, subdivisions=1, location=(xx - 0.4 + j * 0.2, y0 - s * 0.24, zz - 0.45)); o = bpy.context.object; o.data.materials.append(mat('hoa' + str(j % 3), ['#e8506a', '#f2c230', '#fbf6ea'][j % 3], 0.7)); [c.objects.unlink(o) for c in o.users_collection]; KM.objects.link(o)
 
 xs = -44
 i = 0
@@ -96,7 +142,7 @@ def mo(ten):
     MH[ten] = objs; return objs
 def dat(ten, x, y, rz=0, k=1.0, muc=True, mau=None):
     for o in mo(ten):
-        n = o.copy(); n.location = Vector((x, y, 0)) + o.matrix_world.translation * k; n.rotation_euler = Euler((o.rotation_euler.x, o.rotation_euler.y, o.rotation_euler.z + rz)); n.scale = o.scale * k
+        n = o.copy(); n.location = Vector((x, y, 0.18 if abs(y) > 3.6 else 0.0)) + o.matrix_world.translation * k; n.rotation_euler = Euler((o.rotation_euler.x, o.rotation_euler.y, o.rotation_euler.z + rz)); n.scale = o.scale * k
         if mau: n.data = n.data.copy(); n.data.materials.clear(); n.data.materials.append(mat('son_' + mau, mau, 0.45, 0.06))
         (sc.collection if muc else KM).objects.link(n)
 KHO.hide_render = True
@@ -116,10 +162,10 @@ dat('painted_wooden_bench', 11, 5.6, rz=math.pi); dat('potted_plant_02', -1.6, 6
 # bên đối thủ: biển cấm, camera, rác
 def bien(x, y, rz=None):
     if rz is None: rz = 0 if y > 0 else math.pi
-    hop(0.07, 0.07, 2.3, (x, y, 1.15), mat('cot', '#8a8f98', 0.4))
-    hop(0.9, 0.05, 0.6, (x, y, 2.3), mat('bien', '#f4f1e8', 0.6, 0.04), rot=(0, 0, rz))
+    hop(0.07, 0.07, 2.3, (x, y, 1.33), mat('cot', '#8a8f98', 0.4))
+    hop(0.9, 0.05, 0.6, (x, y, 2.48), mat('bien', '#f4f1e8', 0.6, 0.04), rot=(0, 0, rz))
     s_ = 1 if y > 0 else -1
-    bpy.ops.object.text_add(location=(x - 0.38 * s_, y - 0.03 * s_, 2.38), rotation=(math.pi / 2, 0, rz)); t = bpy.context.object; t.data.body = 'NO\nLITTERING'
+    bpy.ops.object.text_add(location=(x - 0.38 * s_, y - 0.03 * s_, 2.56), rotation=(math.pi / 2, 0, rz)); t = bpy.context.object; t.data.body = 'NO\nLITTERING'
     t.data.size = 0.16; t.data.align_x = 'LEFT'; t.data.space_line = 0.95; t.data.extrude = 0.004; t.data.materials.append(mat('chu_do', '#c0353a', 0.5, 0.0)); [c.objects.unlink(t) for c in t.users_collection]; KM.objects.link(t)
 for x in range(-12, 22, 3): bien(x + R.uniform(-0.6, 0.6), -5.9 + R.uniform(0, 0.4))
 for x in range(-40, 41, 12): dat('security_camera_01', x, -3.95, rz=math.pi / 2, k=1.0)
@@ -129,7 +175,8 @@ def rac(x0, x1, n, y0=-5.9, y1=-3.8):
 
 # ---------- nhân vật: ảnh cắt trên tấm phẳng, luôn quay về máy quay ----------
 THE = os.path.join(GOC, 'work', 'the11')
-def nguoi(ten, x, y, cao=2.25, z=0.0):
+def nguoi(ten, x, y, cao=2.25, z=None):
+    if z is None: z = 0.18 if abs(y) > 3.6 else 0.0
     im = bpy.data.images.load(os.path.join(THE, ten + '.png'), check_existing=True); w = cao * 0.6
     me = bpy.data.meshes.new(ten); me.from_pydata([(-w / 2, 0, -0.03 * cao), (w / 2, 0, -0.03 * cao), (w / 2, 0, 0.97 * cao), (-w / 2, 0, 0.97 * cao)], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(); [setattr(uv.data[i], 'uv', t) for i, t in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)])]
@@ -165,17 +212,17 @@ def canh(id):
         troi(48, 30); may((9.6, -0.4, 1.7), (5.4, -5.2, 2.0), 50)
         nguoi('capt_chi', 6.2, -4.5)
     elif id == 'sweep':   # 6 giờ sáng quét phố, hoa, thùng vàng
-        troi(9, -70, 1.0, 0.8); may((-1.6, 1.4, 0.9), (-5.4, 5.0, 1.3), 50)
-        nguoi('sweep_choi', -5.8, 4.7)
+        troi(9, -70, 1.0, 0.8); may((-3.2, 1.4, 1.0), (-7.0, 5.0, 1.4), 50)
+        nguoi('sweep_choi', -7.0, 4.6)
     elif id == 'dirty':   # bên kia đường: túi rác dưới biển cấm, rác rủ thêm rác
         troi(6, 120, 0.9, 1.0); may((2.2, -1.0, 1.3), (6.2, -5.4, 1.1), 48)
         rac(3.0, 10.5, 42)
     elif id == 'wide':    # nhìn dọc phố: một bên sạch, một bên ngập rác
         troi(35, -20); may((-15, 0.6, 5.2), (6, -0.4, 0.8), 42)
-        rac(-12, 22, 140); nguoi('sweep_nhin', -8, 4.4, cao=2.6); nguoi('capt_chi', -7, -4.2, cao=2.6)
+        rac(-12, 22, 140); nguoi('sweep_nhin', -10.5, 4.3); nguoi('capt_chi', -10, -4.3)
     elif id == 'end':     # ngày 30: đối thủ ngập tới thắt lưng, cầm biển thứ 41
         troi(28, 40, 1.0, 0.2); may((9.0, -0.9, 1.6), (7.0, -4.9, 1.3), 44)
-        rac(4.5, 10, 46, -5.0, -3.9); rac(4.5, 10, 24, -6.0, -5.6); nguoi('capt_bien', 7.2, -5.35); nguoi('mayor_soc', 5.5, -3.4); nguoi('mia', 4.5, -2.9, cao=1.6)
+        rac(4.5, 10, 46, -5.0, -3.9); rac(4.5, 10, 24, -6.0, -5.6); nguoi('capt_bien', 7.2, -5.3, z=-0.25); nguoi('mayor_soc', 6.0, -2.9, z=0.0); nguoi('mia', 5.1, -2.6, cao=1.6, z=0.0)
 
 def render(id, path):
     r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = MAU; sc.cycles.use_denoising = True
