@@ -30,11 +30,11 @@ def mat(ten, mau, nham=0.8, vet=0.12, ksang=0.0):
     if ksang: bs.inputs['Emission Color'].default_value = srgb(mau); bs.inputs['Emission Strength'].default_value = ksang
     MATS[k] = m; return m
 
-def hop(sx, sy, sz, loc, m, rot=(0, 0, 0), ten='hop', col=None):
-    bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.object; o.scale = (sx, sy, sz); o.name = ten
-    bpy.ops.object.transform_apply(scale=True); o.data.materials.append(m)
-    if col: [c.objects.unlink(o) for c in o.users_collection]; col.objects.link(o)
-    return o
+CUBE_V = [(-.5, -.5, -.5), (.5, -.5, -.5), (.5, .5, -.5), (-.5, .5, -.5), (-.5, -.5, .5), (.5, -.5, .5), (.5, .5, .5), (-.5, .5, .5)]
+CUBE_F = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+def hop(sx, sy, sz, loc, m, rot=(0, 0, 0), ten='hop', col=None):   # hộp dựng thẳng bằng dữ liệu (nhanh hơn bpy.ops nhiều lần)
+    me = bpy.data.meshes.new(ten); me.from_pydata([(x * sx, y * sy, z * sz) for x, y, z in CUBE_V], [], CUBE_F); me.materials.append(m)
+    o = bpy.data.objects.new(ten, me); o.location = loc; o.rotation_euler = rot; (col or sc.collection).objects.link(o); return o
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -68,6 +68,10 @@ def chu(text, loc, rz, size, mau, ext=0.01):
     bpy.ops.object.text_add(location=loc, rotation=(math.pi / 2, 0, rz)); t = bpy.context.object; t.data.body = text; t.data.size = size; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'
     t.data.extrude = ext; t.data.materials.append(mat('chu_' + mau, mau, 0.5, 0.0)); [c.objects.unlink(t) for c in t.users_collection]; KM.objects.link(t); return t
 
+import bmesh
+HOA = []
+for j, cmau in enumerate(['#e8506a', '#f2c230', '#fbf6ea']):
+    me = bpy.data.meshes.new('hoa'); bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.1); bm.to_mesh(me); bm.free(); me.materials.append(mat('hoa' + str(j), cmau, 0.7)); HOA.append(me)
 TIEM = [('BAKERY', '#7a4a2a', '#f4d9a0'), ('CAFE', '#2f6a5a', '#f4efe2'), ('BOOKS', '#3a3f6a', '#f2c230'), ('FLOWERS', '#c0507a', '#fbf6ea'), ('BARBER', '#c0353a', '#fbf6ea'),
         ('HARDWARE', '#4a5a3a', '#f2c230'), ('PHARMACY', '#2f6aa5', '#fbf6ea'), ('DELI', '#8a3a2a', '#f4efe2'), ('LAUNDRY', '#5a6aa0', '#fbf6ea'), ('TOYS', '#e8a33a', '#3a2a22')]
 REM = ['#f4d9e0', '#d8eaf4', '#fbefc8', '#e0f0d8']
@@ -122,7 +126,7 @@ def nha(x, w, h, s, i):
                 for d in (-0.72, 0.72): hop(0.42, 0.06, 1.45, (xx + d, y0 - s * 0.06, zz), cm, col=KM)
             if (i + k + t) % 3 == 0:  # bậu hoa
                 hop(1.0, 0.26, 0.22, (xx, y0 - s * 0.24, zz - 0.62), mat('bauhoa', '#7a5234', 0.8), col=KM)
-                for j in range(5): bpy.ops.mesh.primitive_ico_sphere_add(radius=0.1, subdivisions=1, location=(xx - 0.4 + j * 0.2, y0 - s * 0.24, zz - 0.45)); o = bpy.context.object; o.data.materials.append(mat('hoa' + str(j % 3), ['#e8506a', '#f2c230', '#fbf6ea'][j % 3], 0.7)); [c.objects.unlink(o) for c in o.users_collection]; KM.objects.link(o)
+                for j in range(5): o = bpy.data.objects.new('hoa', HOA[j % 3]); o.location = (xx - 0.4 + j * 0.2, y0 - s * 0.24, zz - 0.45); KM.objects.link(o)
 
 xs = -44
 i = 0

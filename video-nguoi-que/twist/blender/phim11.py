@@ -17,18 +17,18 @@ SHOTS = [
    [], lambda: (rac(-14, 22, 110), rac(-14, 22, 60, 3.8, 5.9))),
  C('bet', 5.5, 11.9, (40, 20, 1.0, 0.0), [(5.5, (0.0, -6.5, 1.6), (0.0, 0.0, 1.4), 46), (11.9, (0.0, -5.0, 1.5), (0.0, 0.0, 1.4), 40)],
    [('mayor_chi', 0.0, 0.2, 0, 9, 2.25), ('sweep_quet', -1.6, 0.9, 0, 9, 2.25), ('capt_khoanh', 1.6, 0.9, 0, 9, 2.25)], None),
- C('signs', 11.9, 14.5, (48, 30, 1.0, 0.0), [(11.9, (9.6, -0.4, 1.7), (5.4, -5.2, 2.0), 50), (14.5, (8.6, -0.8, 1.7), (5.4, -5.2, 2.0), 46)],
-   [('capt_chi', 6.0, -5.25, 0, 99, 2.25)], None),
+ C('signs', 11.9, 14.5, (48, 30, 1.0, 0.0), [(11.9, (10.8, -0.4, 1.7), (6.6, -5.2, 2.0), 50), (14.5, (9.8, -0.8, 1.7), (6.6, -5.2, 2.0), 46)],
+   [('capt_chi', 7.5, -5.3, 0, 99, 2.25)], None),
  C('cam', 14.5, 17.7, (48, 30, 1.0, 0.0), [(14.5, (3.6, -1.8, 3.6), (4.0, -3.95, 4.3), 34), (17.7, (3.2, -1.6, 3.9), (4.0, -3.95, 4.4), 28)],
    [], None),
- C('dare', 17.7, 19.4, (48, 30, 1.0, 0.0), [(17.7, (7.6, -2.6, 1.75), (6.0, -5.25, 1.85), 34), (19.4, (7.2, -3.0, 1.8), (6.0, -5.25, 1.85), 30)],
-   [('capt_khoanh', 6.0, -5.25, 0, 99, 2.25)], None),
+ C('dare', 17.7, 19.4, (48, 30, 1.0, 0.0), [(17.7, (8.9, -3.4, 1.75), (7.5, -5.3, 1.85), 36), (19.4, (8.6, -3.7, 1.8), (7.5, -5.3, 1.85), 32)],
+   [('capt_khoanh', 7.5, -5.3, 0, 99, 2.25)], None),
  C('sweep', 19.4, 21.5, (9, -70, 1.0, 0.8), [(19.4, (-5.4, 1.3, 1.0), (-9.4, 5.0, 1.4), 50), (21.5, (-6.2, 1.9, 1.1), (-9.4, 5.0, 1.4), 44)],
    [('sweep_choi', -9.4, 4.75, 0, 99, 2.25)], None),
  C('flowers', 21.5, 25.0, (12, -70, 1.0, 0.7), [(21.5, (-3.0, 3.0, 0.7), (-10.0, 5.6, 0.6), 42), (25.0, (3.0, 3.0, 0.7), (-4.0, 5.6, 0.6), 42)],
    [('sweep_quet', -5.6, 4.7, 0, 99, 2.25)], None),
- C('shout', 25.0, 27.8, (20, 60, 1.0, 0.4), [(25.0, (1.0, 2.6, 1.6), (4.0, -4.6, 1.8), 40), (27.8, (1.6, 1.4, 1.7), (4.0, -4.6, 1.8), 34)],
-   [('capt_cuoi', 4.0, -4.6, 0, 99, 2.25)], None),
+ C('shout', 25.0, 27.8, (20, 60, 1.0, 0.4), [(25.0, (1.4, 2.6, 1.6), (4.5, -5.3, 1.8), 40), (27.8, (2.0, 1.4, 1.7), (4.5, -5.3, 1.8), 34)],
+   [('capt_cuoi', 4.5, -5.3, 0, 99, 2.25)], None),
  C('kids', 27.8, 30.2, (20, -60, 1.0, 0.4), [(27.8, (-1.0, 1.4, 1.0), (-3.2, 4.8, 1.0), 46), (30.2, (-1.4, 1.8, 1.0), (-3.2, 4.8, 1.0), 40)],
    [('mia', -2.4, 4.3, 0, 99, 1.6), ('ruby', -3.9, 4.9, 0, 99, 1.6), ('sweep_choi', -5.0, 5.3, 0, 99, 2.25)], None),
  C('plan', 30.2, 33.2, (20, -60, 1.0, 0.4), [(30.2, (-2.4, 2.4, 1.7), (-5.0, 5.0, 1.85), 32), (33.2, (-2.9, 2.9, 1.75), (-5.0, 5.0, 1.85), 28)],
@@ -54,8 +54,8 @@ def quay(sh):
     troi(*l)
     co = may(cams[0][1], cams[0][2], cams[0][3]); cam = co.data; cam.dof.use_dof = False
     for t, pos, nhin, fov in cams:
-        f = F(t); co.location = pos; co.rotation_euler = (Vector(nhin) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); cam.angle_y = math.radians(fov)
-        co.keyframe_insert('location', frame=f); co.keyframe_insert('rotation_euler', frame=f); cam.keyframe_insert('angle', frame=f)
+        f = F(t); co.location = pos; co.rotation_euler = (Vector(nhin) - Vector(pos)).to_track_quat('-Z', 'Y').to_euler(); cam.sensor_height = 24; cam.lens = 12 / math.tan(math.radians(fov) / 2)
+        co.keyframe_insert('location', frame=f); co.keyframe_insert('rotation_euler', frame=f); cam.keyframe_insert('lens', frame=f)
     if extra: extra()
     for ten, x, y, a, b, cao in actors:
         o = nguoi(ten, x, y, cao=cao, z=0.18 if abs(y) > 3.6 else 0.0)
@@ -67,11 +67,19 @@ def quay(sh):
     sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 1; sc.cycles.transparent_max_bounces = 12
     r.resolution_x = RONG; r.resolution_y = RONG * 16 // 9
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.6
-    r.use_freestyle = True; r.line_thickness_mode = 'ABSOLUTE'; r.line_thickness = 2.4 * RONG / 1080
-    vl = sc.view_layers[0]; fs = vl.freestyle_settings; ls = fs.linesets[0] if fs.linesets else fs.linesets.new('ls')
-    ls.linestyle = ls.linestyle or bpy.data.linestyles.new('muc'); ls.linestyle.color = (0.04, 0.03, 0.05); ls.linestyle.thickness = 2.4 * RONG / 1080
-    ls.select_by_visibility = True; ls.visibility = 'VISIBLE'; ls.select_by_edge_types = True; ls.select_silhouette = True; ls.select_border = False; ls.select_crease = False; ls.select_external_contour = True
-    ls.select_by_collection = True; ls.collection = KM; ls.collection_negation = 'EXCLUSIVE'
+    # viền mực nhanh: dò cạnh trên độ sâu (log) và hướng mặt trong compositor, thay cho Freestyle (chậm gấp 5 lần)
+    r.use_freestyle = False; vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.pass_alpha_threshold = 0.5
+    sc.use_nodes = True; nt = sc.node_tree; N = nt.nodes; L = nt.links; N.clear()
+    rl = N.new('CompositorNodeRLayers'); comp = N.new('CompositorNodeComposite')
+    lg = N.new('CompositorNodeMath'); lg.operation = 'LOGARITHM'; lg.inputs[1].default_value = 2.718; L.new(rl.outputs['Depth'], lg.inputs[0])
+    sd = N.new('CompositorNodeFilter'); sd.filter_type = 'SOBEL'; L.new(lg.outputs[0], sd.inputs['Image'])
+    bd = N.new('CompositorNodeRGBToBW'); L.new(sd.outputs[0], bd.inputs[0])
+    td = N.new('CompositorNodeMapRange'); td.inputs[1].default_value = 0.10; td.inputs[2].default_value = 0.30; td.inputs[3].default_value = 0; td.inputs[4].default_value = 1; td.use_clamp = True; L.new(bd.outputs[0], td.inputs[0])
+    sn = N.new('CompositorNodeFilter'); sn.filter_type = 'SOBEL'; L.new(rl.outputs['Normal'], sn.inputs['Image'])
+    bn = N.new('CompositorNodeRGBToBW'); L.new(sn.outputs[0], bn.inputs[0])
+    tn = N.new('CompositorNodeMapRange'); tn.inputs[1].default_value = 0.9; tn.inputs[2].default_value = 1.8; tn.inputs[3].default_value = 0; tn.inputs[4].default_value = 0.85; tn.use_clamp = True; L.new(bn.outputs[0], tn.inputs[0])
+    mx = N.new('CompositorNodeMath'); mx.operation = 'MAXIMUM'; L.new(td.outputs[0], mx.inputs[0]); L.new(tn.outputs[0], mx.inputs[1])
+    mix = N.new('CompositorNodeMixRGB'); mix.inputs[2].default_value = (0.03, 0.025, 0.04, 1); L.new(mx.outputs[0], mix.inputs[0]); L.new(rl.outputs['Image'], mix.inputs[1]); L.new(mix.outputs[0], comp.inputs[0])
     r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = True
     bpy.ops.render.render(animation=True); print('XONG', id)
 
