@@ -328,6 +328,32 @@ window.renderFrame = (f) => {
   renderer.setRenderTarget(null); renderer.render(dofScene, fsCam);
   return true;
 };
+// ---------- xuất cảnh sang Blender: dựng trạng thái khung f rồi trả về lưới, vật liệu, thẻ nhân vật, máy quay, ánh sáng ----------
+window.exportFrame = (f, opts = {}) => {
+  const S = shotAt(f), L = lightFor(S, f), C = camAt(f);
+  applyLight(L, f);
+  camera.position.set(...C.pos); camera.up.set(0, 1, 0); camera.lookAt(...C.look); camera.rotateZ(rx(C.roll || 0));
+  camera.fov = C.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  worldState(worldAt(f), f); drawActors([...actorsAt(f, T), ...fxAt(f, T)], camera); scene.updateMatrixWorld(true);
+  const texId = new Map(), texs = {}, mats = {}, matId = new Map(), meshes = [];
+  const anh = (t) => { if (!t || !t.image) return null; if (texId.has(t)) return texId.get(t); const id = 't' + texId.size; texId.set(t, id);
+    const im = t.image, c = document.createElement('canvas'); c.width = im.width || 2; c.height = im.height || 2; c.getContext('2d').drawImage(im, 0, 0);
+    texs[id] = { png: c.toDataURL('image/png'), rep: [t.repeat.x, t.repeat.y], off: [t.offset.x, t.offset.y], srgb: t.colorSpace === THREE.SRGBColorSpace }; return id; };
+  const vatLieu = (m) => { if (matId.has(m)) return matId.get(m); const id = 'm' + matId.size; matId.set(m, id);
+    mats[id] = { color: m.color ? '#' + m.color.getHexString() : '#ffffff', map: anh(m.map), vc: !!m.vertexColors, op: m.transparent ? (m.opacity ?? 1) : 1, add: m.blending === THREE.AdditiveBlending, basic: !!m.isMeshBasicMaterial, ds: m.side === THREE.DoubleSide, emis: m.emissive ? '#' + m.emissive.getHexString() : null }; return id; };
+  const thay = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
+  world.traverse((o) => { if (!o.isMesh || !thay(o) || !o.material || Array.isArray(o.material)) return; if (o.material.isShaderMaterial && !o.userData.bien) { if (!opts.shader) return; }
+    const g = o.geometry, pa = g.attributes.position; if (!pa) return;
+    meshes.push({ m: o.material.isShaderMaterial ? 'nuoc' : vatLieu(o.material), mw: o.matrixWorld.elements.slice(), p: Array.from(pa.array).map((v) => +v.toFixed(4)),
+      n: g.attributes.normal ? Array.from(g.attributes.normal.array).map((v) => +v.toFixed(3)) : null, uv: g.attributes.uv ? Array.from(g.attributes.uv.array).map((v) => +v.toFixed(4)) : null,
+      c: g.attributes.color ? Array.from(g.attributes.color.array).map((v) => +v.toFixed(3)) : null, i: g.index ? Array.from(g.index.array) : null, cast: o.castShadow }); });
+  const the = [];
+  for (const cd of cards) { if (!cd.mesh.visible) continue; cd.mesh.updateMatrixWorld(); the.push({ png: cd.c.toDataURL('image/png'), mw: cd.mesh.matrixWorld.elements.slice(), w: CM * 0.6, h: CM, y0: CM / 2 - CM * 0.025 }); }
+  const D = dofAt(f);
+  return { f, shot: S.id, light: S.light, cam: { mw: camera.matrixWorld.elements.slice(), fov: camera.fov, aspect: camera.aspect }, dof: D, flash: C.flash || 0,
+    L: { az: L.az, el: L.el, sun: L.sun, sunI: L.sunI, sky: L.sky, ground: L.ground, hemi: L.hemi, fog: L.fog, fogNear: L.fogNear, fogFar: L.fogFar, skyTop: L.skyTop, skyMid: L.skyMid, skyHor: L.skyHor, bien: L.bien },
+    sunDir: sun.position.clone().sub(sun.target.position).normalize().toArray(), meshes, mats, texs, cards: the };
+};
 window.TOTAL = TOTAL;
 if (WORLD.ready) await WORLD.ready; // chờ ảnh vật liệu tải xong rồi mới cho render
 window.ready = true;
