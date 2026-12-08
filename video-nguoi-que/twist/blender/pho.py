@@ -144,9 +144,9 @@ def mo(ten):
     objs = [o for o in bpy.context.selected_objects if o.type == 'MESH']
     for o in bpy.context.selected_objects: [c.objects.unlink(o) for c in o.users_collection]; KHO.objects.link(o)
     MH[ten] = objs; return objs
-def dat(ten, x, y, rz=0, k=1.0, muc=True, mau=None):
+def dat(ten, x, y, rz=0, k=1.0, muc=True, mau=None, dz=0.0):
     for o in mo(ten):
-        n = o.copy(); n.location = Vector((x, y, 0.18 if abs(y) > 3.6 else 0.0)) + o.matrix_world.translation * k; n.rotation_euler = Euler((o.rotation_euler.x, o.rotation_euler.y, o.rotation_euler.z + rz)); n.scale = o.scale * k
+        n = o.copy(); n.location = Vector((x, y, dz + (0.18 if abs(y) > 3.6 else 0.0))) + o.matrix_world.translation * k; n.rotation_euler = Euler((o.rotation_euler.x, o.rotation_euler.y, o.rotation_euler.z + rz)); n.scale = o.scale * k
         if mau: n.data = n.data.copy(); n.data.materials.clear(); n.data.materials.append(mat('son_' + mau, mau, 0.45, 0.06))
         (sc.collection if muc else KM).objects.link(n)
 KHO.hide_render = True
@@ -172,7 +172,7 @@ def bien(x, y, rz=None):
     bpy.ops.object.text_add(location=(x - 0.38 * s_, y - 0.03 * s_, 2.56), rotation=(math.pi / 2, 0, rz)); t = bpy.context.object; t.data.body = 'NO\nLITTERING'
     t.data.size = 0.16; t.data.align_x = 'LEFT'; t.data.space_line = 0.95; t.data.extrude = 0.004; t.data.materials.append(mat('chu_do', '#c0353a', 0.5, 0.0)); [c.objects.unlink(t) for c in t.users_collection]; KM.objects.link(t)
 for x in range(-12, 22, 3): bien(x + R.uniform(-0.6, 0.6), -4.25 + R.uniform(-0.15, 0.15))   # sát mép vỉa hè, không đụng mái hiên
-for x in range(-40, 41, 12): dat('security_camera_01', x, -3.95, rz=math.pi / 2, k=1.0)
+for x in range(-40, 41, 12): dat('security_camera_01', x + 0.12, -3.85, rz=math.pi / 2, k=1.6, dz=3.1)   # gắn trên cột đèn
 RAC = [('trashbag', 1.0), ('trashbag', 1.0), ('trashbag', 1.0), ('cardboard_box_01', 1.0), ('plastic_bottle_gallon', 1.0), ('can_rusted', 1.0)]
 def rac(x0, x1, n, y0=-5.9, y1=-3.8):
     for _ in range(n): t, k = R.choice(RAC); dat(t, R.uniform(x0, x1), R.uniform(y0, y1), rz=R.uniform(0, 6.3), k=k * R.uniform(0.85, 1.15), muc=False)

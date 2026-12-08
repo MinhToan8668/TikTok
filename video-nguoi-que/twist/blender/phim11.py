@@ -15,11 +15,11 @@ SHOTS = [
    [('sweep_keo', -0.6, 4.6, 0, 9, 2.25)], lambda: bien(-1.9, 4.3)),
  C('city', 3.3, 5.5, (35, -20, 1.0, 0.0), [(3.3, (-15, 0.6, 6.0), (6, -0.4, 0.8), 44), (5.5, (-12, 0.6, 5.4), (6, -0.4, 0.8), 42)],
    [], lambda: (rac(-14, 22, 110), rac(-14, 22, 60, 3.8, 5.9))),
- C('bet', 5.5, 11.9, (40, 20, 1.0, 0.0), [(5.5, (0.0, -6.5, 1.6), (0.0, 0.0, 1.4), 46), (11.9, (0.0, -5.0, 1.5), (0.0, 0.0, 1.4), 40)],
-   [('mayor_chi', 0.0, 0.2, 0, 9, 2.25), ('sweep_quet', -1.6, 0.9, 0, 9, 2.25), ('capt_khoanh', 1.6, 0.9, 0, 9, 2.25)], None),
+ C('bet', 5.5, 11.9, (40, 20, 1.0, 0.0), [(5.5, (0.0, -3.4, 1.6), (0.0, 0.6, 1.3), 50), (11.9, (0.0, -2.6, 1.5), (0.0, 0.6, 1.3), 44)],
+   [('mayor_chi', 0.0, 0.2, 0, 9, 2.25), ('sweep_quet', -0.85, 1.7, 0, 9, 2.25), ('capt_khoanh', 0.85, 1.7, 0, 9, 2.25)], None),
  C('signs', 11.9, 14.5, (48, 30, 1.0, 0.0), [(11.9, (10.8, -0.4, 1.7), (6.6, -5.2, 2.0), 50), (14.5, (9.8, -0.8, 1.7), (6.6, -5.2, 2.0), 46)],
    [('capt_chi', 7.5, -5.3, 0, 99, 2.25)], None),
- C('cam', 14.5, 17.7, (48, 30, 1.0, 0.0), [(14.5, (3.6, -1.8, 3.6), (4.0, -3.95, 4.3), 34), (17.7, (3.2, -1.6, 3.9), (4.0, -3.95, 4.4), 28)],
+ C('cam', 14.5, 17.7, (48, 30, 1.0, 0.0), [(14.5, (6.4, -1.2, 3.0), (8.1, -3.85, 3.55), 44), (17.7, (7.0, -1.9, 3.2), (8.1, -3.85, 3.55), 32)],
    [], None),
  C('dare', 17.7, 19.4, (48, 30, 1.0, 0.0), [(17.7, (8.9, -3.4, 1.75), (7.5, -5.3, 1.85), 36), (19.4, (8.6, -3.7, 1.8), (7.5, -5.3, 1.85), 32)],
    [('capt_khoanh', 7.5, -5.3, 0, 99, 2.25)], None),
@@ -31,8 +31,8 @@ SHOTS = [
    [('capt_cuoi', 4.5, -5.3, 0, 99, 2.25)], None),
  C('kids', 27.8, 30.2, (20, -60, 1.0, 0.4), [(27.8, (-1.0, 1.4, 1.0), (-3.2, 4.8, 1.0), 46), (30.2, (-1.4, 1.8, 1.0), (-3.2, 4.8, 1.0), 40)],
    [('mia', -2.4, 4.3, 0, 99, 1.6), ('ruby', -3.9, 4.9, 0, 99, 1.6), ('sweep_choi', -5.0, 5.3, 0, 99, 2.25)], None),
- C('plan', 30.2, 33.2, (20, -60, 1.0, 0.4), [(30.2, (-2.4, 2.4, 1.7), (-5.0, 5.0, 1.85), 32), (33.2, (-2.9, 2.9, 1.75), (-5.0, 5.0, 1.85), 28)],
-   [('sweep_nhin', -5.0, 5.0, 0, 99, 2.25)], None),
+ C('plan', 30.2, 33.2, (20, -60, 1.0, 0.4), [(30.2, (-6.0, 2.0, 1.7), (-6.6, 5.0, 1.85), 34), (33.2, (-6.1, 2.6, 1.75), (-6.6, 5.0, 1.85), 30)],
+   [('sweep_nhin', -6.6, 5.0, 0, 99, 2.25)], None),
  C('can', 33.2, 37.5, (25, -40, 1.0, 0.2), [(33.2, (1.0, 1.6, 1.4), (-1.6, 4.6, 1.2), 42), (37.5, (0.8, 2.2, 1.3), (-1.6, 4.6, 1.1), 36)],
    [('bill_tha', -1.6, 4.6, 33.2, 35.5, 2.25), ('bill_nhin', -1.6, 4.6, 35.5, 36.5, 2.25), ('bill_nhat', -1.6, 4.6, 36.5, 99, 2.25)],
    lambda: dat('can_rusted', -1.2, 4.2, k=1.6, muc=False)),
@@ -80,7 +80,7 @@ def quay(sh):
     tn = N.new('CompositorNodeMapRange'); tn.inputs[1].default_value = 0.9; tn.inputs[2].default_value = 1.8; tn.inputs[3].default_value = 0; tn.inputs[4].default_value = 0.85; tn.use_clamp = True; L.new(bn.outputs[0], tn.inputs[0])
     mx = N.new('CompositorNodeMath'); mx.operation = 'MAXIMUM'; L.new(td.outputs[0], mx.inputs[0]); L.new(tn.outputs[0], mx.inputs[1])
     mix = N.new('CompositorNodeMixRGB'); mix.inputs[2].default_value = (0.03, 0.025, 0.04, 1); L.new(mx.outputs[0], mix.inputs[0]); L.new(rl.outputs['Image'], mix.inputs[1]); L.new(mix.outputs[0], comp.inputs[0])
-    r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = True
+    r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = False
     bpy.ops.render.render(animation=True); print('XONG', id)
 
 os.makedirs(OUT, exist_ok=True)
