@@ -27,6 +27,9 @@ export const DAN = {
   lord: { top: "#3a2f4a", pants: "#2c2438", skin: "#ecd0b6", suit: true, tie: "#d9a441", tophat: true, moustache: "#8a8a92", stout: true, shoes: "#1f1a1a" },
   farmer: { top: "#4f7fb0", pants: "#6a5238", skin: "#f5c9a0", cap: "#d9b566", moustache: "#5a4030", shoes: "#3a2a22" },
   neigh: { top: "#b5453f", pants: "#3d4440", skin: SKIN, cap: "#3a3238", beard: "#2a201a", stout: true, shoes: "#1f1a1a" },
+  mason: { top: "#d0643a", pants: "#3f5a78", skin: "#f5c9a0", cap: "#ece4cc", moustache: "#5a3a22", shoes: "#3a2a22" },
+  rafter: { top: "#2f8a72", pants: "#3a3a44", skin: SKIN, cap: "#8a4a2a", beard: "#a0522d", stout: true, shoes: "#5a3a22" },
+  miller: { top: "#f4efe2", pants: "#8a7a62", skin: "#ecd0b6", hair: "#cfcac0", moustache: "#cfcac0", stout: true, glasses: true, shoes: "#3a2a22" },
   tom: { top: "#5d8a3a", pants: "#3b3f52", skin: "#f5c9a0", hair: "#3b2a20" },
 };
 const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm + vành + gân giữa
@@ -99,6 +102,8 @@ export const nguoi = (p, key, opts = {}) => {
     if (prop === "phone") { p.poly(rrect(hx - 9 * u, hy - 30 * u, hx + 9 * u, hy + 6 * u, 3 * u), "#22242c", 1.4 * u); p.poly(rrect(hx - 6.5 * u, hy - 26 * u, hx + 6.5 * u, hy + 1 * u, 1.5 * u), "#9fd4ff", 0); }
     if (prop === "torch") { const tp = [hx + side * 10 * u, hy - 44 * u]; p.band([[hx, hy + 10 * u], tp], "#7a5234", 6 * u, 1.5 * u, "round"); p.poly([[tp[0] - 16 * u, tp[1] + 2 * u], [tp[0] - 12 * u, tp[1] - 30 * u], [tp[0] - 3 * u, tp[1] - 18 * u], [tp[0] + 4 * u, tp[1] - 52 * u], [tp[0] + 14 * u, tp[1] - 22 * u], [tp[0] + 17 * u, tp[1] + 2 * u]], "#ff8a1e", 1.8 * u); p.poly([[tp[0] - 7 * u, tp[1] + 1 * u], [tp[0] + 1 * u, tp[1] - 26 * u], [tp[0] + 8 * u, tp[1] + 1 * u]], "#ffe066", 0); }
     if (prop === "bucket") { p.poly([[hx - 20 * u, hy + 8 * u], [hx + 20 * u, hy + 8 * u], [hx + 15 * u, hy + 46 * u], [hx - 15 * u, hy + 46 * u]], "#9aa3ad", 1.8 * u); p.band([[hx - 20 * u, hy + 10 * u], [hx + 20 * u, hy + 10 * u]], "#5aa9e6", 6 * u, 1.2 * u); p.stroke([[hx - 18 * u, hy + 8 * u], [hx - 8 * u, hy - 6 * u], [hx + 8 * u, hy - 6 * u], [hx + 18 * u, hy + 8 * u]], 2.2 * u); }
+    if (prop === "hoe") { const a = [hx + 10 * u, hy - 40 * u], b = [hx - 70 * u, sole - 30 * u]; p.band([a, b], "#c9a070", 5 * u, 1.5 * u, "round"); p.poly([[b[0] - 4 * u, b[1] - 6 * u], [b[0] + 4 * u, b[1] + 22 * u], [b[0] - 30 * u, b[1] + 26 * u], [b[0] - 30 * u, b[1] + 4 * u]], "#9aa3ad", 1.8 * u); p.poly([[b[0] - 30 * u, b[1] + 14 * u], [b[0] - 4 * u, b[1] + 14 * u], [b[0] - 4 * u, b[1] + 25 * u], [b[0] - 30 * u, b[1] + 26 * u]], "#8a8c8e", 0); }
+    if (prop === "paint") { const tp = [hx + side * 14 * u, hy - 40 * u]; p.band([[hx, hy + 6 * u], tp], "#c9a070", 5 * u, 1.4 * u, "round"); p.poly(rrect(tp[0] - 7 * u, tp[1] - 18 * u, tp[0] + 7 * u, tp[1] + 2 * u, 2 * u), "#e2453c", 1.6 * u); }
     if (prop === "hammer") { const tp = [hx + side * 8 * u, hy - 46 * u]; p.band([[hx, hy + 8 * u], tp], "#8a5a34", 6 * u, 1.5 * u, "round"); p.poly(rrect(tp[0] - 20 * u, tp[1] - 12 * u, tp[0] + 20 * u, tp[1] + 6 * u, 3 * u), "#6a707a", 1.8 * u); }
     if (prop === "sack") { p.poly([[hx - 24 * u, hy + 4 * u], [hx - 6 * u, hy - 6 * u], [hx + 22 * u, hy + 2 * u], [hx + 26 * u, hy + 40 * u], [hx - 2 * u, hy + 50 * u], [hx - 26 * u, hy + 38 * u]], "#a89468", 1.8 * u); p.band([[hx - 14 * u, hy + 18 * u], [hx + 14 * u, hy + 30 * u]], "#6a8fb0", 5 * u, 0); }
     if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
