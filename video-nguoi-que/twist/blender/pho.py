@@ -210,19 +210,19 @@ def canh(id):
         bien(-1.9, 4.3); nguoi('sweep_keo', -0.6, 4.6)
     elif id == 'signs':   # đối thủ: rừng biển cấm + camera
         troi(48, 30); may((9.6, -0.4, 1.7), (5.4, -5.2, 2.0), 50)
-        nguoi('capt_chi', 6.2, -4.5)
+        nguoi('capt_chi', 6.0, -5.25)
     elif id == 'sweep':   # 6 giờ sáng quét phố, hoa, thùng vàng
-        troi(9, -70, 1.0, 0.8); may((-3.2, 1.4, 1.0), (-7.0, 5.0, 1.4), 50)
-        nguoi('sweep_choi', -7.0, 4.6)
+        troi(9, -70, 1.0, 0.8); may((-5.4, 1.3, 1.0), (-9.4, 5.0, 1.4), 50)
+        nguoi('sweep_choi', -9.4, 4.75)
     elif id == 'dirty':   # bên kia đường: túi rác dưới biển cấm, rác rủ thêm rác
         troi(6, 120, 0.9, 1.0); may((2.2, -1.0, 1.3), (6.2, -5.4, 1.1), 48)
         rac(3.0, 10.5, 42)
     elif id == 'wide':    # nhìn dọc phố: một bên sạch, một bên ngập rác
         troi(35, -20); may((-15, 0.6, 5.2), (6, -0.4, 0.8), 42)
-        rac(-12, 22, 140); nguoi('sweep_nhin', -10.5, 4.3); nguoi('capt_chi', -10, -4.3)
+        rac(-12, 22, 140); nguoi('sweep_nhin', 4.5, 3.2, z=0.0); nguoi('capt_chi', 5.5, -3.2, z=0.0)
     elif id == 'end':     # ngày 30: đối thủ ngập tới thắt lưng, cầm biển thứ 41
-        troi(28, 40, 1.0, 0.2); may((9.0, -0.9, 1.6), (7.0, -4.9, 1.3), 44)
-        rac(4.5, 10, 46, -5.0, -3.9); rac(4.5, 10, 24, -6.0, -5.6); nguoi('capt_bien', 7.2, -5.3, z=-0.25); nguoi('mayor_soc', 6.0, -2.9, z=0.0); nguoi('mia', 5.1, -2.6, cao=1.6, z=0.0)
+        troi(28, 40, 1.0, 0.2); may((10.5, 0.8, 1.7), (7.0, -4.9, 1.3), 50)
+        rac(4.5, 10, 46, -5.0, -3.9); rac(4.5, 10, 24, -6.0, -5.6); nguoi('capt_bien', 7.2, -5.3, z=-0.25); nguoi('mayor_soc', 7.0, -3.3, z=0.0); nguoi('mia', 8.9, -3.6, cao=1.6, z=0.0)
 
 def render(id, path):
     r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = MAU; sc.cycles.use_denoising = True
