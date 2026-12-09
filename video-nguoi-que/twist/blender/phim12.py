@@ -120,7 +120,7 @@ def dung_canh(id):
         for k, o in enumerate(vong_song(cx, cy, (1.7, 2.2))):
             keo(o, 'scale', [(a + i * 0.6 + k * 0.3, ((1.15 if i % 2 else 1.05) * 1.0, 1.0 if i % 2 else 0.92, 1)) for i in range(11)])
         vet_nut(cx, cy, 3.6, 9, seed=12, vong=(2.6,), trong=2.0)
-        x_ = xe((cx + 0.2, cy + 1.0, -0.3), (math.radians(8), math.radians(-12), 0.8))
+        x_ = xe((cx + 1.4, cy + 1.3, -0.3), (math.radians(8), math.radians(-12), 0.8))
         keo(x_, 'rotation_euler', [(a + i * 0.5, math.radians(8 + (3 if i % 2 else -3))) for i in range(13)], 0); keo(x_, 'location', [(a + i * 0.7, -0.3 + (0.04 if i % 2 else -0.04)) for i in range(10)], 2)
         giay_dinh((cx - 0.9, cy - 1.95, 0.0), 0.5, math.radians(-75))
         chuong(0.0); y_dau = TY - 1.35; thang(0, y_dau - 3.3, y_dau + 0.2)

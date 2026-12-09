@@ -165,7 +165,7 @@ for sx in (-1, 1): hop(0.12, 2.3, 0.12, (sx * 1.0, TY, 1.0), M['go'])
 hop(3.0, 3.0, 0.14, (0, TY, 5.38), MAI[0])   # mái chóp: viền đỏ dưới, chóp phủ tuyết
 bm = non(2.12, 0.0, 1.7, 4); bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 4, 3, 'Z')); bm_luoi('mai', bm, MAI[0], (0, TY, 6.3), muot=False)
 bm = non(1.75, 0.0, 1.4, 4); bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(math.pi / 4, 3, 'Z')); bm_luoi('maituyet', bm, M['tuyet'], (0, TY, 6.5), muot=False)
-DH = 3.2   # mặt đồng hồ quay ra hồ, thấp dưới chuông để chuông không bị che
+DH = 2.85   # mặt đồng hồ quay ra hồ, thấp dưới chuông để chuông không bị che
 hop(1.9, 0.08, 1.7, (0, TY - 1.0, DH), M['goSang'])
 bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=32, radius=0.8); bm_luoi('vanh', bm, M['do'], (0, TY - 1.05, DH), (math.pi / 2, 0, 0), muot=False)
 bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=32, radius=0.68); bm_luoi('mat', bm, M['trang'], (0, TY - 1.06, DH), (math.pi / 2, 0, 0), muot=False)
