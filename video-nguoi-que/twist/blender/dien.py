@@ -16,7 +16,8 @@ def chay(NN, DIEN, shots, K=1.4, xoa=False):
     base = {it["ten"]: (it["who"], it["o"]) for it in json.load(open(f"work/the{NN}.json"))}
     MAP = json.load(open(f"work/map{NN}.json")) if os.path.exists(f"work/map{NN}.json") else [[0, 0], [999, 999]]
     M = lambda t: float(np.interp(t, [a for a, _ in MAP], [b for _, b in MAP]))
-    env = _doc_giong(f"work/voice{NN}.wav"); p90 = np.percentile(env[env > env.max() * 0.05], 90)
+    env = _doc_giong(f"work/voice{NN}.wav") if os.path.exists(f"work/voice{NN}.wav") else np.array(json.load(open(f"work/vang{NN}.json")))   # vang: độ lớn giọng từng khung (máy không có file giọng)
+    p90 = np.percentile(env[env > env.max() * 0.05], 90)
     def muc(t):   # mức mở miệng 0..3 theo giọng mới, miệng đi trước tiếng 1 khung
         i = int(round(M(t) * 30)) + 1; e = env[i] if 0 <= i < len(env) else 0
         return 0 if e < 0.14 * p90 else 1 if e < 0.42 * p90 else 2 if e < 0.78 * p90 else 3
