@@ -63,3 +63,15 @@ Máy cloud chỉ có 4 nhân CPU, không GPU (Cycles khoảng 13–25 giây mỗ
 `python3 blender/lap-khung.py NN framesNN <tổng khung>` để lấp khung lẻ bằng cách trộn hai khung kề nhau trong cùng
 cảnh, nhanh gấp đôi. Cảnh có chuyển động nhanh (vỡ băng, ngã) thì render bước 1 riêng cảnh đó.
 Khi máy Mac của người dùng (Apple M4, có Blender) nối vào phiên qua Remote Control thì render nặng chạy ở đó (GPU Metal).
+
+### Render trên Mac (đã thử 09/12/2026: Blender 5.3.1, GPU Metal khoảng 2 giây mỗi khung 540×960)
+
+Thư mục `~/Downloads/TwistRender` trên Mac là bản clone thưa (sparse) của nhánh này; Node 22 để trong
+`TwistRender/tools/`, Chromium của Playwright ở `~/Library/Caches/ms-playwright`. Mỗi lần dùng:
+1. Ở máy cloud: commit + push. Trên Mac: `git fetch --depth 1 origin <nhánh> && git checkout FETCH_HEAD`.
+2. `cat web/toonbase.js web/dan.js > web/toon.js`, rồi `node the.mjs work/theNN work/theNN.json` và `python3 blender/dienNN.py`
+   (PATH thêm `TwistRender/tools/node-v22.12.0-darwin-arm64/bin`). Giọng không chép sang Mac: dien.py đọc `work/vangNN.json`
+   (độ lớn giọng từng khung, tạo ở máy cloud rồi commit cùng `theNN.json`, `mapNN.json`).
+3. `python3 tai-mo-hinh.py <tên>...` tải mô hình Poly Haven nếu thiếu.
+4. Render: `TMXK_GPU=METAL BLENDER=/Applications/Blender.app/Contents/MacOS/Blender RA=framesNN BUOC=1 bash blender/renderNN.sh`.
+   `blender/tuongthich.py` lo khác biệt Blender 4.x/5.x (compositor, bầu trời) và chọn GPU.
