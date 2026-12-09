@@ -5,6 +5,7 @@ import bpy, sys, os, math
 from mathutils import Vector
 THU_VIEN = True
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pho.py'), encoding='utf-8').read())
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tuongthich.py'), encoding='utf-8').read())
 BUOC = int(argv[4]) if len(argv) > 4 else 1
 F = lambda t: round(t * 30)
 
@@ -72,23 +73,13 @@ def quay(sh):
                 o.hide_render = v; o.keyframe_insert('hide_render', frame=f)
     sc.frame_start = F(t0); sc.frame_end = F(t1) - 1; sc.frame_step = BUOC
     if len(argv) > 6: sc.frame_start = max(sc.frame_start, int(argv[5])); sc.frame_end = min(sc.frame_end, int(argv[6]))   # thử một đoạn khung
-    r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = MAU; sc.cycles.use_denoising = True
+    r = sc.render; r.engine = 'CYCLES'; thiet_bi(sc); sc.cycles.samples = MAU; sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 1; sc.cycles.transparent_max_bounces = 12
     r.resolution_x = RONG; r.resolution_y = RONG * 16 // 9
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.6
     # viền mực nhanh: dò cạnh trên độ sâu (log) và hướng mặt trong compositor, thay cho Freestyle (chậm gấp 5 lần)
     r.use_freestyle = False; vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.pass_alpha_threshold = 0.5
-    sc.use_nodes = True; nt = sc.node_tree; N = nt.nodes; L = nt.links; N.clear()
-    rl = N.new('CompositorNodeRLayers'); comp = N.new('CompositorNodeComposite')
-    lg = N.new('CompositorNodeMath'); lg.operation = 'LOGARITHM'; lg.inputs[1].default_value = 2.718; L.new(rl.outputs['Depth'], lg.inputs[0])
-    sd = N.new('CompositorNodeFilter'); sd.filter_type = 'SOBEL'; L.new(lg.outputs[0], sd.inputs['Image'])
-    bd = N.new('CompositorNodeRGBToBW'); L.new(sd.outputs[0], bd.inputs[0])
-    td = N.new('CompositorNodeMapRange'); td.inputs[1].default_value = 0.10; td.inputs[2].default_value = 0.30; td.inputs[3].default_value = 0; td.inputs[4].default_value = 1; td.use_clamp = True; L.new(bd.outputs[0], td.inputs[0])
-    sn = N.new('CompositorNodeFilter'); sn.filter_type = 'SOBEL'; L.new(rl.outputs['Normal'], sn.inputs['Image'])
-    bn = N.new('CompositorNodeRGBToBW'); L.new(sn.outputs[0], bn.inputs[0])
-    tn = N.new('CompositorNodeMapRange'); tn.inputs[1].default_value = 0.9; tn.inputs[2].default_value = 1.8; tn.inputs[3].default_value = 0; tn.inputs[4].default_value = 0.85; tn.use_clamp = True; L.new(bn.outputs[0], tn.inputs[0])
-    mx = N.new('CompositorNodeMath'); mx.operation = 'MAXIMUM'; L.new(td.outputs[0], mx.inputs[0]); L.new(tn.outputs[0], mx.inputs[1])
-    mix = N.new('CompositorNodeMixRGB'); mix.inputs[2].default_value = (0.03, 0.025, 0.04, 1); L.new(mx.outputs[0], mix.inputs[0]); L.new(rl.outputs['Image'], mix.inputs[1]); L.new(mix.outputs[0], comp.inputs[0])
+    vien_muc(sc)
     r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = False
     bpy.ops.render.render(animation=True); print('XONG', id)
 
