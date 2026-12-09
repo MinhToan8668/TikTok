@@ -132,6 +132,15 @@ def dung_canh(id):
     return F(a), F(b)
 
 f0, f1 = dung_canh(CANH)
+# nhân vật thành chuỗi ảnh theo số khung (blender/dien12.py vẽ: chớp mắt, há miệng, vùng vẫy...)
+import json as _js
+for _o in list(sc.objects):
+    _n = _o.name.split('.')[0]; _thu = os.path.join(GOC, 'work', 'seq12', f'{CANH}_{_n}')
+    if _o.type == 'MESH' and os.path.isdir(_thu) and os.listdir(_thu) and _o.active_material:
+        _tx = next((n for n in _o.active_material.node_tree.nodes if n.type == 'TEX_IMAGE'), None)
+        if _tx:
+            _im = bpy.data.images.load(os.path.join(_thu, sorted(os.listdir(_thu))[0])); _im.source = 'SEQUENCE'; _tx.image = _im
+            _iu = _tx.image_user; _iu.frame_start = 1; _iu.frame_offset = 0; _iu.frame_duration = 9999; _iu.use_auto_refresh = True
 sc.render.use_persistent_data = True
 os.makedirs(OUT, exist_ok=True)
 for f in range(f0, f1, BUOC):

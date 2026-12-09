@@ -2,7 +2,8 @@
 <script type="module">
 import * as T from './toon.js';
 // vẽ một nhân vật lên canvas 1200x2000 (khung thiết kế 600x1000, đế chân ở y = 975), trả về PNG
-window.ve = (who, o) => { const c = document.createElement('canvas'); c.width = 1200; c.height = 2000; const g = c.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0);
+// o.k: tỉ lệ ảnh (mặc định 2 = 1200x2000)
+window.ve = (who, o) => { const k = o.k || 2; const c = document.createElement('canvas'); c.width = 600 * k; c.height = 1000 * k; const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
   T.nguoi(new T.Pen(g), who, { seed: 3, blink: 0, ...o }); return c.toDataURL('image/png'); };
 window.ready = true;
 </script></body></html>

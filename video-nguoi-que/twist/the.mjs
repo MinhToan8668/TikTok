@@ -5,5 +5,5 @@ const srv = http.createServer((q, s) => { const p = path.join(root, decodeURICom
 await new Promise((r) => srv.on('listening', r));
 const b = await chromium.launch(); const pg = await b.newPage(); pg.on('pageerror', (e) => console.log('ERR', e.message));
 await pg.goto(`http://localhost:${srv.address().port}/the.html`); await pg.waitForFunction(() => window.ready, null, { timeout: 60000 });
-for (const it of L) { const d = await pg.evaluate(([w, o]) => window.ve(w, o), [it.who, it.o || {}]); fs.writeFileSync(path.join(outdir, it.ten + '.png'), Buffer.from(d.split(',')[1], 'base64')); }
+for (const it of L) { const d = await pg.evaluate(([w, o]) => window.ve(w, o), [it.who, it.o || {}]); const ra = path.join(outdir, it.ten + '.png'); fs.mkdirSync(path.dirname(ra), { recursive: true }); fs.writeFileSync(ra, Buffer.from(d.split(',')[1], 'base64')); }
 console.log('xong', L.length); await b.close(); srv.close();

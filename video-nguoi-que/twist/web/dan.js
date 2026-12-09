@@ -166,7 +166,9 @@ export const nguoi = (p, key, opts = {}) => {
     const bd = blobPts(cx + 6 * u * facing, hc + 0.8 * H.b, { a: 0.7 * H.a, b: 0.5 * H.b, nTop: 2.4, nBot: 2.0, egg: -0.2, asym: 0, rot: 0, noise: 0.02, seed: seed + 4 });
     p.shadedFill(bd, O.beard, mul(O.beard, [0.86, 0.86, 0.92]), light, 0.6 * H.a, 0.3); p.inkRing(bd, ow * 0.8, thick);
   }
-  if (!back) faceFront(p, cx, hc, W, expr, facing, look, lid, hat, skin, O.beard ? O.beard : O.moustache, !!O.stout);
+  // opts.mouth: thay riêng hình miệng (nói / cười theo giọng), giữ mắt và mày của expr
+  const ex = opts.mouth ? expr + "~" + opts.mouth : expr; if (opts.mouth && !FACE[ex]) FACE[ex] = { ...FACE[expr], mouth: opts.mouth };
+  if (!back) faceFront(p, cx, hc, W, ex, facing, look, lid, hat, skin, O.beard ? O.beard : O.moustache, !!O.stout);
   if (O.glasses && !back) { const gx = cx + 7 * u * facing; for (const s of [-1, 1]) p.ell(gx + s * 15 * u, hc - 5 * u, 12 * u, 11 * u, "#dfefff55", 2.2 * u); p.stroke([[gx - 3 * u, hc - 6 * u], [gx + 3 * u, hc - 6 * u]], 2 * u); }
   if (O.beard && (expr === "shock" || expr === "laugh")) p.ell(cx + 8 * u * facing, hc + 22 * u, 6 * u, 7 * u, "#5a1e28", 2 * u);
   p.rot = null;

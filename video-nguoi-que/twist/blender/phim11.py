@@ -12,11 +12,11 @@ F = lambda t: round(t * 30)
 def C(*a): return a
 SHOTS = [
  C('hook', 0.0, 3.3, (16, -40, 1.0, 0.5), [(0.0, (2.6, 0.6, 1.5), (-0.6, 5.0, 1.7), 40), (3.3, (3.4, 0.2, 1.6), (-0.6, 5.0, 1.7), 48)],
-   [('sweep_keo', -0.6, 4.6, 0, 9, 2.25)], lambda: bien(-1.9, 4.3)),
+   [('sweep_keo', -0.6, 4.6, 0, 99, 2.25)], lambda: bien(-1.9, 4.3)),
  C('city', 3.3, 5.5, (35, -20, 1.0, 0.0), [(3.3, (-15, 0.6, 6.0), (6, -0.4, 0.8), 44), (5.5, (-12, 0.6, 5.4), (6, -0.4, 0.8), 42)],
    [], lambda: (rac(-14, 22, 110), rac(-14, 22, 60, 3.8, 5.9))),
  C('bet', 5.5, 11.9, (40, 20, 1.0, 0.0), [(5.5, (0.0, -3.4, 1.6), (0.0, 0.6, 1.3), 50), (11.9, (0.0, -2.6, 1.5), (0.0, 0.6, 1.3), 44)],
-   [('mayor_chi', 0.0, 0.2, 0, 9, 2.25), ('sweep_quet', -0.85, 1.7, 0, 9, 2.25), ('capt_khoanh', 0.85, 1.7, 0, 9, 2.25)], None),
+   [('mayor_chi', 0.0, 0.2, 0, 99, 2.25), ('sweep_quet', -0.85, 1.7, 0, 99, 2.25), ('capt_khoanh', 0.85, 1.7, 0, 99, 2.25)], None),
  C('signs', 11.9, 14.5, (48, 30, 1.0, 0.0), [(11.9, (10.8, -0.4, 1.7), (6.6, -5.2, 2.0), 50), (14.5, (9.8, -0.8, 1.7), (6.6, -5.2, 2.0), 46)],
    [('capt_chi', 7.5, -5.3, 0, 99, 2.25)], None),
  C('cam', 14.5, 17.7, (48, 30, 1.0, 0.0), [(14.5, (6.4, -1.2, 3.0), (8.1, -3.85, 3.55), 44), (17.7, (7.0, -1.9, 3.2), (8.1, -3.85, 3.55), 32)],
@@ -49,6 +49,13 @@ SHOTS = [
    lambda: (rac(4.5, 10, 46, -5.0, -3.9), rac(4.5, 10, 24, -6.0, -5.6))),
 ]
 
+def chuoi(o, thu):
+    """Ảnh nhân vật thành chuỗi ảnh theo số khung (blender/dien11.py vẽ: miệng nói, chớp mắt, quét chổi...)."""
+    if not os.path.isdir(thu) or not os.listdir(thu): return
+    tx = next(n for n in o.active_material.node_tree.nodes if n.type == 'TEX_IMAGE')
+    im = bpy.data.images.load(os.path.join(thu, sorted(os.listdir(thu))[0])); im.source = 'SEQUENCE'; tx.image = im
+    iu = tx.image_user; iu.frame_start = 1; iu.frame_offset = 0; iu.frame_duration = 9999; iu.use_auto_refresh = True
+
 def quay(sh):
     id, t0, t1, l, cams, actors, extra = sh
     troi(*l)
@@ -59,10 +66,12 @@ def quay(sh):
     if extra: extra()
     for ten, x, y, a, b, cao in actors:
         o = nguoi(ten, x, y, cao=cao, z=0.18 if abs(y) > 3.6 else 0.0)
+        chuoi(o, os.path.join(os.path.dirname(THE), 'seq11', f'{id}_{ten}'))
         if a > t0 or b < t1:   # chỉ hiện trong khoảng [a, b)
             for f, v in ((F(t0), not (a <= t0)), (F(max(a, t0)), False), (F(min(b, t1)), True)):
                 o.hide_render = v; o.keyframe_insert('hide_render', frame=f)
     sc.frame_start = F(t0); sc.frame_end = F(t1) - 1; sc.frame_step = BUOC
+    if len(argv) > 6: sc.frame_start = max(sc.frame_start, int(argv[5])); sc.frame_end = min(sc.frame_end, int(argv[6]))   # thử một đoạn khung
     r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = MAU; sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 1; sc.cycles.transparent_max_bounces = 12
     r.resolution_x = RONG; r.resolution_y = RONG * 16 // 9
