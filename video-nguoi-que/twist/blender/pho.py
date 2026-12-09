@@ -194,7 +194,7 @@ def nguoi(ten, x, y, cao=2.25, z=None):
 # ---------- ánh sáng: bầu trời vật lý + mặt trời ----------
 def troi(cao_mt, huong, manh=1.0, nong=0.0):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; N = w.node_tree.nodes; L = w.node_tree.links
-    sk = N.new('ShaderNodeTexSky'); sk.sky_type = 'NISHITA'; sk.sun_elevation = math.radians(cao_mt); sk.sun_rotation = math.radians(huong); sk.sun_disc = False; sk.air_density = 1.2; sk.dust_density = 1.5 + nong * 4
+    sk = N.new('ShaderNodeTexSky'); sk.sky_type = 'NISHITA' if bpy.app.version < (5, 0, 0) else 'MULTIPLE_SCATTERING'; sk.sun_elevation = math.radians(cao_mt); sk.sun_rotation = math.radians(huong); sk.sun_disc = False; sk.air_density = 1.2; sk.dust_density = 1.5 + nong * 4
     L.new(sk.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 0.75 * manh
     sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 6.0 * manh; sun.angle = math.radians(2.5)
     sun.color = (1.0, 0.93 - 0.25 * nong, 0.82 - 0.42 * nong)
