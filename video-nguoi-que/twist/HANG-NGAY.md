@@ -55,3 +55,11 @@ tham số tốc độ (mặc định 1.1). Kiểm số từ nhận được gầ
 - Gửi file MP4 cho người dùng kèm: tiêu đề (3 lựa chọn), mô tả, hashtag, tag, bình luận ghim, ghi chú
   "Altered or synthetic content: Yes", và danh sách thật thà những chỗ còn yếu.
 - Trả lời bằng tiếng Anh, ngắn. Nếu hỏng giữa chừng: nói rõ hỏng ở bước nào, gửi thứ đã có (kịch bản, ảnh).
+
+## 7. Phim dựng bằng Blender: render cách khung cho nhanh
+
+Máy cloud chỉ có 4 nhân CPU, không GPU (Cycles khoảng 13–25 giây mỗi khung 540×960). Mặc định render **bước 2**
+(tham số cuối của `blender/phimNN.py`, vd. `-- <cảnh> framesNN 540 10 2`), xong chạy
+`python3 blender/lap-khung.py NN framesNN <tổng khung>` để lấp khung lẻ bằng cách trộn hai khung kề nhau trong cùng
+cảnh, nhanh gấp đôi. Cảnh có chuyển động nhanh (vỡ băng, ngã) thì render bước 1 riêng cảnh đó.
+Khi máy Mac của người dùng (Apple M4, có Blender) nối vào phiên qua Remote Control thì render nặng chạy ở đó (GPU Metal).
