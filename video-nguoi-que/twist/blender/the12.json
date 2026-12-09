@@ -1,0 +1,6 @@
+[{"ten":"laddr_keo","who":"laddr","o":{"expr":"laugh","L":"push","R":"point","facing":0}},
+ {"ten":"laddr_bo","who":"laddr","o":{"expr":"stubborn","L":"push","R":"out","facing":0}},
+ {"ten":"icer_dung","who":"icer","o":{"expr":"smirk","L":"hip","R":"point","facing":-1,"look":-0.4}},
+ {"ten":"icer_soc","who":"icer","o":{"expr":"shock","L":"cheek","R":"out","facing":1,"look":0.3}},
+ {"ten":"icer_roi","who":"icer","o":{"expr":"shock","L":"lift","R":"lift","facing":0}},
+ {"ten":"icer_ngap","who":"icer","o":{"expr":"nervous","L":"out","R":"out","facing":0}}]
