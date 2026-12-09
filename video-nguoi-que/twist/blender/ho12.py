@@ -33,17 +33,18 @@ def mat(ten, mau, nham=0.8, vet=0.12, ksang=0.0, kim=0.0, co=6):   # màu nền 
 
 def bang_mat():   # mặt băng: xanh nhạt, vệt trắng kéo dài, hơi bóng
     m = bpy.data.materials.new('bang'); m.use_nodes = True; N = m.node_tree.nodes; L = m.node_tree.links; bs = N['Principled BSDF']
-    bs.inputs['Roughness'].default_value = 0.22; bs.inputs['Specular IOR Level'].default_value = 0.5
+    bs.inputs['Roughness'].default_value = 0.1; bs.inputs['Specular IOR Level'].default_value = 0.65
+    bs.inputs['Coat Weight'].default_value = 0.5; bs.inputs['Coat Roughness'].default_value = 0.03
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (0.25, 1.4, 1); L.new(tc.outputs['Object'], mp.inputs[0])
     ns = N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 0.6; ns.inputs['Detail'].default_value = 6; L.new(mp.outputs[0], ns.inputs['Vector'])
-    ramp = N.new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements; e[0].position = 0.35; e[0].color = srgb('#9fcde3'); e[1].position = 0.7; e[1].color = srgb('#e8f5fb')
+    ramp = N.new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements; e[0].position = 0.3; e[0].color = srgb('#5cc4ee'); e[1].position = 0.75; e[1].color = srgb('#c4efff')
     L.new(ns.outputs['Fac'], ramp.inputs[0]); L.new(ramp.outputs[0], bs.inputs['Base Color'])
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.08; L.new(ns.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], bs.inputs['Normal'])
     return m
 
 def nuoc_mat():   # nước tối dưới băng: xanh đen, bóng như gương
     m = bpy.data.materials.new('nuoc'); m.use_nodes = True; bs = m.node_tree.nodes['Principled BSDF']
-    bs.inputs['Base Color'].default_value = srgb('#0d2c44'); bs.inputs['Roughness'].default_value = 0.06; bs.inputs['Specular IOR Level'].default_value = 0.7; return m
+    bs.inputs['Base Color'].default_value = srgb('#0a3a66'); bs.inputs['Roughness'].default_value = 0.04; bs.inputs['Specular IOR Level'].default_value = 0.7; return m
 
 def luoi(ten, V, F, m, loc=(0, 0, 0), rot=(0, 0, 0), sca=(1, 1, 1), col=None, muot=False):
     me = bpy.data.meshes.new(ten); me.from_pydata(V, [], F); me.materials.append(m)
@@ -78,14 +79,14 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 R = random.Random(12)
 
-M = dict(tuyet=mat('tuyet', '#eef2f8', 0.9, 0.06), tuyetToi=mat('tuyetToi', '#dde6f2', 0.9, 0.05), go=mat('go', '#8a5f3a', 0.8, 0.2), goSang=mat('goSang', '#c8955a', 0.75, 0.18),
+M = dict(tuyet=mat('tuyet', '#ffffff', 0.85, 0.03), tuyetToi=mat('tuyetToi', '#e4f0ff', 0.85, 0.04), go=mat('go', '#9a5a2c', 0.8, 0.2), goSang=mat('goSang', '#e8a352', 0.7, 0.15),
          goToi=mat('goToi', '#5a3e26', 0.8, 0.15), da=mat('da', '#9aa0a8', 0.9, 0.2), sat=mat('sat', '#8c949e', 0.35, 0.05, kim=0.8), satToi=mat('satToi', '#4a5058', 0.4, 0.05, kim=0.6),
-         do=mat('do', '#c0392f', 0.55, 0.12), vang=mat('vang', '#f2c14e', 0.6, 0.08), trang=mat('trang', '#fbf8f0', 0.7, 0.03), kinh=mat('kinh', '#ffd98a', 0.4, 0.0, ksang=2.0),
-         cua=mat('cua', '#5a3a26', 0.8, 0.1), dong=mat('dong', '#c9973a', 0.28, 0.06, kim=0.9), day=mat('day', '#d9c08a', 0.9, 0.15, co=40), bang=bang_mat(), nuoc=nuoc_mat(),
-         nut=mat('nut', '#163a56', 0.4, 0.0), nutSang=mat('nutSang', '#ffffff', 0.5, 0.0), giot=mat('giot', '#dff2fb', 0.1, 0.0))
-THONG = [mat('thong%d' % i, c, 0.85, 0.15) for i, c in enumerate(['#2f6a4a', '#3a7a52', '#28583f'])]
-MAI = [mat('mai%d' % i, c, 0.8, 0.12) for i, c in enumerate(['#a34a3a', '#3f5a8a', '#4a7a5a', '#8a4a6a'])]
-TUONG = [mat('tuong%d' % i, c, 0.85, 0.1) for i, c in enumerate(['#f1e6cf', '#e8c87a', '#d8dfe6', '#e9b4a0'])]
+         do=mat('do', '#e2261c', 0.45, 0.08), vang=mat('vang', '#ffc21a', 0.5, 0.06), trang=mat('trang', '#fbf8f0', 0.7, 0.03), kinh=mat('kinh', '#ffd98a', 0.4, 0.0, ksang=2.0),
+         cua=mat('cua', '#5a3a26', 0.8, 0.1), dong=mat('dong', '#e8a830', 0.22, 0.05, kim=0.9), day=mat('day', '#d9c08a', 0.9, 0.15, co=40), bang=bang_mat(), nuoc=nuoc_mat(),
+         nut=mat('nut', '#0b4f8a', 0.3, 0.0), nutSang=mat('nutSang', '#f4fdff', 0.4, 0.0), giot=mat('giot', '#bfeaff', 0.05, 0.0))
+THONG = [mat('thong%d' % i, c, 0.85, 0.15) for i, c in enumerate(['#1c8a4a', '#26a055', '#16703c'])]
+MAI = [mat('mai%d' % i, c, 0.8, 0.12) for i, c in enumerate(['#e0352a', '#2f6fd0', '#2ea05a', '#c43a8a'])]
+TUONG = [mat('tuong%d' % i, c, 0.85, 0.1) for i, c in enumerate(['#fff1cf', '#ffc94a', '#bfe3ff', '#ffab8a'])]
 
 # ---------- đất: bờ tuyết (y < 0), mặt băng, đảo ----------
 hop(400, 200, 1, (0, -100.5, -0.5), M['tuyet'])
@@ -232,7 +233,7 @@ def giay_dinh(loc, rz=0.0, nghieng=0.0):   # chiếc giày đinh bị tuột: đ
     return g
 
 # ---------- băng nứt và băng vỡ: dựng bằng hình thật ----------
-def vet_nut(cx, cy, r_toi, n_nhanh=9, seed=3, rong=0.035, z=0.006, vong=(1.0, 1.9)):
+def vet_nut(cx, cy, r_toi, n_nhanh=9, seed=3, rong=0.035, z=0.006, vong=(1.0, 1.9), trong=0.0):
     """Nứt toả tia + nứt vòng quanh điểm (cx, cy): dải tối mảnh có viền trắng (băng vỡ trắng hai bên mép)."""
     rr = random.Random(seed); duong = []
     def nhanh(x, y, a, L, d):
@@ -247,14 +248,24 @@ def vet_nut(cx, cy, r_toi, n_nhanh=9, seed=3, rong=0.035, z=0.006, vong=(1.0, 1.
         n = 22; pts = []
         for i in range(n + 1): a = i / n * 2 * math.pi; R_ = rv * rr.uniform(0.9, 1.1); pts.append((cx + math.cos(a) * R_, cy + math.sin(a) * R_))
         duong.append((pts, 0.7))
+    ds = []
     for pts, k in duong:
+        if trong: pts = [p for p in pts if math.hypot(p[0] - cx, p[1] - cy) > trong]
+        if len(pts) < 2: continue
         for lop, (w, m, dz) in enumerate(((rong * k * 3.2, M['nutSang'], 0), (rong * k, M['nut'], 0.001))):
             V = []; F = []
             for i, (x, y) in enumerate(pts):
                 if i < len(pts) - 1: dx, dy = pts[i + 1][0] - x, pts[i + 1][1] - y
                 L_ = math.hypot(dx, dy) or 1; nx, ny = -dy / L_ * w / 2, dx / L_ * w / 2; V += [(x + nx, y + ny, z + dz), (x - nx, y - ny, z + dz)]
                 if i: F.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
-            luoi('nut', V, F, m)
+            ds.append(luoi('nut', V, F, m))
+    return ds
+
+def manh_mat():   # mảnh băng: xanh trong, ánh sáng xuyên qua cạnh
+    m = bpy.data.materials.new('manh'); m.use_nodes = True; bs = m.node_tree.nodes['Principled BSDF']
+    bs.inputs['Base Color'].default_value = srgb('#8fdcff'); bs.inputs['Roughness'].default_value = 0.08; bs.inputs['Transmission Weight'].default_value = 0.55
+    bs.inputs['IOR'].default_value = 1.31; bs.inputs['Coat Weight'].default_value = 0.6; bs.inputs['Emission Color'].default_value = srgb('#7fd8ff'); bs.inputs['Emission Strength'].default_value = 0.12; return m
+MANH = manh_mat()
 
 def manh_vo(cx, cy, r0, r1, n, nang, chim, seed, z0=0.0):
     """Các tấm băng vỡ hình quạt giữa r0 và r1, mỗi tấm nghiêng `nang` độ quanh mép ngoài và chìm `chim` mét."""
@@ -271,7 +282,8 @@ def manh_vo(cx, cy, r0, r1, n, nang, chim, seed, z0=0.0):
         bm = bmesh.new(); vv = [bm.verts.new((x - px, y - py, 0)) for x, y in poly]; f = bm.faces.new(vv)
         r_ = bmesh.ops.extrude_face_region(bm, geom=[f]); bmesh.ops.translate(bm, verts=[e for e in r_['geom'] if isinstance(e, bmesh.types.BMVert)], vec=(0, 0, -0.12))
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-        ang = math.radians(nang * rr.uniform(0.6, 1.2)); o = bm_luoi('manh', bm, M['bang'], (cx + px, cy + py, z0 - chim * rr.uniform(0.5, 1.2)), muot=False)
+        ang = math.radians(nang * rr.uniform(0.6, 1.2)); o = bm_luoi('manh', bm, MANH, (cx + px, cy + py, z0 - chim * rr.uniform(0.5, 1.2)), muot=False)
+        bv = o.modifiers.new('vat', 'BEVEL'); bv.width = 0.025; bv.segments = 2
         o.rotation_mode = 'AXIS_ANGLE'; o.rotation_axis_angle = (ang, -math.sin(am), math.cos(am), 0); out.append(o)
     return out
 
@@ -293,7 +305,7 @@ def giot_nuoc(cx, cy, n, r, cao, seed):   # vương miện nước bắn: giọt
     rr = random.Random(seed)
     for i in range(n):
         a = rr.uniform(0, 2 * math.pi); d = r * rr.uniform(0.4, 1.3); h = cao * rr.uniform(0.2, 1.0) * (1.2 - d / (r * 1.3))
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rr.uniform(0.018, 0.045)); bm_luoi('giot', bm, M['giot'], (cx + math.cos(a) * d, cy + math.sin(a) * d, max(0.05, h)), sca=(1, 1, rr.uniform(1, 2.2)))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rr.uniform(0.025, 0.06)); bm_luoi('giot', bm, M['giot'], (cx + math.cos(a) * d, cy + math.sin(a) * d, max(0.05, h)), sca=(1, 1, rr.uniform(1, 2.2)))
     # màn nước hình vương miện quanh chỗ rơi
     n = 28; V = []; F = []
     for i in range(n):
@@ -333,11 +345,17 @@ def nam_sap(ten, x, y_chan, y_dau, z_lung=0.12, cao=2.1, lat=1):
     return o, tay
 
 # ---------- trời, máy quay, viền mực, render ----------
+BG_CAM = [None]
 def troi(cao_mt, huong, manh=1.0, lanh=0.0):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; N = w.node_tree.nodes; L = w.node_tree.links
     sk = N.new('ShaderNodeTexSky'); sk.sky_type = 'NISHITA'; sk.sun_elevation = math.radians(cao_mt); sk.sun_rotation = math.radians(huong); sk.sun_disc = False; sk.air_density = 1.2; sk.dust_density = 1.2
-    L.new(sk.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 0.8 * manh
-    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0 * manh; sun.angle = math.radians(2.5); sun.color = (1.0 - 0.12 * lanh, 0.96 - 0.04 * lanh, 0.9 + 0.1 * lanh)
+    tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
+    rp = N.new('ShaderNodeValToRGB'); e = rp.color_ramp.elements; e[0].position = 0.0; e[0].color = srgb('#bdeaff'); e[1].position = 0.35; e[1].color = srgb('#1f63d8')
+    e2 = e.new(0.1); e2.color = srgb('#6fbcff'); L.new(sp.outputs['Z'], rp.inputs[0])
+    lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMixRGB'); L.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); L.new(sk.outputs[0], mx.inputs[1]); L.new(rp.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 0.8 * manh
+    BG_CAM[0] = (lp, mx)
+    sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.5 * manh; sun.angle = math.radians(2.5); sun.color = (1.0 - 0.1 * lanh, 0.9 - 0.02 * lanh, 0.74 + 0.2 * lanh)
     so = bpy.data.objects.new('sun', sun); so.rotation_euler = Euler((math.radians(90 - cao_mt), 0, math.radians(huong + 90))); sc.collection.objects.link(so)
 
 def may(pos, nhin, fov=40, f_stop=4.0, roll=0.0):
@@ -350,7 +368,7 @@ def render(path):
     r = sc.render; r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = MAU; sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 1; sc.cycles.glossy_bounces = 2; sc.cycles.transparent_max_bounces = 12
     r.resolution_x = RONG; r.resolution_y = RONG * 16 // 9
-    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.35
+    sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.55
     vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.pass_alpha_threshold = 0.5
     sc.use_nodes = True; nt = sc.node_tree; N = nt.nodes; L = nt.links; N.clear()
     rl = N.new('CompositorNodeRLayers'); comp = N.new('CompositorNodeComposite')
@@ -362,7 +380,8 @@ def render(path):
     bn = N.new('CompositorNodeRGBToBW'); L.new(sn.outputs[0], bn.inputs[0])
     tn = N.new('CompositorNodeMapRange'); tn.inputs[1].default_value = 0.9; tn.inputs[2].default_value = 1.8; tn.inputs[3].default_value = 0; tn.inputs[4].default_value = 0.85; tn.use_clamp = True; L.new(bn.outputs[0], tn.inputs[0])
     mx = N.new('CompositorNodeMath'); mx.operation = 'MAXIMUM'; L.new(td.outputs[0], mx.inputs[0]); L.new(tn.outputs[0], mx.inputs[1])
-    mix = N.new('CompositorNodeMixRGB'); mix.inputs[2].default_value = (0.03, 0.025, 0.04, 1); L.new(mx.outputs[0], mix.inputs[0]); L.new(rl.outputs['Image'], mix.inputs[1]); L.new(mix.outputs[0], comp.inputs[0])
+    mix = N.new('CompositorNodeMixRGB'); mix.inputs[2].default_value = (0.02, 0.03, 0.08, 1); L.new(mx.outputs[0], mix.inputs[0])
+    hs = N.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.3; L.new(rl.outputs['Image'], hs.inputs['Image']); L.new(hs.outputs[0], mix.inputs[1]); L.new(mix.outputs[0], comp.inputs[0])
     r.filepath = path; r.image_settings.file_format = 'PNG'; bpy.ops.render.render(write_still=True); print('XONG', path)
 
 # ---------- các cảnh (biến thể v = 0, 1, 2 đổi góc máy / thời điểm) ----------
@@ -389,7 +408,7 @@ def canh(id, v):
         vet_nut(cx, cy, [2.6, 3.2, 2.0][v], 11, seed=5 + v, vong=(0.9, 1.8) if v != 2 else (0.7,))
         bm = bmesh.new(); bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=0.55); bm_luoi('rinuoc', bm, mat('rinuoc', '#4f86a6', 0.05, 0.0), (cx, cy, 0.003), sca=(1.3, 1, 1), muot=False)
         xe((cx - 0.4, cy + 2.4, 0), (0, 0, 0.12))   # xe trượt đứng sau lưng
-        cam = [((cx - 1.6, cy - 3.0, 1.0), (cx + 0.1, cy + 0.3, 0.45), 44), ((cx + 1.2, cy - 1.8, 0.5), (cx, cy + 0.3, 0.55), 52), ((cx - 4.5, cy - 5.0, 3.2), (cx, cy, 0.4), 40)][v]
+        cam = [((cx - 1.6, cy - 3.0, 1.0), (cx + 0.1, cy + 0.3, 0.45), 44), ((cx + 1.6, cy - 3.4, 0.7), (cx, cy + 0.2, 1.05), 56), ((cx - 4.5, cy - 5.0, 3.2), (cx, cy, 0.4), 40)][v]
         may(*cam)
         nguoi(['icer_soc', 'icer_soc', 'icer_dung'][v], cx, cy + 0.05, z=0.0)
     elif id == 'fall':    # khoảnh khắc vỡ: mảnh băng dựng lên, nước tối, nước bắn, đối thủ rơi, xe trượt chúi
@@ -397,7 +416,7 @@ def canh(id, v):
         cx, cy = LD, 18.0
         pts = ho_nuoc(cx, cy, 1.5); cat_bang(pts)
         manh_vo(cx, cy, 0.9, 1.6, 9, [24, 30, 20][v], 0.06, seed=21 + v)
-        vet_nut(cx, cy, 3.4, 10, seed=8, vong=(2.3,))
+        vet_nut(cx, cy, 3.4, 10, seed=8, vong=(2.3,), trong=1.75)
         giot_nuoc(cx, cy, 55, 1.6, [1.1, 1.3, 0.9][v], seed=4 + v)
         x_ = xe((cx + 0.2, cy - 2.2, -0.15), (math.radians(-18), 0, 0.15))
         cam = [((cx - 3.0, cy - 4.4, 2.3), (cx, cy + 0.2, 0.5), 46), ((cx + 3.2, cy - 3.2, 1.5), (cx, cy + 0.2, 0.6), 48), ((cx - 1.0, cy - 6.6, 3.0), (cx, cy + 0.2, 0.4), 38)][v]
@@ -409,7 +428,7 @@ def canh(id, v):
         pts = ho_nuoc(cx, cy, 1.9, seed=17); cat_bang(pts)
         manh_vo(cx, cy, 1.0, 1.6, 6, 6, 0.08, seed=31, z0=-0.04)
         vong_song(cx, cy, (2.2, 1.7))
-        vet_nut(cx, cy, 3.6, 9, seed=12, vong=(2.6,))
+        vet_nut(cx, cy, 3.6, 9, seed=12, vong=(2.6,), trong=2.0)
         xe((cx + 1.0, cy - 0.3, -0.3) if v < 2 else (cx + 0.2, cy + 1.0, -0.3), (math.radians(8), math.radians(-12), 0.8))
         giay_dinh([(cx - 2.0, cy - 1.6, 0.0), (cx - 0.9, cy - 1.95, 0.0), (cx - 2.2, cy - 1.2, 0.0)][v], [0.9, 0.5, 1.1][v], math.radians(-75))   # giày tuột nằm nghiêng mép hố, đế đinh quay ra máy quay
         tip = chuong(0.5); y_dau = TY - 1.35; thang(0, y_dau - 3.3, y_dau + 0.2)
@@ -418,5 +437,6 @@ def canh(id, v):
         g, tay = nam_sap('laddr_keo', 0, y_dau - 2.3, y_dau, z_lung=0.11, cao=2.1); day_thung(tip, tay)
         nguoi('icer_ngap', cx - 0.3, cy + 0.2, z=-1.05)
 
-os.makedirs(OUT, exist_ok=True)
-canh(CANH, BIEN[0]); render(os.path.abspath(os.path.join(OUT, '%s_%d.png' % (CANH, BIEN[0]))))   # mỗi lần chạy một cảnh + một biến thể
+if not globals().get('THU_VIEN'):
+  os.makedirs(OUT, exist_ok=True)
+  canh(CANH, BIEN[0]); render(os.path.abspath(os.path.join(OUT, '%s_%d.png' % (CANH, BIEN[0]))))   # mỗi lần chạy một cảnh + một biến thể
