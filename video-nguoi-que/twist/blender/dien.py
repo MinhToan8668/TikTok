@@ -41,7 +41,7 @@ def chay(NN, DIEN, shots, K=1.4, xoa=False):
             for x, y in d.get("noi", []):                      # nói: miệng theo giọng, đầu gật nhẹ theo âm tiết
                 if x <= t < y:
                     m = muc(t)
-                    if m: o["mouth"] = ["o", "grin", "laugh" if (f // 3) % 2 else "O"][m - 1]; o["headTilt"] = o.get("headTilt", 0) + 2.5 * (m - 1.5)
+                    if m: o["mouth"] = ["grin", "laugh", "laugh" if (f // 3) % 2 else "O"][m - 1]; o["headTilt"] = o.get("headTilt", 0) + 2.5 * (m - 1.5)
             for x, y in d.get("cuoi", []):                     # cười: há/khép 5 lần mỗi giây, người nảy
                 if x <= t < y:
                     k = (f // 3) % 2; o["mouth"] = "laugh" if k else "grin"; o["bob"] = 0.012 * k; o["headTilt"] = o.get("headTilt", 0) + (4 if k else -2)
