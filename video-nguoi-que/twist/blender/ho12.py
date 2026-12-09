@@ -176,6 +176,7 @@ hop(0.09, 0.02, 0.36, (0, TY - 1.085, DH + 0.16), M['goToi'])             # kim 
 for x in (-4.5, 4.5):   # cọc cờ vạch đích
     hop(0.12, 0.12, 2.6, (x, BO_DAO, 1.3), M['go']); hop(0.9, 0.03, 0.55, (x + 0.45, BO_DAO, 2.3), M['do'] if x < 0 else M['vang'])
 
+TRUC = [None]
 def chuong(goc=0.0):
     """Chuông đồng tiện xoay treo dưới sàn trên; cần gỗ chĩa ra phía hồ, dây thừng buộc ở đầu cần. Trả về toạ độ đầu cần."""
     truc = bpy.data.objects.new('truc', None); truc.location = (0, TY, 4.95); truc.rotation_euler = (goc, 0, 0); sc.collection.objects.link(truc)
@@ -186,6 +187,7 @@ def chuong(goc=0.0):
     bm_luoi('chuong', bm, M['dong'], (0, 0, -0.05), cha=truc)
     bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.1); bm_luoi('qua', bm, M['satToi'], (0, 0, -1.0), cha=truc)
     hop(0.1, 1.5, 0.1, (0, -0.75, 0.05), M['goToi'], cha=truc)                            # cần kéo chĩa ra phía hồ (-y)
+    TRUC[0] = truc
     bpy.context.view_layer.update(); return truc.matrix_world @ Vector((0, -1.5, 0.05))
 
 def day_thung(a, b, r=0.035):   # dây thừng giữa hai điểm, hơi võng
@@ -301,22 +303,25 @@ def cat_bang(pts):   # khoét lỗ trong mặt băng bằng Boolean theo đa gi�
     me = BANG.data; bm = bmesh.new(); bm.from_mesh(me); r_ = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:]); bmesh.ops.translate(bm, verts=[e for e in r_['geom'] if isinstance(e, bmesh.types.BMVert)], vec=(0, 0, -0.1)); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
     mo = BANG.modifiers.new('lo', 'BOOLEAN'); mo.object = cut; mo.operation = 'DIFFERENCE'; mo.solver = 'EXACT'
 
+GIOT = []   # các giọt vừa tạo (để phim12.py làm hoạt ảnh)
 def giot_nuoc(cx, cy, n, r, cao, seed):   # vương miện nước bắn: giọt cầu nhỏ toả ra và lên
-    rr = random.Random(seed)
+    rr = random.Random(seed); GIOT.clear()
     for i in range(n):
         a = rr.uniform(0, 2 * math.pi); d = r * rr.uniform(0.4, 1.3); h = cao * rr.uniform(0.2, 1.0) * (1.2 - d / (r * 1.3))
-        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rr.uniform(0.025, 0.06)); bm_luoi('giot', bm, M['giot'], (cx + math.cos(a) * d, cy + math.sin(a) * d, max(0.05, h)), sca=(1, 1, rr.uniform(1, 2.2)))
+        bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rr.uniform(0.025, 0.06)); GIOT.append(bm_luoi('giot', bm, M['giot'], (cx + math.cos(a) * d, cy + math.sin(a) * d, max(0.05, h)), sca=(1, 1, rr.uniform(1, 2.2))))
     # màn nước hình vương miện quanh chỗ rơi
     n = 28; V = []; F = []
     for i in range(n):
         a = i / n * 2 * math.pi; hh = cao * 0.32 * (0.6 + 0.4 * math.sin(i * 2.7)); V += [(cx + math.cos(a) * r * 0.55, cy + math.sin(a) * r * 0.55, 0.0), (cx + math.cos(a) * r * 0.8, cy + math.sin(a) * r * 0.8, hh)]
     for i in range(n): j = (i + 1) % n; F.append((2 * i, 2 * j, 2 * j + 1, 2 * i + 1))
     m = bpy.data.materials.new('man'); m.use_nodes = True; bs = m.node_tree.nodes['Principled BSDF']; bs.inputs['Base Color'].default_value = srgb('#e6f6fd'); bs.inputs['Alpha'].default_value = 0.3; bs.inputs['Roughness'].default_value = 0.1
-    luoi('vuongmien', V, F, m)
+    return luoi('vuongmien', V, F, m)
 
 def vong_song(cx, cy, rs, z=-0.05):   # gợn sóng tròn trắng trên mặt nước
+    ds = []
     for r in rs:
-        bm = bmesh.new(); bmesh.ops.create_circle(bm, segments=40, radius=r); bm_luoi('song', bm, M['nutSang'], (cx, cy, z + 0.004), sca=(1.15, 1, 1), muot=False).modifiers.new('sk', 'WIREFRAME').thickness = 0.03
+        bm = bmesh.new(); bmesh.ops.create_circle(bm, segments=40, radius=r); o = bm_luoi('song', bm, M['nutSang'], (cx, cy, z + 0.004), sca=(1.15, 1, 1), muot=False); o.modifiers.new('sk', 'WIREFRAME').thickness = 0.03; ds.append(o)
+    return ds
 
 # ---------- nhân vật: ảnh cắt ----------
 THE = os.path.join(GOC, 'work', 'the12')

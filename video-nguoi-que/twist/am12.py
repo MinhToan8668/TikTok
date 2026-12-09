@@ -2,7 +2,8 @@
 Dùng: python3 am12.py  → work/mix12.wav (48 kHz stereo, khoảng -14 LUFS)."""
 import subprocess, numpy as np, wave, json, os
 
-MAP = [[0, 0], [1734 / 30, 1734 / 30]]
+# mốc dưới đây viết theo giọng Kokoro (57,8 s); có work/map12.json (giong-ngoai.py) thì dời theo giọng mới
+MAP = json.load(open("work/map12.json")) if os.path.exists("work/map12.json") else [[0, 0], [1734 / 30, 1734 / 30]]
 M = lambda t: float(np.interp(t, [a for a, _ in MAP], [b for _, b in MAP]))
 SR = 48000; DUR = MAP[-1][1]; N = int(DUR * SR); rng = np.random.default_rng(12)
 tg = lambda d: np.arange(int(d * SR)) / SR
