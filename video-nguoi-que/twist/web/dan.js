@@ -33,6 +33,8 @@ export const DAN = {
   sweep: { top: "#e8a33a", pants: "#3f5a78", skin: "#c99067", cap: "#2f6a8a", moustache: "#2a201a", shoes: "#3a2a22" },
   capt: { top: "#2f3a55", pants: "#2a3148", skin: SKIN, suit: true, tie: "#c0353a", hair: "#3a2a20", moustache: "#3a2a20", stout: true, glasses: true, shoes: "#1f1a1a" },
   mayor: { top: "#8c3b6a", pants: "#4a2f45", skin: "#ecd0b6", suit: true, sash: "#e8c45a", hair: "#3a2a22", shoes: "#3a2030" },
+  laddr: { top: "#d2453a", pants: "#3f4a66", skin: "#f5c9a0", cap: "#f2c14e", moustache: "#5a3a22", shoes: "#3a2a22" },
+  icer: { top: "#2f5a8a", pants: "#2c2f3a", skin: SKIN, cap: "#5a4030", beard: "#2a201a", stout: true, shoes: "#22242c", spikes: true },
   tom: { top: "#5d8a3a", pants: "#3b3f52", skin: "#f5c9a0", hair: "#3b2a20" },
 };
 const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm + vành + gân giữa
@@ -61,6 +63,7 @@ export const nguoi = (p, key, opts = {}) => {
     p.stroke(curve([hx, hipY], [(hx + fx) / 2 + side * 2 * u, (hipY + fy) / 2], [fx, fy]), 6.4 * u, legCol);
     p.stroke([[fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u]], 8 * u + 3, INK);
     p.stroke([[fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u]], 8 * u, O.shoes || "#4a3426");
+    if (O.spikes) for (let k = 0; k < 4; k++) { const x = fx - side * 2 * u + side * k * 4.6 * u; p.poly([[x - 2.2 * u, fy + 4 * u], [x + 2.2 * u, fy + 4 * u], [x, fy + 11 * u]], "#c9cfd6", 1.1 * u); }
   }
   p.rot = tilt ? [rad(tilt), cx, hipY] : null;
   const T = { a: (0.4 * W) / 1.06 * (O.stout ? 1.14 : 1), b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: O.stout ? 0.17 : 0.12, asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
