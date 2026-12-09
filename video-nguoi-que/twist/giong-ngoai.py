@@ -1,5 +1,5 @@
 """Dùng giọng thu sẵn (vd. ElevenLabs) thay giọng tự động cho một phim đã dựng theo giọng Kokoro.
-Dùng: python3 giong-ngoai.py 11 work/el11.mp3 [nhanh=1.15] [nghi=0.35]
+Dùng: python3 giong-ngoai.py 11 work/el11.mp3 [nhanh=1.15] [nghi=0.35] [dài phim cũ, giây = 58.2]
  - rút các quãng lặng dài hơn `nghi` giây xuống còn `nghi`, rồi tăng tốc `nhanh` lần (atempo, giữ cao độ)
  - ghi work/voiceNN.wav + work/tuNN.json (mốc từng chữ, chữ theo lời gốc) cho phude.py / amNN.py
  - ghi work/mapNN.json: các cặp mốc [giây cũ (theo giọng Kokoro), giây mới] để kéo giãn hình và dời hiệu ứng
@@ -8,6 +8,7 @@ import sys, json, re, subprocess, difflib, numpy as np
 from faster_whisper import WhisperModel
 NN, SRC = sys.argv[1], sys.argv[2]
 NHANH = float(sys.argv[3]) if len(sys.argv) > 3 else 1.15; NGHI = float(sys.argv[4]) if len(sys.argv) > 4 else 0.35
+DAI = float(sys.argv[5]) if len(sys.argv) > 5 else 1746 / 30
 SR = 48000
 doc = lambda f, sr: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
 x = doc(SRC, SR)
@@ -44,6 +45,6 @@ for i in range(len(chu)):
     if i in cap and i < len(K) and (i == 0 or re.search(r"[.?!:]$", chu[i - 1])):
         a, b = K[i][1], W[cap[i]][1]
         if a > moc[-1][0] + 0.2 and b > moc[-1][1] + 0.2: moc.append([a, b])
-du = len(v) / 16000; moc.append([K[-1][2], W[-1][2]]); moc.append([1746 / 30, du + 0.6])
+du = len(v) / 16000; moc.append([K[-1][2], W[-1][2]]); moc.append([DAI, du + 0.6])
 json.dump(moc, open(f"work/map{NN}.json", "w"))
 print(f"{len(cap)}/{len(chu)} chữ khớp lời, {len(moc)} mốc, phim mới dài {du + 0.6:.1f} s")
