@@ -89,9 +89,9 @@ for k in range(8): dat(sfx, 32.1 + k * 0.5, tic(), 0.6)
 dat(sfx, 33.6, ping(2600), 0.5); dat(sfx, 34.4, ping(1900), 0.45); dat(sfx, 35.1, nut(), 0.7); dat(sfx, 35.6, ken(1.4), 0.6)
 for k in range(5): dat(sfx, 38.8 + k * 0.4, buoc(), 0.8); dat(sfx, 39.0 + k * 0.4, nut(), 0.25)
 dat(sfx, 41.5, vai(0.6), 0.5); dat(sfx, 44.5, meo(), 0.35)
-for k in range(8): dat(sfx, 46.7 + k * 0.17, buoc(), 0.85)
-dat(sfx, 47.2, ken(1.2, 50), 0.8); dat(sfx, 48.1, nut(), 0.9); dat(sfx, 48.4, nut(), 0.9); dat(sfx, 48.65, tom(), 1.0)
-for k in range(4): dat(sfx, 49.4 + k * 1.15, bong(392), 0.55)
+for k in range(6): dat(sfx, 46.64 + k * 0.25, buoc(), 0.85)   # khớp nhịp dẫm của cảnh Blender
+dat(sfx, 47.2, ken(1.2, 50), 0.8); dat(sfx, 48.1, nut(), 0.9); dat(sfx, 48.3, nut(), 0.9); dat(sfx, 48.4, tom(), 1.0)   # băng vỡ ở 48,3 s
+for k in range(4): dat(sfx, 49.73 + k * 0.9, bong(392), 0.55)   # chuông lắc chu kỳ 0,9 s
 dat(sfx, 53.8, tom()[: int(0.6 * SR)] * 0.3, 0.6); dat(sfx, 56.6, ting(1318), 0.35)
 
 # ---------- trộn: giọng làm chuẩn, nhạc tự hạ khi có lời ----------
