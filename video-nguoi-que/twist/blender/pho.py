@@ -194,8 +194,16 @@ def nguoi(ten, x, y, cao=2.25, z=None):
 # ---------- ánh sáng: bầu trời vật lý + mặt trời ----------
 def troi(cao_mt, huong, manh=1.0, nong=0.0):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; N = w.node_tree.nodes; L = w.node_tree.links
-    sk = N.new('ShaderNodeTexSky'); sk.sky_type = 'NISHITA' if bpy.app.version < (5, 0, 0) else 'MULTIPLE_SCATTERING'; sk.sun_elevation = math.radians(cao_mt); sk.sun_rotation = math.radians(huong); sk.sun_disc = False; sk.air_density = 1.2; setattr(sk, 'dust_density' if hasattr(sk, 'dust_density') else 'aerosol_density', 1.5 + nong * 4)
-    L.new(sk.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 0.75 * manh
+    sk = N.new('ShaderNodeTexSky'); sk.sky_type = 'NISHITA' if bpy.app.version < (5, 0, 0) else 'MULTIPLE_SCATTERING'; sk.sun_elevation = math.radians(cao_mt); sk.sun_rotation = math.radians(huong); sk.sun_disc = False; sk.air_density = 1.2; setattr(sk, 'dust_density' if hasattr(sk, 'dust_density') else 'aerosol_density', 1.2 + nong * 3)
+    if os.environ.get('TMXK_TROI_CU'):
+        L.new(sk.outputs[0], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 0.75 * manh
+    else:   # trời vẽ: máy quay nhìn thấy dải xanh đậm như phim 12, ánh sáng vẫn lấy từ trời vật lý
+        tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
+        rp = N.new('ShaderNodeValToRGB'); e = rp.color_ramp.elements; e[0].position = 0.0; e[0].color = srgb('#bdeaff'); e[1].position = 0.35; e[1].color = srgb('#1f63d8')
+        e2 = e.new(0.1); e2.color = srgb('#6fbcff'); L.new(sp.outputs['Z'], rp.inputs[0])
+        lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'
+        L.new(lp.outputs['Is Camera Ray'], mx.inputs[0]); L.new(sk.outputs[0], mx.inputs[6]); L.new(rp.outputs[0], mx.inputs[7])
+        L.new(mx.outputs[2], N['Background'].inputs[0]); N['Background'].inputs[1].default_value = 0.8 * manh
     sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 6.0 * manh; sun.angle = math.radians(2.5)
     sun.color = (1.0, 0.93 - 0.25 * nong, 0.82 - 0.42 * nong)
     so = bpy.data.objects.new('sun', sun); so.rotation_euler = Euler((math.radians(90 - cao_mt), 0, math.radians(huong + 90))); sc.collection.objects.link(so)

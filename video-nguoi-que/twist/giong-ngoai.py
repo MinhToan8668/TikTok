@@ -3,9 +3,9 @@ Dùng: python3 giong-ngoai.py 11 work/el11.mp3 [nhanh=1.15] [nghi=0.35] [dài ph
  - rút các quãng lặng dài hơn `nghi` giây xuống còn `nghi`, rồi tăng tốc `nhanh` lần (atempo, giữ cao độ)
  - ghi work/voiceNN.wav + work/tuNN.json (mốc từng chữ, chữ theo lời gốc) cho phude.py / amNN.py
  - ghi work/mapNN.json: các cặp mốc [giây cũ (theo giọng Kokoro), giây mới] để kéo giãn hình và dời hiệu ứng
+CHI_GIONG=1: chỉ ghi work/voiceNN.wav (dùng trên máy khác, đã có mapNN.json).
 Giữ bản Kokoro ở work/voiceNN_kokoro.wav, work/tuNN_kokoro.json."""
-import sys, json, re, subprocess, difflib, numpy as np
-from faster_whisper import WhisperModel
+import sys, os, json, re, subprocess, difflib, numpy as np
 NN, SRC = sys.argv[1], sys.argv[2]
 NHANH = float(sys.argv[3]) if len(sys.argv) > 3 else 1.15; NGHI = float(sys.argv[4]) if len(sys.argv) > 4 else 0.35
 DAI = float(sys.argv[5]) if len(sys.argv) > 5 else 1746 / 30
@@ -28,6 +28,8 @@ y = x[giu]; cu2moi = np.cumsum(giu) / SR          # giây gốc -> giây sau khi
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", f"atempo={NHANH}", "-c:a", "pcm_s16le", f"work/voice{NN}.wav"], input=y.astype(np.float32).tobytes(), check=True)
 v = doc(f"work/voice{NN}.wav", 16000)
 print(f"giọng gốc {len(x) / SR:.1f} s -> rút lặng {len(y) / SR:.1f} s -> x{NHANH} = {len(v) / 16000:.1f} s")
+if os.environ.get("CHI_GIONG"): sys.exit()   # máy khác: chỉ làm lại work/voiceNN.wav, giữ tuNN.json / mapNN.json đã commit
+from faster_whisper import WhisperModel
 # 2) mốc từng chữ trên giọng mới, chữ lấy theo lời gốc
 segs, _ = WhisperModel("base.en", compute_type="int8").transcribe(v, language="en", word_timestamps=True)
 W = [[w.word.strip(), round(float(w.start), 2), round(float(w.end), 2)] for s in segs for w in s.words]

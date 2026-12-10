@@ -79,7 +79,7 @@ def quay(sh):
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = 0.6
     # viền mực nhanh: dò cạnh trên độ sâu (log) và hướng mặt trong compositor, thay cho Freestyle (chậm gấp 5 lần)
     r.use_freestyle = False; vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.pass_alpha_threshold = 0.5
-    vien_muc(sc)
+    vien_muc(sc, muc=(0.02, 0.03, 0.08, 1), bao_hoa=1.3)
     r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = False
     bpy.ops.render.render(animation=True); print('XONG', id)
 

@@ -1,0 +1,154 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Chu,Inter ExtraBold,96,&H00FFFFFF,&H00FFFFFF,&H00141018,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.28,Chu,,0,0,0,,{\pos(540,1290)}He took
+Dialogue: 0,0:00:00.28,0:00:00.54,Chu,,0,0,0,,{\pos(540,1290)}down
+Dialogue: 0,0:00:00.54,0:00:00.98,Chu,,0,0,0,,{\pos(540,1290)}every
+Dialogue: 0,0:00:00.98,0:00:01.82,Chu,,0,0,0,,{\pos(540,1290)}No Littering
+Dialogue: 0,0:00:01.82,0:00:02.06,Chu,,0,0,0,,{\pos(540,1290)}sign
+Dialogue: 0,0:00:02.06,0:00:02.40,Chu,,0,0,0,,{\pos(540,1290)}on his
+Dialogue: 0,0:00:02.40,0:00:02.66,Chu,,0,0,0,,{\pos(540,1290)}street
+Dialogue: 0,0:00:02.66,0:00:03.20,Chu,,0,0,0,,{\pos(540,1290)}and
+Dialogue: 0,0:00:03.20,0:00:03.54,Chu,,0,0,0,,{\pos(540,1290)}bought
+Dialogue: 0,0:00:03.54,0:00:04.30,Chu,,0,0,0,,{\pos(540,1290)}a broom
+Dialogue: 0,0:00:04.30,0:00:04.74,Chu,,0,0,0,,{\pos(540,1290)}You see
+Dialogue: 0,0:00:04.74,0:00:05.14,Chu,,0,0,0,,{\pos(540,1290)}the city
+Dialogue: 0,0:00:05.14,0:00:05.80,Chu,,0,0,0,,{\pos(540,1290)}is drowning
+Dialogue: 0,0:00:05.80,0:00:06.32,Chu,,0,0,0,,{\pos(540,1290)}in trash
+Dialogue: 0,0:00:06.92,0:00:07.32,Chu,,0,0,0,,{\pos(540,1290)}So the mayor
+Dialogue: 0,0:00:07.32,0:00:07.60,Chu,,0,0,0,,{\pos(540,1290)}makes
+Dialogue: 0,0:00:07.60,0:00:07.92,Chu,,0,0,0,,{\pos(540,1290)}a bet
+Dialogue: 0,0:00:07.92,0:00:08.36,Chu,,0,0,0,,{\pos(540,1290)}with two
+Dialogue: 0,0:00:08.36,0:00:08.62,Chu,,0,0,0,,{\pos(540,1290)}street
+Dialogue: 0,0:00:08.62,0:00:09.00,Chu,,0,0,0,,{\pos(540,1290)}captains
+Dialogue: 0,0:00:09.50,0:00:10.00,Chu,,0,0,0,,{\pos(540,1290)}whoever has
+Dialogue: 0,0:00:10.00,0:00:10.54,Chu,,0,0,0,,{\pos(540,1290)}the cleanest
+Dialogue: 0,0:00:10.54,0:00:10.80,Chu,,0,0,0,,{\pos(540,1290)}street
+Dialogue: 0,0:00:10.80,0:00:11.28,Chu,,0,0,0,,{\pos(540,1290)}in thirty
+Dialogue: 0,0:00:11.28,0:00:11.66,Chu,,0,0,0,,{\pos(540,1290)}days
+Dialogue: 0,0:00:11.66,0:00:12.16,Chu,,0,0,0,,{\pos(540,1290)}gets
+Dialogue: 0,0:00:12.16,0:00:12.44,Chu,,0,0,0,,{\pos(540,1290)}next
+Dialogue: 0,0:00:12.44,0:00:12.88,Chu,,0,0,0,,{\pos(540,1290)}year's
+Dialogue: 0,0:00:12.88,0:00:13.56,Chu,,0,0,0,,{\pos(540,1290)}budget
+Dialogue: 0,0:00:13.56,0:00:13.88,Chu,,0,0,0,,{\pos(540,1290)}His rival
+Dialogue: 0,0:00:13.88,0:00:14.28,Chu,,0,0,0,,{\pos(540,1290)}does
+Dialogue: 0,0:00:14.28,0:00:14.68,Chu,,0,0,0,,{\pos(540,1290)}it properly
+Dialogue: 0,0:00:15.26,0:00:16.18,Chu,,0,0,0,,{\pos(540,1290)}Forty signs
+Dialogue: 0,0:00:16.18,0:00:16.30,Chu,,0,0,0,,{\pos(540,1290)}A
+Dialogue: 0,0:00:16.30,0:00:16.90,Chu,,0,0,0,,{\pos(540,1290)}five-hundred-dollar
+Dialogue: 0,0:00:16.90,0:00:17.74,Chu,,0,0,0,,{\pos(540,1290)}fine
+Dialogue: 0,0:00:17.74,0:00:18.28,Chu,,0,0,0,,{\pos(540,1290)}A camera
+Dialogue: 0,0:00:18.28,0:00:18.94,Chu,,0,0,0,,{\pos(540,1290)}on every
+Dialogue: 0,0:00:18.94,0:00:19.76,Chu,,0,0,0,,{\pos(540,1290)}lamppost
+Dialogue: 0,0:00:19.76,0:00:20.14,Chu,,0,0,0,,{\pos(540,1290)}Nobody
+Dialogue: 0,0:00:20.14,0:00:20.52,Chu,,0,0,0,,{\pos(540,1290)}will
+Dialogue: 0,0:00:20.52,0:00:21.28,Chu,,0,0,0,,{\pos(540,1290)}dare
+Dialogue: 0,0:00:21.28,0:00:22.08,Chu,,0,0,0,,{\pos(540,1290)}he says
+Dialogue: 0,0:00:22.08,0:00:22.38,Chu,,0,0,0,,{\pos(540,1290)}Our guy
+Dialogue: 0,0:00:22.38,0:00:23.00,Chu,,0,0,0,,{\pos(540,1290)}sweeps
+Dialogue: 0,0:00:23.00,0:00:23.66,Chu,,0,0,0,,{\pos(540,1290)}Every
+Dialogue: 0,0:00:23.66,0:00:24.16,Chu,,0,0,0,,{\pos(540,1290)}morning
+Dialogue: 0,0:00:24.16,0:00:24.64,Chu,,0,0,0,,{\pos(540,1290)}at six
+Dialogue: 0,0:00:25.18,0:00:25.64,Chu,,0,0,0,,{\pos(540,1290)}Then he
+Dialogue: 0,0:00:25.64,0:00:25.86,Chu,,0,0,0,,{\pos(540,1290)}plants
+Dialogue: 0,0:00:25.86,0:00:26.26,Chu,,0,0,0,,{\pos(540,1290)}flowers
+Dialogue: 0,0:00:26.26,0:00:26.60,Chu,,0,0,0,,{\pos(540,1290)}in the
+Dialogue: 0,0:00:26.60,0:00:27.18,Chu,,0,0,0,,{\pos(540,1290)}old planters
+Dialogue: 0,0:00:27.18,0:00:27.56,Chu,,0,0,0,,{\pos(540,1290)}and
+Dialogue: 0,0:00:27.56,0:00:28.00,Chu,,0,0,0,,{\pos(540,1290)}paints the
+Dialogue: 0,0:00:28.00,0:00:28.54,Chu,,0,0,0,,{\pos(540,1290)}bins yellow
+Dialogue: 0,0:00:28.54,0:00:29.00,Chu,,0,0,0,,{\pos(540,1290)}His
+Dialogue: 0,0:00:29.00,0:00:29.30,Chu,,0,0,0,,{\pos(540,1290)}rival
+Dialogue: 0,0:00:29.30,0:00:29.66,Chu,,0,0,0,,{\pos(540,1290)}shouts
+Dialogue: 0,0:00:29.66,0:00:30.02,Chu,,0,0,0,,{\pos(540,1290)}across
+Dialogue: 0,0:00:30.02,0:00:30.26,Chu,,0,0,0,,{\pos(540,1290)}the
+Dialogue: 0,0:00:30.26,0:00:30.82,Chu,,0,0,0,,{\pos(540,1290)}road
+Dialogue: 0,0:00:30.82,0:00:31.10,Chu,,0,0,0,,{\pos(540,1290)}you're a
+Dialogue: 0,0:00:31.10,0:00:31.82,Chu,,0,0,0,,{\pos(540,1290)}sweeper
+Dialogue: 0,0:00:31.82,0:00:32.02,Chu,,0,0,0,,{\pos(540,1290)}not a
+Dialogue: 0,0:00:32.02,0:00:32.32,Chu,,0,0,0,,{\pos(540,1290)}captain!
+Dialogue: 0,0:00:32.82,0:00:33.18,Chu,,0,0,0,,{\pos(540,1290)}The kids
+Dialogue: 0,0:00:33.18,0:00:33.46,Chu,,0,0,0,,{\pos(540,1290)}start
+Dialogue: 0,0:00:33.46,0:00:33.78,Chu,,0,0,0,,{\pos(540,1290)}calling
+Dialogue: 0,0:00:33.78,0:00:34.28,Chu,,0,0,0,,{\pos(540,1290)}him Broom
+Dialogue: 0,0:00:34.28,0:00:34.96,Chu,,0,0,0,,{\pos(540,1290)}Man
+Dialogue: 0,0:00:34.96,0:00:35.62,Chu,,0,0,0,,{\pos(540,1290)}Honestly?
+Dialogue: 0,0:00:35.62,0:00:35.98,Chu,,0,0,0,,{\pos(540,1290)}He doesn't
+Dialogue: 0,0:00:35.98,0:00:36.28,Chu,,0,0,0,,{\pos(540,1290)}even have
+Dialogue: 0,0:00:36.28,0:00:36.98,Chu,,0,0,0,,{\pos(540,1290)}a plan
+Dialogue: 0,0:00:36.98,0:00:37.20,Chu,,0,0,0,,{\pos(540,1290)}He just
+Dialogue: 0,0:00:37.20,0:00:37.50,Chu,,0,0,0,,{\pos(540,1290)}likes
+Dialogue: 0,0:00:37.50,0:00:37.88,Chu,,0,0,0,,{\pos(540,1290)}it clean
+Dialogue: 0,0:00:38.42,0:00:39.14,Chu,,0,0,0,,{\pos(540,1290)}Day ten
+Dialogue: 0,0:00:39.14,0:00:39.52,Chu,,0,0,0,,{\pos(540,1290)}a man
+Dialogue: 0,0:00:39.52,0:00:39.78,Chu,,0,0,0,,{\pos(540,1290)}drops
+Dialogue: 0,0:00:39.78,0:00:40.18,Chu,,0,0,0,,{\pos(540,1290)}a can
+Dialogue: 0,0:00:40.18,0:00:40.50,Chu,,0,0,0,,{\pos(540,1290)}on his
+Dialogue: 0,0:00:40.50,0:00:41.12,Chu,,0,0,0,,{\pos(540,1290)}street
+Dialogue: 0,0:00:41.12,0:00:41.30,Chu,,0,0,0,,{\pos(540,1290)}He looks
+Dialogue: 0,0:00:41.30,0:00:41.94,Chu,,0,0,0,,{\pos(540,1290)}around
+Dialogue: 0,0:00:41.94,0:00:42.22,Chu,,0,0,0,,{\pos(540,1290)}He picks
+Dialogue: 0,0:00:42.22,0:00:42.56,Chu,,0,0,0,,{\pos(540,1290)}it back
+Dialogue: 0,0:00:42.56,0:00:43.08,Chu,,0,0,0,,{\pos(540,1290)}up
+Dialogue: 0,0:00:43.08,0:00:43.52,Chu,,0,0,0,,{\pos(540,1290)}Across the
+Dialogue: 0,0:00:43.52,0:00:44.00,Chu,,0,0,0,,{\pos(540,1290)}road
+Dialogue: 0,0:00:44.00,0:00:44.20,Chu,,0,0,0,,{\pos(540,1290)}one
+Dialogue: 0,0:00:44.20,0:00:44.46,Chu,,0,0,0,,{\pos(540,1290)}bag
+Dialogue: 0,0:00:44.46,0:00:44.84,Chu,,0,0,0,,{\pos(540,1290)}of rubbish
+Dialogue: 0,0:00:44.84,0:00:45.24,Chu,,0,0,0,,{\pos(540,1290)}sits
+Dialogue: 0,0:00:45.24,0:00:45.46,Chu,,0,0,0,,{\pos(540,1290)}under
+Dialogue: 0,0:00:45.46,0:00:45.86,Chu,,0,0,0,,{\pos(540,1290)}a sign
+Dialogue: 0,0:00:45.86,0:00:46.28,Chu,,0,0,0,,{\pos(540,1290)}that says
+Dialogue: 0,0:00:46.28,0:00:47.64,Chu,,0,0,0,,{\pos(540,1290)}No Littering
+Dialogue: 0,0:00:47.64,0:00:48.32,Chu,,0,0,0,,{\pos(540,1290)}By morning
+Dialogue: 0,0:00:48.32,0:00:48.82,Chu,,0,0,0,,{\pos(540,1290)}it has
+Dialogue: 0,0:00:48.82,0:00:49.08,Chu,,0,0,0,,{\pos(540,1290)}friends
+Dialogue: 0,0:00:49.68,0:00:50.04,Chu,,0,0,0,,{\pos(540,1290)}You see
+Dialogue: 0,0:00:50.04,0:00:50.26,Chu,,0,0,0,,{\pos(540,1290)}people
+Dialogue: 0,0:00:50.26,0:00:50.62,Chu,,0,0,0,,{\pos(540,1290)}don't
+Dialogue: 0,0:00:50.62,0:00:51.08,Chu,,0,0,0,,{\pos(540,1290)}read signs
+Dialogue: 0,0:00:51.68,0:00:51.94,Chu,,0,0,0,,{\pos(540,1290)}They read
+Dialogue: 0,0:00:51.94,0:00:52.18,Chu,,0,0,0,,{\pos(540,1290)}the
+Dialogue: 0,0:00:52.18,0:00:52.90,Chu,,0,0,0,,{\pos(540,1290)}street
+Dialogue: 0,0:00:52.90,0:00:53.16,Chu,,0,0,0,,{\pos(540,1290)}A clean
+Dialogue: 0,0:00:53.16,0:00:53.58,Chu,,0,0,0,,{\pos(540,1290)}street
+Dialogue: 0,0:00:53.58,0:00:53.82,Chu,,0,0,0,,{\pos(540,1290)}whispers
+Dialogue: 0,0:00:54.32,0:00:54.66,Chu,,0,0,0,,{\pos(540,1290)}nobody
+Dialogue: 0,0:00:54.66,0:00:54.98,Chu,,0,0,0,,{\pos(540,1290)}does
+Dialogue: 0,0:00:54.98,0:00:55.26,Chu,,0,0,0,,{\pos(540,1290)}that
+Dialogue: 0,0:00:55.26,0:00:55.88,Chu,,0,0,0,,{\pos(540,1290)}here
+Dialogue: 0,0:00:55.88,0:00:56.18,Chu,,0,0,0,,{\pos(540,1290)}A dirty
+Dialogue: 0,0:00:56.18,0:00:56.48,Chu,,0,0,0,,{\pos(540,1290)}one
+Dialogue: 0,0:00:56.48,0:00:57.12,Chu,,0,0,0,,{\pos(540,1290)}shouts
+Dialogue: 0,0:00:57.12,0:00:57.54,Chu,,0,0,0,,{\pos(540,1290)}everybody
+Dialogue: 0,0:00:57.54,0:00:58.46,Chu,,0,0,0,,{\pos(540,1290)}does
+Dialogue: 0,0:00:58.46,0:00:58.76,Chu,,0,0,0,,{\pos(540,1290)}Day
+Dialogue: 0,0:00:58.76,0:00:59.52,Chu,,0,0,0,,{\pos(540,1290)}thirty
+Dialogue: 0,0:00:59.52,0:00:59.82,Chu,,0,0,0,,{\pos(540,1290)}the mayor
+Dialogue: 0,0:00:59.82,0:01:00.14,Chu,,0,0,0,,{\pos(540,1290)}walks
+Dialogue: 0,0:01:00.14,0:01:00.36,Chu,,0,0,0,,{\pos(540,1290)}his
+Dialogue: 0,0:01:00.36,0:01:00.62,Chu,,0,0,0,,{\pos(540,1290)}street
+Dialogue: 0,0:01:00.62,0:01:00.88,Chu,,0,0,0,,{\pos(540,1290)}and
+Dialogue: 0,0:01:00.88,0:01:01.26,Chu,,0,0,0,,{\pos(540,1290)}can't
+Dialogue: 0,0:01:01.26,0:01:01.66,Chu,,0,0,0,,{\pos(540,1290)}find a
+Dialogue: 0,0:01:01.66,0:01:01.96,Chu,,0,0,0,,{\pos(540,1290)}single
+Dialogue: 0,0:01:01.96,0:01:02.36,Chu,,0,0,0,,{\pos(540,1290)}wrapper
+Dialogue: 0,0:01:02.86,0:01:03.52,Chu,,0,0,0,,{\pos(540,1290)}Next door
+Dialogue: 0,0:01:03.52,0:01:03.86,Chu,,0,0,0,,{\pos(540,1290)}she finds
+Dialogue: 0,0:01:03.86,0:01:04.06,Chu,,0,0,0,,{\pos(540,1290)}the
+Dialogue: 0,0:01:04.06,0:01:04.28,Chu,,0,0,0,,{\pos(540,1290)}rival
+Dialogue: 0,0:01:04.80,0:01:05.18,Chu,,0,0,0,,{\pos(540,1290)}waist deep
+Dialogue: 0,0:01:05.18,0:01:05.56,Chu,,0,0,0,,{\pos(540,1290)}in bags
+Dialogue: 0,0:01:06.08,0:01:06.34,Chu,,0,0,0,,{\pos(540,1290)}holding
+Dialogue: 0,0:01:06.34,0:01:06.66,Chu,,0,0,0,,{\pos(540,1290)}sign
+Dialogue: 0,0:01:06.66,0:01:07.00,Chu,,0,0,0,,{\pos(540,1290)}number
+Dialogue: 0,0:01:07.00,0:01:07.54,Chu,,0,0,0,,{\pos(540,1290)}forty-one
