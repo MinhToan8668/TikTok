@@ -75,3 +75,6 @@ Thư mục `~/Downloads/TwistRender` trên Mac là bản clone thưa (sparse) c�
 3. `python3 tai-mo-hinh.py <tên>...` tải mô hình Poly Haven nếu thiếu.
 4. Render: `TMXK_GPU=METAL BLENDER=/Applications/Blender.app/Contents/MacOS/Blender RA=framesNN BUOC=1 bash blender/renderNN.sh`.
    `blender/tuongthich.py` lo khác biệt Blender 4.x/5.x (compositor, bầu trời) và chọn GPU.
+5. Âm thanh trên Mac: chép file mp3 ElevenLabs vào `work/elNN.mp3`, `CHI_GIONG=1 python3 giong-ngoai.py NN work/elNN.mp3 <nhanh> <nghi>`
+   đúng tham số đã dùng ở máy cloud (phim 11: `1.2 0.3`, ra 68,0 s), rồi `python3 amNN.py`. Lệnh chạy nền trên Mac bị dừng sau
+   30 phút: chạy lại `renderNN.sh` với các cảnh còn lại (khung đã có được bỏ qua).
