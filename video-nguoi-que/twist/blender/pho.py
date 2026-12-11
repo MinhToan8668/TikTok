@@ -167,10 +167,12 @@ dat('painted_wooden_bench', 11, 5.6, rz=math.pi); dat('potted_plant_02', -1.6, 6
 def bien(x, y, rz=None):
     if rz is None: rz = 0 if y > 0 else math.pi
     hop(0.07, 0.07, 2.3, (x, y, 1.33), mat('cot', '#8a8f98', 0.4))
-    hop(0.9, 0.05, 0.6, (x, y, 2.48), mat('bien', '#f4f1e8', 0.6, 0.04), rot=(0, 0, rz))
-    s_ = 1 if y > 0 else -1
-    bpy.ops.object.text_add(location=(x - 0.38 * s_, y - 0.03 * s_, 2.56), rotation=(math.pi / 2, 0, rz)); t = bpy.context.object; t.data.body = 'NO\nLITTERING'
-    t.data.size = 0.16; t.data.align_x = 'LEFT'; t.data.space_line = 0.95; t.data.extrude = 0.004; t.data.materials.append(mat('chu_do', '#c0353a', 0.5, 0.0)); [c.objects.unlink(t) for c in t.users_collection]; KM.objects.link(t)
+    bang = hop(0.9, 0.05, 0.6, (x, y, 2.48), mat('bien', '#f4f1e8', 0.6, 0.04), rot=(0, 0, rz))
+    # chữ gắn làm con của tấm biển: luôn nằm giữa mặt biển và đi cùng biển (mặt trước là -y cục bộ, quay ra đường)
+    bpy.ops.object.text_add(location=(0, 0, 0)); t = bpy.context.object; t.data.body = 'NO\nLITTERING'
+    t.data.size = 0.14; t.data.align_x = 'CENTER'; t.data.align_y = 'CENTER'; t.data.space_line = 0.95; t.data.extrude = 0.004
+    t.data.materials.append(mat('chu_do', '#c0353a', 0.5, 0.0)); [c.objects.unlink(t) for c in t.users_collection]; KM.objects.link(t)
+    t.parent = bang; t.location = (0, -0.031, 0); t.rotation_euler = (math.pi / 2, 0, 0)
 for x in range(-12, 22, 3): bien(x + R.uniform(-0.6, 0.6), -4.25 + R.uniform(-0.15, 0.15))   # sát mép vỉa hè, không đụng mái hiên
 for x in range(-40, 41, 12): dat('security_camera_01', x + 0.12, -3.85, rz=math.pi / 2, k=1.6, dz=3.1)   # gắn trên cột đèn
 RAC = [('trashbag', 1.0), ('trashbag', 1.0), ('trashbag', 1.0), ('cardboard_box_01', 1.0), ('plastic_bottle_gallon', 1.0), ('can_rusted', 1.0)]
