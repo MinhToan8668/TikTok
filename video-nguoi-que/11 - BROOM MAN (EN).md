@@ -37,3 +37,25 @@ Next door, she finds the rival, waist-deep in bags, holding sign number forty-on
 - Dựng bằng Blender (blender/pho.py): phố hai bên nhà phố, mô hình CC0 Poly Haven (mo-hinh/), nhân vật là ảnh cắt (work/the11).
 - Ánh sáng: sáng sớm (quét phố) → trưa (rừng biển cấm) → hoàng hôn (túi rác rủ bạn) → trưa ngày 30 (kết).
 - Cú trả giá nhìn thấy được: một bên phố sạch có hoa, bên kia ngập rác dưới hàng biển cấm.
+
+## Gói đăng bài
+
+File: `twist/out/broom-man-nhap4.mp4` (trên Mac, 68.6 s).
+
+**Tiêu đề YouTube Shorts (chọn 1):**
+1. He Removed Every "No Littering" Sign… and Won
+2. 40 Signs vs 1 Broom: Who Kept the Street Clean?
+3. Why Trash Attracts More Trash
+
+**Mô tả:**
+Two street captains. Thirty days. One used forty signs, fines and cameras. The other just picked up a broom.
+Based on a real 1990 study by Cialdini, Reno and Kallgren: people litter far more in places that are already dirty. People don't read signs. They read the street.
+#shorts #psychology #storytime #animation #brokenwindows #littering #twisteverything
+
+**Bình luận ghim:**
+Would you drop a can on a perfectly clean street? Be honest 👇
+
+**Chữ trên ảnh bìa:** 40 SIGNS vs 1 BROOM
+
+**TikTok / Reels:**
+He took down every "No Littering" sign… and his street got cleaner 🧹 Real psychology study from 1990. #psychology #storytime #animation #fyp #learnontiktok
