@@ -1,0 +1,150 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Chu,Inter ExtraBold,96,&H00FFFFFF,&H00FFFFFF,&H00141018,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:01.16,Chu,,0,0,0,,{\pos(540,1290)}In 1911
+Dialogue: 0,0:00:01.16,0:00:01.56,Chu,,0,0,0,,{\pos(540,1290)}a man
+Dialogue: 0,0:00:01.56,0:00:01.80,Chu,,0,0,0,,{\pos(540,1290)}walked
+Dialogue: 0,0:00:01.80,0:00:02.08,Chu,,0,0,0,,{\pos(540,1290)}out of
+Dialogue: 0,0:00:02.08,0:00:02.50,Chu,,0,0,0,,{\pos(540,1290)}the Louvre
+Dialogue: 0,0:00:02.50,0:00:02.72,Chu,,0,0,0,,{\pos(540,1290)}with the
+Dialogue: 0,0:00:02.72,0:00:03.06,Chu,,0,0,0,,{\pos(540,1290)}Mona
+Dialogue: 0,0:00:03.06,0:00:03.28,Chu,,0,0,0,,{\pos(540,1290)}Lisa
+Dialogue: 0,0:00:03.28,0:00:03.68,Chu,,0,0,0,,{\pos(540,1290)}under
+Dialogue: 0,0:00:03.68,0:00:03.90,Chu,,0,0,0,,{\pos(540,1290)}his
+Dialogue: 0,0:00:03.90,0:00:04.14,Chu,,0,0,0,,{\pos(540,1290)}shirt
+Dialogue: 0,0:00:04.62,0:00:05.00,Chu,,0,0,0,,{\pos(540,1290)}And that
+Dialogue: 0,0:00:05.00,0:00:05.32,Chu,,0,0,0,,{\pos(540,1290)}made
+Dialogue: 0,0:00:05.32,0:00:05.78,Chu,,0,0,0,,{\pos(540,1290)}her famous
+Dialogue: 0,0:00:06.36,0:00:06.70,Chu,,0,0,0,,{\pos(540,1290)}You see
+Dialogue: 0,0:00:06.70,0:00:07.42,Chu,,0,0,0,,{\pos(540,1290)}back then
+Dialogue: 0,0:00:07.42,0:00:07.68,Chu,,0,0,0,,{\pos(540,1290)}she was
+Dialogue: 0,0:00:07.68,0:00:07.90,Chu,,0,0,0,,{\pos(540,1290)}just
+Dialogue: 0,0:00:07.90,0:00:08.24,Chu,,0,0,0,,{\pos(540,1290)}a small
+Dialogue: 0,0:00:08.24,0:00:08.68,Chu,,0,0,0,,{\pos(540,1290)}painting
+Dialogue: 0,0:00:08.68,0:00:08.96,Chu,,0,0,0,,{\pos(540,1290)}in a
+Dialogue: 0,0:00:08.96,0:00:09.36,Chu,,0,0,0,,{\pos(540,1290)}big room
+Dialogue: 0,0:00:09.82,0:00:10.22,Chu,,0,0,0,,{\pos(540,1290)}Most people
+Dialogue: 0,0:00:10.22,0:00:10.56,Chu,,0,0,0,,{\pos(540,1290)}had never
+Dialogue: 0,0:00:10.56,0:00:10.90,Chu,,0,0,0,,{\pos(540,1290)}heard of
+Dialogue: 0,0:00:10.90,0:00:11.30,Chu,,0,0,0,,{\pos(540,1290)}her
+Dialogue: 0,0:00:11.30,0:00:12.02,Chu,,0,0,0,,{\pos(540,1290)}On a Monday
+Dialogue: 0,0:00:12.02,0:00:12.24,Chu,,0,0,0,,{\pos(540,1290)}when the
+Dialogue: 0,0:00:12.24,0:00:12.74,Chu,,0,0,0,,{\pos(540,1290)}museum was
+Dialogue: 0,0:00:12.74,0:00:13.40,Chu,,0,0,0,,{\pos(540,1290)}closed
+Dialogue: 0,0:00:13.40,0:00:14.10,Chu,,0,0,0,,{\pos(540,1290)}a handyman
+Dialogue: 0,0:00:14.10,0:00:14.34,Chu,,0,0,0,,{\pos(540,1290)}in a
+Dialogue: 0,0:00:14.34,0:00:14.80,Chu,,0,0,0,,{\pos(540,1290)}white work
+Dialogue: 0,0:00:14.80,0:00:15.04,Chu,,0,0,0,,{\pos(540,1290)}coat
+Dialogue: 0,0:00:15.04,0:00:15.36,Chu,,0,0,0,,{\pos(540,1290)}lifted
+Dialogue: 0,0:00:15.36,0:00:15.64,Chu,,0,0,0,,{\pos(540,1290)}her
+Dialogue: 0,0:00:15.64,0:00:15.92,Chu,,0,0,0,,{\pos(540,1290)}off the
+Dialogue: 0,0:00:15.92,0:00:16.42,Chu,,0,0,0,,{\pos(540,1290)}wall
+Dialogue: 0,0:00:16.42,0:00:16.68,Chu,,0,0,0,,{\pos(540,1290)}slipped
+Dialogue: 0,0:00:16.68,0:00:17.00,Chu,,0,0,0,,{\pos(540,1290)}her under
+Dialogue: 0,0:00:17.00,0:00:17.64,Chu,,0,0,0,,{\pos(540,1290)}his coat
+Dialogue: 0,0:00:17.64,0:00:17.88,Chu,,0,0,0,,{\pos(540,1290)}and
+Dialogue: 0,0:00:17.88,0:00:18.34,Chu,,0,0,0,,{\pos(540,1290)}walked out
+Dialogue: 0,0:00:18.34,0:00:18.68,Chu,,0,0,0,,{\pos(540,1290)}the front
+Dialogue: 0,0:00:18.68,0:00:19.34,Chu,,0,0,0,,{\pos(540,1290)}door
+Dialogue: 0,0:00:19.34,0:00:19.56,Chu,,0,0,0,,{\pos(540,1290)}The next
+Dialogue: 0,0:00:19.56,0:00:20.08,Chu,,0,0,0,,{\pos(540,1290)}day
+Dialogue: 0,0:00:20.08,0:00:20.50,Chu,,0,0,0,,{\pos(540,1290)}a painter
+Dialogue: 0,0:00:20.50,0:00:20.78,Chu,,0,0,0,,{\pos(540,1290)}came
+Dialogue: 0,0:00:20.78,0:00:21.16,Chu,,0,0,0,,{\pos(540,1290)}to copy
+Dialogue: 0,0:00:21.16,0:00:21.68,Chu,,0,0,0,,{\pos(540,1290)}her
+Dialogue: 0,0:00:21.68,0:00:21.94,Chu,,0,0,0,,{\pos(540,1290)}He found
+Dialogue: 0,0:00:21.94,0:00:22.28,Chu,,0,0,0,,{\pos(540,1290)}four
+Dialogue: 0,0:00:22.28,0:00:22.60,Chu,,0,0,0,,{\pos(540,1290)}iron
+Dialogue: 0,0:00:22.60,0:00:22.88,Chu,,0,0,0,,{\pos(540,1290)}hooks
+Dialogue: 0,0:00:22.88,0:00:23.44,Chu,,0,0,0,,{\pos(540,1290)}and
+Dialogue: 0,0:00:23.44,0:00:23.84,Chu,,0,0,0,,{\pos(540,1290)}an empty
+Dialogue: 0,0:00:23.84,0:00:24.50,Chu,,0,0,0,,{\pos(540,1290)}wall
+Dialogue: 0,0:00:24.50,0:00:24.76,Chu,,0,0,0,,{\pos(540,1290)}The guard
+Dialogue: 0,0:00:24.76,0:00:24.98,Chu,,0,0,0,,{\pos(540,1290)}shrugged
+Dialogue: 0,0:00:25.52,0:00:25.68,Chu,,0,0,0,,{\pos(540,1290)}she's
+Dialogue: 0,0:00:25.68,0:00:25.96,Chu,,0,0,0,,{\pos(540,1290)}probably
+Dialogue: 0,0:00:25.96,0:00:26.22,Chu,,0,0,0,,{\pos(540,1290)}getting
+Dialogue: 0,0:00:26.22,0:00:26.56,Chu,,0,0,0,,{\pos(540,1290)}her photo
+Dialogue: 0,0:00:26.56,0:00:27.24,Chu,,0,0,0,,{\pos(540,1290)}taken
+Dialogue: 0,0:00:27.24,0:00:27.88,Chu,,0,0,0,,{\pos(540,1290)}She wasn't
+Dialogue: 0,0:00:27.88,0:00:28.20,Chu,,0,0,0,,{\pos(540,1290)}The
+Dialogue: 0,0:00:28.20,0:00:28.42,Chu,,0,0,0,,{\pos(540,1290)}museum
+Dialogue: 0,0:00:28.42,0:00:28.88,Chu,,0,0,0,,{\pos(540,1290)}closed
+Dialogue: 0,0:00:28.88,0:00:29.24,Chu,,0,0,0,,{\pos(540,1290)}for
+Dialogue: 0,0:00:29.24,0:00:29.96,Chu,,0,0,0,,{\pos(540,1290)}a week
+Dialogue: 0,0:00:29.96,0:00:30.16,Chu,,0,0,0,,{\pos(540,1290)}When it
+Dialogue: 0,0:00:30.16,0:00:30.84,Chu,,0,0,0,,{\pos(540,1290)}opened again
+Dialogue: 0,0:00:30.84,0:00:31.34,Chu,,0,0,0,,{\pos(540,1290)}people lined
+Dialogue: 0,0:00:31.34,0:00:31.80,Chu,,0,0,0,,{\pos(540,1290)}up around
+Dialogue: 0,0:00:31.80,0:00:32.26,Chu,,0,0,0,,{\pos(540,1290)}the block
+Dialogue: 0,0:00:32.26,0:00:32.80,Chu,,0,0,0,,{\pos(540,1290)}to stare
+Dialogue: 0,0:00:32.80,0:00:33.04,Chu,,0,0,0,,{\pos(540,1290)}at the
+Dialogue: 0,0:00:33.04,0:00:33.24,Chu,,0,0,0,,{\pos(540,1290)}empty
+Dialogue: 0,0:00:33.24,0:00:33.54,Chu,,0,0,0,,{\pos(540,1290)}wall
+Dialogue: 0,0:00:34.10,0:00:34.58,Chu,,0,0,0,,{\pos(540,1290)}More
+Dialogue: 0,0:00:34.58,0:00:34.86,Chu,,0,0,0,,{\pos(540,1290)}people
+Dialogue: 0,0:00:34.86,0:00:35.08,Chu,,0,0,0,,{\pos(540,1290)}came
+Dialogue: 0,0:00:35.08,0:00:35.42,Chu,,0,0,0,,{\pos(540,1290)}to see
+Dialogue: 0,0:00:35.42,0:00:35.68,Chu,,0,0,0,,{\pos(540,1290)}nothing
+Dialogue: 0,0:00:35.68,0:00:36.08,Chu,,0,0,0,,{\pos(540,1290)}than
+Dialogue: 0,0:00:36.08,0:00:36.44,Chu,,0,0,0,,{\pos(540,1290)}ever
+Dialogue: 0,0:00:36.44,0:00:36.64,Chu,,0,0,0,,{\pos(540,1290)}came
+Dialogue: 0,0:00:36.64,0:00:36.96,Chu,,0,0,0,,{\pos(540,1290)}to see
+Dialogue: 0,0:00:36.96,0:00:37.56,Chu,,0,0,0,,{\pos(540,1290)}her
+Dialogue: 0,0:00:37.56,0:00:37.90,Chu,,0,0,0,,{\pos(540,1290)}Her face
+Dialogue: 0,0:00:37.90,0:00:38.10,Chu,,0,0,0,,{\pos(540,1290)}went
+Dialogue: 0,0:00:38.10,0:00:38.32,Chu,,0,0,0,,{\pos(540,1290)}on the
+Dialogue: 0,0:00:38.32,0:00:38.54,Chu,,0,0,0,,{\pos(540,1290)}front
+Dialogue: 0,0:00:38.54,0:00:38.78,Chu,,0,0,0,,{\pos(540,1290)}page
+Dialogue: 0,0:00:38.78,0:00:39.34,Chu,,0,0,0,,{\pos(540,1290)}of every
+Dialogue: 0,0:00:39.34,0:00:40.14,Chu,,0,0,0,,{\pos(540,1290)}newspaper
+Dialogue: 0,0:00:40.14,0:00:40.36,Chu,,0,0,0,,{\pos(540,1290)}Police
+Dialogue: 0,0:00:40.36,0:00:40.80,Chu,,0,0,0,,{\pos(540,1290)}questioned
+Dialogue: 0,0:00:40.80,0:00:41.18,Chu,,0,0,0,,{\pos(540,1290)}a poet
+Dialogue: 0,0:00:41.66,0:00:42.00,Chu,,0,0,0,,{\pos(540,1290)}Then a
+Dialogue: 0,0:00:42.00,0:00:42.48,Chu,,0,0,0,,{\pos(540,1290)}young painter
+Dialogue: 0,0:00:42.48,0:00:42.84,Chu,,0,0,0,,{\pos(540,1290)}named
+Dialogue: 0,0:00:42.84,0:00:43.72,Chu,,0,0,0,,{\pos(540,1290)}Picasso
+Dialogue: 0,0:00:43.72,0:00:44.36,Chu,,0,0,0,,{\pos(540,1290)}Meanwhile
+Dialogue: 0,0:00:44.36,0:00:44.68,Chu,,0,0,0,,{\pos(540,1290)}she was
+Dialogue: 0,0:00:44.68,0:00:45.04,Chu,,0,0,0,,{\pos(540,1290)}in a wooden
+Dialogue: 0,0:00:45.04,0:00:45.42,Chu,,0,0,0,,{\pos(540,1290)}trunk
+Dialogue: 0,0:00:45.42,0:00:45.82,Chu,,0,0,0,,{\pos(540,1290)}under
+Dialogue: 0,0:00:45.82,0:00:46.24,Chu,,0,0,0,,{\pos(540,1290)}a bed
+Dialogue: 0,0:00:46.24,0:00:46.70,Chu,,0,0,0,,{\pos(540,1290)}in a
+Dialogue: 0,0:00:46.70,0:00:46.94,Chu,,0,0,0,,{\pos(540,1290)}tiny
+Dialogue: 0,0:00:46.94,0:00:47.38,Chu,,0,0,0,,{\pos(540,1290)}Paris
+Dialogue: 0,0:00:47.38,0:00:48.08,Chu,,0,0,0,,{\pos(540,1290)}room
+Dialogue: 0,0:00:48.08,0:00:48.36,Chu,,0,0,0,,{\pos(540,1290)}Police
+Dialogue: 0,0:00:48.36,0:00:48.78,Chu,,0,0,0,,{\pos(540,1290)}knocked on
+Dialogue: 0,0:00:48.78,0:00:49.22,Chu,,0,0,0,,{\pos(540,1290)}that door
+Dialogue: 0,0:00:49.22,0:00:49.94,Chu,,0,0,0,,{\pos(540,1290)}too
+Dialogue: 0,0:00:49.94,0:00:50.22,Chu,,0,0,0,,{\pos(540,1290)}And left
+Dialogue: 0,0:00:50.76,0:00:50.98,Chu,,0,0,0,,{\pos(540,1290)}Two years
+Dialogue: 0,0:00:50.98,0:00:51.54,Chu,,0,0,0,,{\pos(540,1290)}later
+Dialogue: 0,0:00:51.54,0:00:51.76,Chu,,0,0,0,,{\pos(540,1290)}he tried
+Dialogue: 0,0:00:51.76,0:00:52.14,Chu,,0,0,0,,{\pos(540,1290)}to sell
+Dialogue: 0,0:00:52.14,0:00:52.42,Chu,,0,0,0,,{\pos(540,1290)}her in
+Dialogue: 0,0:00:52.42,0:00:52.64,Chu,,0,0,0,,{\pos(540,1290)}Florence
+Dialogue: 0,0:00:53.14,0:00:53.42,Chu,,0,0,0,,{\pos(540,1290)}He got
+Dialogue: 0,0:00:53.42,0:00:53.66,Chu,,0,0,0,,{\pos(540,1290)}caught
+Dialogue: 0,0:00:53.66,0:00:54.04,Chu,,0,0,0,,{\pos(540,1290)}in a
+Dialogue: 0,0:00:54.04,0:00:54.62,Chu,,0,0,0,,{\pos(540,1290)}day
+Dialogue: 0,0:00:54.62,0:00:55.06,Chu,,0,0,0,,{\pos(540,1290)}He didn't
+Dialogue: 0,0:00:55.06,0:00:55.30,Chu,,0,0,0,,{\pos(540,1290)}steal
+Dialogue: 0,0:00:55.30,0:00:55.58,Chu,,0,0,0,,{\pos(540,1290)}the
+Dialogue: 0,0:00:55.58,0:00:56.04,Chu,,0,0,0,,{\pos(540,1290)}most famous
+Dialogue: 0,0:00:56.04,0:00:56.36,Chu,,0,0,0,,{\pos(540,1290)}painting
+Dialogue: 0,0:00:56.36,0:00:56.64,Chu,,0,0,0,,{\pos(540,1290)}in the
+Dialogue: 0,0:00:56.64,0:00:56.84,Chu,,0,0,0,,{\pos(540,1290)}world
+Dialogue: 0,0:00:56.84,0:00:57.58,Chu,,0,0,0,,{\pos(540,1290)}He made
+Dialogue: 0,0:00:57.58,0:00:57.80,Chu,,0,0,0,,{\pos(540,1290)}it
