@@ -181,12 +181,39 @@ export class Pen {
             g.fillStyle = fill;
             g.fill();
         }
-        if (w) {
-            g.lineWidth = w;
-            g.strokeStyle = INK;
-            g.lineJoin = "round";
-            g.stroke();
+        if (w) this.rib(pts, 0, w, true);
+    }
+    /** Nét mực vẽ tay: dải tô kín bề rộng thay đổi (base + vari * hệ số). Dày ở phía bóng (dưới phải), mảnh phía sáng,
+     *  thuôn ở hai đầu nét hở, rung nhẹ tự nhiên (nhiễu theo toạ độ nên không nhấp nháy giữa các khung). */
+    rib(pts, base, vari, closed = false, col = INK) {
+        const g = this.g, P = pts.map(([x, y]) => this.P(x, y)), n = P.length;
+        if (n < 2) return;
+        const Q = [], segs = closed ? n : n - 1;
+        for (let i = 0; i < segs; i++) {
+            const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 3));
+            for (let j = 0; j < k; j++) Q.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]);
         }
+        if (!closed) Q.push(P[n - 1]);
+        const m = Q.length; if (m < 2) return;
+        const S = [0]; for (let i = 1; i < m; i++) S.push(S[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]));
+        const tot = S[m - 1] || 1, W = base + vari;
+        let area = 0; if (closed) for (let i = 0; i < m; i++) { const a = Q[i], b = Q[(i + 1) % m]; area += a[0] * b[1] - b[0] * a[1]; }
+        const sg = area > 0 ? -1 : 1, out = [], inn = [];
+        for (let i = 0; i < m; i++) {
+            const a = Q[closed ? (i - 1 + m) % m : Math.max(0, i - 1)], b = Q[closed ? (i + 1) % m : Math.min(m - 1, i + 1)];
+            let nx = b[1] - a[1], ny = a[0] - b[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+            const d = (nx * 0.6 + ny * 0.8) * (closed ? sg : 1);          // hướng bóng: dưới, lệch phải (y canvas hướng xuống)
+            const f = closed ? 1 + 0.75 * d : 1 + 0.45 * Math.abs(d) - 0.15;
+            let tp = 1;
+            if (!closed) { const e = Math.min(S[i], tot - S[i]) / Math.max(2, Math.min(tot * 0.4, 3.5 * W)); tp = 0.18 + 0.82 * Math.sin(Math.min(1, e) * Math.PI / 2); }
+            const nz = 1 + 0.13 * Math.sin(Q[i][0] * 0.031 + Q[i][1] * 0.047) + 0.07 * Math.sin(S[i] * 0.09 + Q[i][1] * 0.013);
+            const hw = 0.5 * (base + vari * Math.max(0.15, f * tp * nz));
+            out.push([Q[i][0] + nx * hw, Q[i][1] + ny * hw]); inn.push([Q[i][0] - nx * hw, Q[i][1] - ny * hw]);
+        }
+        g.beginPath();
+        const tr = (r) => r.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+        if (closed) { tr(out); g.closePath(); tr(inn.reverse()); g.closePath(); g.fillStyle = col; g.fill("evenodd"); }
+        else { tr(out); tr(inn.reverse()); g.closePath(); g.fillStyle = col; g.fill("nonzero"); }
     }
     ell(cx, cy, rx, ry, fill, ol, a0 = 0, a1 = 360, rot = 0) {
         this.poly(ellPts(cx, cy, rx, ry, a0, a1, rot), fill, ol);
@@ -195,12 +222,7 @@ export class Pen {
         const g = this.g;
         g.lineCap = "round";
         g.lineJoin = "round";
-        if (ink) {
-            this.path(pts, false);
-            g.strokeStyle = INK;
-            g.lineWidth = w + 2 * this.ol * 0.9 * this.lw;
-            g.stroke();
-        }
+        if (ink) this.rib(pts, w, 2 * this.ol * 0.9 * this.lw, false);
         this.path(pts, false);
         g.strokeStyle = fill;
         g.lineWidth = w;
@@ -210,9 +232,10 @@ export class Pen {
         const g = this.g;
         g.lineCap = "round";
         g.lineJoin = "round";
+        if (fill === INK) { this.rib(pts, 0, w * this.lw, false); return; }
         this.path(pts, false);
         g.strokeStyle = fill;
-        g.lineWidth = fill === INK ? w * this.lw : w;
+        g.lineWidth = w;
         g.stroke();
     }
     arc(cx, cy, rx, ry, a0, a1, w, fill = INK) {
@@ -289,7 +312,8 @@ export class Pen {
             const l = Math.hypot(nx, ny) || 1;
             nx /= l;
             ny /= l;
-            const h = 0.5 * w0 * (1 + k * Math.cos(Math.atan2(q[1] - cy, q[0] - cx) - thick));
+            const nz = 1 + 0.12 * Math.sin(q[0] * 0.031 + q[1] * 0.047) + 0.06 * Math.sin(i * 0.37);   // rung tay nhẹ
+            const h = 0.5 * w0 * Math.max(0.22, (1 + Math.max(k, 0.8) * Math.cos(Math.atan2(q[1] - cy, q[0] - cx) - thick)) * nz);
             out.push([
                 q[0] + nx * h,
                 q[1] + ny * h
@@ -318,10 +342,7 @@ export class Pen {
         const g = this.g;
         g.lineCap = cap;
         g.lineJoin = "round";
-        this.path(pts, false);
-        g.strokeStyle = INK;
-        g.lineWidth = w + 2 * rim * this.lw;
-        g.stroke();
+        if (rim) this.rib(pts, w, 2 * rim * this.lw, false);
         this.path(pts, false);
         g.strokeStyle = fill;
         g.lineWidth = w;

@@ -39,9 +39,9 @@ EXPR_A = ['neutral', 'smile', 'grin', 'happy']
 DAM = ['ba1', 'ba2', 'ong1', 'ong2', 'mae', 'lord', 'lily', 'nina', 'owner', 'bill', 'jan', 'farmer', 'leo', 'sam', 'mia', 'ruby']
 for i, w in enumerate(DAM):
     f = 1 if i % 2 else -1
-    THE[f'dam_{w}_a'] = (w, {'expr': EXPR_A[i % 4], 'L': ['hang', 'hip', 'cross'][i % 3], 'R': ['hang', 'out', 'cross', 'hip'][i % 4], 'facing': f, 'look': 0.3 * f, 'seed': 3 + i % 4, 'lw': 0.75})
-    THE[f'dam_{w}_b'] = (w, {'expr': ['dazed', 'shock', 'squint'][i % 3], 'L': ['hang', 'cheek', 'cross'][i % 3], 'R': 'hang', 'facing': -f, 'look': -0.2 * f, 'seed': 3 + i % 4, 'lw': 0.75})
-    THE[f'dam_{w}_lung'] = (w, {'expr': 'neutral', 'back': True, 'seed': 3 + i % 4, 'lw': 0.75})
+    THE[f'dam_{w}_a'] = (w, {'expr': EXPR_A[i % 4], 'L': ['hang', 'hip', 'cross'][i % 3], 'R': ['hang', 'out', 'cross', 'hip'][i % 4], 'facing': f, 'look': 0.3 * f, 'seed': 3 + i % 4, 'lw': 0.55})
+    THE[f'dam_{w}_b'] = (w, {'expr': ['dazed', 'shock', 'squint'][i % 3], 'L': ['hang', 'cheek', 'cross'][i % 3], 'R': 'hang', 'facing': -f, 'look': -0.2 * f, 'seed': 3 + i % 4, 'lw': 0.55})
+    THE[f'dam_{w}_lung'] = (w, {'expr': 'neutral', 'back': True, 'seed': 3 + i % 4, 'lw': 0.55})
 os.makedirs('work/the13', exist_ok=True)
 json.dump([{'ten': k, 'who': w, 'o': o} for k, (w, o) in THE.items()], open('work/the13.json', 'w'))
 if __name__ == '__main__':
@@ -72,6 +72,8 @@ TAY = {   # thêm cho từng (cảnh, ảnh); mọi diễn viên khác vẫn ch�
     ('knock', 'peru_cuoi'): {'nhip': [(48.6, {'expr': 'happy'})]},
     ('left', 'canh_di'): {'di': [(49.85, 50.65, 2.2)]},
     ('left', 'peru_cuoi'): {'nhip': [(50.1, {'expr': 'relief'})]},
+    ('queue', 'dam_lily_a'): {'di': [(29.85, 31.95, 2.0)]},
+    ('queue', 'dam_leo_a'): {'di': [(29.85, 31.95, 2.0)]},
     ('florence', 'peru_banh'): {'noi': [(51.6, 52.6)]},
     ('florence', 'geri_xem'): {'nhip': [(52.2, {'expr': 'shock'})]},
     ('caught', 'peru_bat'): {'lap': [(53.05, 54.5, [{'tilt': -4}, {'tilt': 4}], 4)]},
@@ -83,4 +85,14 @@ if __name__ == '__main__':
         for t, x, y, cao, _ in sh['cast']:
             d = dict(TAY.get((sh['id'], t), {})); d['o'] = {**d.get('o', {}), 'lw': canh13.lw(sh, x, y, cao)}
             DIEN[(sh['id'], t)] = d
+    # đám đông: mọi biến thể dam_* trong cảnh có người đông đều chớp mắt và nhúc nhích nhẹ (nghiêng đầu, nhún), mỗi biến thể một nhịp
+    import random
+    BIEN = [k for k in THE if k.startswith('dam_')]
+    for sh in canh13.SHOTS:
+        if not (sh['dam'] or sh['hang']): continue
+        for k in BIEN:
+            if (sh['id'], k) in DIEN: continue
+            r = random.Random(f"{sh['id']}{k}"); a = r.choice([-3, -2, 2, 3])
+            DIEN[(sh['id'], k)] = {'lap': [(sh['t0'], sh['t1'], [{'headTilt': 0}, {'headTilt': a, 'bob': 0.004}, {'headTilt': a * 0.5}, {'headTilt': -a * 0.6, 'bob': 0.006}], r.randint(9, 16))]}
+            shots[sh['id']][2].append((k, sh['t0'], sh['t1']))
     dien.chay('13', DIEN, shots, K=1.4)

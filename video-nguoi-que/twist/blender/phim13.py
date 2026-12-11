@@ -33,11 +33,12 @@ def quay(sh):
     for ten, x, y, cao, path in sh['cast']:
         o = nguoi(ten, x, y, cao=cao); chuoi(o, os.path.join(SEQ, f"{sh['id']}_{ten}"))
         for t, px, py in (path or []): o.location = (px, py, 0); o.keyframe_insert('location', frame=F(t))
-    for n, x0, x1, y0, y1, lung, seed in sh['dam']: dam(n, x0, x1, y0, y1, lung=lung, seed=seed)
+    for n, x0, x1, y0, y1, lung, seed in sh['dam']:
+        for o, ten in dam(n, x0, x1, y0, y1, lung=lung, seed=seed): chuoi(o, os.path.join(SEQ, f"{sh['id']}_{ten}"))   # đám đông chớp mắt, nhúc nhích
     for pts, buoc, seed in sh['hang']:
         r = __import__('random').Random(seed)
         for x, y in canh13.hang_diem(pts, buoc, seed):
-            ten = r.choice(DAM) + '_' + r.choice(['a', 'b', 'lung']); nguoi(ten, x, y, cao=r.uniform(2.0, 2.3) * (0.78 if ten.startswith(('dam_mia', 'dam_ruby')) else 1))
+            ten = r.choice(DAM) + '_' + r.choice(['a', 'b', 'lung']); o = nguoi(ten, x, y, cao=r.uniform(2.0, 2.3) * (0.78 if ten.startswith(('dam_mia', 'dam_ruby')) else 1)); chuoi(o, os.path.join(SEQ, f"{sh['id']}_{ten}"))
     sc.frame_start = F(sh['t0']); sc.frame_end = F(sh['t1']) - 1; sc.frame_step = BUOC
     if len(argv) > 5 and argv[5] == 'giua': sc.frame_start = sc.frame_end = (sc.frame_start + sc.frame_end) // 2
     elif len(argv) > 6: sc.frame_start = max(sc.frame_start, int(argv[5])); sc.frame_end = min(sc.frame_end, int(argv[6]))

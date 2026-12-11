@@ -113,7 +113,17 @@ def flo_vom(w=640, h=580):   # mái vòm đỏ cam và tháp chuông Florence
     for x in range(0, w, 110): dr.polygon([(x, h), (x, h * 0.8), (x + 55, h * 0.72), (x + 110, h * 0.8), (x + 110, h)], fill=(200, 110, 70), outline=INK)
     return im
 
+def damask(n=256):   # giấy dán tường hoa văn đỏ rượu (ô lặp liền mạch)
+    im = Image.new('RGB', (n, n), (74, 16, 28)); dr = ImageDraw.Draw(im); t = (92, 26, 38); v = (120, 78, 50)
+    for cx, cy in ((n / 2, n / 2), (0, 0), (n, 0), (0, n), (n, n)):
+        dr.polygon([(cx, cy - 70), (cx + 34, cy), (cx, cy + 70), (cx - 34, cy)], fill=t)
+        dr.ellipse([cx - 16, cy - 16, cx + 16, cy + 16], fill=(64, 12, 24))
+        for sx in (-1, 1): dr.arc([cx + sx * 20 - 30, cy - 50, cx + sx * 20 + 30, cy + 10], 200 if sx < 0 else 270, 340 if sx < 0 else 70, fill=v, width=3)
+    for cx, cy in ((0, n / 2), (n, n / 2), (n / 2, 0), (n / 2, n)): dr.ellipse([cx - 8, cy - 8, cx + 8, cy + 8], fill=v)
+    return im.filter(ImageFilter.GaussianBlur(0.8))
+
 def luu(im, ten): im.save(f'{D}/{ten}.png')
+luu(damask(), 'damask')
 
 luu(chan_dung('p_lisa', None, phong=phong_lisa()), 'tranh_lisa')
 luu(chan_dung('p_lord', ((120, 30, 40), (60, 20, 30)), 800, 600), 'tranh_lord')

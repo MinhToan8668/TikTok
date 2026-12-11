@@ -132,7 +132,7 @@ export const nguoi = (p, key, opts = {}) => {
     const tranh = (x, y, w, h) => { p.poly(rrect(x - w / 2, y - h / 2, x + w / 2, y + h / 2, 2 * u), "#d9a441", 2 * u); p.poly(rrect(x - w / 2 + 6 * u, y - h / 2 + 6 * u, x + w / 2 - 6 * u, y + h / 2 - 6 * u, 1 * u), "#5f6e45", 1.2 * u); p.poly(rrect(x - w * 0.28, y + h * 0.05, x + w * 0.28, y + h / 2 - 6 * u, 6 * u), "#3d3a1e", 0); p.ell(x, y - h * 0.1, w * 0.17, h * 0.15, "#24160e", 0); p.ell(x, y - h * 0.08, w * 0.13, h * 0.12, "#f2d4a8", 1 * u); p.stroke([[x - w * 0.05, y - h * 0.03], [x, y - h * 0.015], [x + w * 0.05, y - h * 0.03]], 1.4 * u); };
     if (prop === "tranh") tranh(hx - side * 10 * u, hy - 20 * u, 58 * u, 80 * u);
     if (prop === "nhac") tranh(cx, hy - 44 * u, 70 * u, 96 * u);
-    if (prop === "giau") { const gx = tcx + 6 * u, gy = torsoBot - 6 * u; tranh(gx, gy, 50 * u, 72 * u); const f = [[gx - 30 * u, gy - 44 * u], [gx + 30 * u, gy - 44 * u], [gx + 30 * u, torsoBot - 0.03 * HH], [gx - 30 * u, torsoBot - 0.03 * HH]]; p.clip(tp, () => { p.gradFill(f, O.top, mul(O.top, SH_CLOTH), light); p.poly(rrect(gx - 26 * u, gy - 37 * u, gx + 26 * u, torsoBot, 3 * u), null, 1.3 * u); }); }
+    // "giau" (tranh giấu dưới áo) vẽ ngay sau thân, xem chỗ p.inkRing(tp...)
     if (prop === "palette") { p.poly(ellPts(hx, hy - 8 * u, 30 * u, 20 * u, 0, 360, 0.2, 24), "#c9a070", 1.8 * u); for (const [dx, dy, c] of [[-14, -14, "#e2453c"], [-2, -18, "#f2c14e"], [10, -14, "#3f6fb5"], [16, -4, "#2f8a72"]]) p.dot(hx + dx * u, hy + dy * u, 4.5 * u, c); p.band([[hx + 20 * u, hy + 4 * u], [hx + 40 * u, hy - 40 * u]], "#8a5a34", 3 * u, 1 * u, "round"); }
     if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
   };
@@ -169,6 +169,15 @@ export const nguoi = (p, key, opts = {}) => {
     if (!dress) p.band([[tcx - 1.4 * T.a, torsoBot - 0.06 * HH], [tcx + 1.4 * T.a, torsoBot - 0.06 * HH]], mix(O.pants, INK, 0.2), 0.14 * HH, 1.4 * u);
   });
   p.inkRing(tp, ow, thick);
+  if (prop === "giau") {   // tranh có khung giấu dưới áo: góc khung thò ra dưới vạt áo, áo phồng thành hình chữ nhật
+    const gx = tcx + 4 * u, gy = torsoBot - 0.02 * HH, a = rad(-9), w = 54 * u, h = 78 * u;
+    const R = (x, y) => [gx + x * Math.cos(a) - y * Math.sin(a), gy + x * Math.sin(a) + y * Math.cos(a)];
+    const fr = [R(-w / 2, -h / 2), R(w / 2, -h / 2), R(w / 2, h / 2), R(-w / 2, h / 2)], inr = [R(-w / 2 + 7 * u, -h / 2 + 7 * u), R(w / 2 - 7 * u, -h / 2 + 7 * u), R(w / 2 - 7 * u, h / 2 - 7 * u), R(-w / 2 + 7 * u, h / 2 - 7 * u)];
+    p.poly(fr, "#d9a441", 2 * u); p.poly(inr, "#5f6e45", 1.2 * u);
+    p.clip(fr, () => { p.clip(tp, () => { p.gradFill(tp, O.top, mul(O.top, SH_CLOTH), light); p.band([[tcx - 1.4 * T.a, torsoBot - 0.06 * HH], [tcx + 1.4 * T.a, torsoBot - 0.06 * HH]], mix(O.pants, INK, 0.2), 0.14 * HH, 1.4 * u); }); });
+    p.clip(tp, () => { p.stroke([...fr, fr[0]], 2.2 * u, mul(O.top, [0.78, 0.78, 0.8])); p.stroke([R(-w / 2, -h / 2 - 2 * u), R(-w / 2 - 14 * u, -h / 2 - 22 * u)], 1.6 * u, mul(O.top, [0.8, 0.8, 0.82])); p.stroke([R(w / 2, -h / 2 - 2 * u), R(w / 2 + 12 * u, -h / 2 - 20 * u)], 1.6 * u, mul(O.top, [0.8, 0.8, 0.82])); });
+    p.inkRing(tp, ow, thick);
+  }
   arms.forEach((a, i) => { if (a.front) drawArm(a, i ? 1 : -1); });
   const [cpx, cpy] = rotAbout([cx, chin], rad(tilt), [cx, hipY]);
   const Ah = tilt + headTilt;
