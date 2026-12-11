@@ -1,6 +1,6 @@
 """Phim 13: vẽ các ảnh phẳng dán trong cảnh (tranh trong phòng Louvre, báo, áp phích, cảnh ngoài cửa sổ) bằng PIL,
-theo phong cách vẽ tay của kênh: màu phẳng rực, viền mực đậm. Mona Lisa là nhân vật hoạt hình của kênh (work/the13/p_lisa.png),
-không dùng ảnh bức tranh thật. Chạy sau khi đã vẽ work/the13/ (blender/dien13.py gọi tự động)."""
+theo phong cách vẽ tay của kênh: màu phẳng rực, viền mực đậm. Mona Lisa dùng ảnh bức tranh thật (web/anh/monalisa.jpg,
+tranh công cộng), nếu thiếu ảnh thì dùng nhân vật hoạt hình của kênh (work/the13/p_lisa.png). Chạy sau khi đã vẽ work/the13/ (blender/dien13.py gọi tự động)."""
 import os, math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -37,6 +37,15 @@ def phong_lisa(w=600, h=860):
     dr.line([(w * 0.15, h * 0.62), (w * 0.3, h * 0.5), (w * 0.22, h * 0.44)], fill=(170, 120, 70), width=14)   # đường quanh co
     dr.line([(w * 0.85, h * 0.6), (w * 0.75, h * 0.48), (w * 0.82, h * 0.43)], fill=(110, 140, 180), width=12)  # dòng sông
     return im
+
+LISA = 'web/anh/monalisa.jpg'
+def lisa_that(w, h):
+    """Ảnh bức Mona Lisa thật, cắt giữa đúng tỉ lệ w:h (giữ phần mặt ở trên)."""
+    if not os.path.exists(LISA): return chan_dung('p_lisa', None, w, h, phong_lisa(w, h))
+    im = Image.open(LISA).convert('RGB'); k = w / h
+    if im.width / im.height > k: sw = int(im.height * k); im = im.crop(((im.width - sw) // 2, 0, (im.width + sw) // 2, im.height))
+    else: sh = int(im.width / k); y0 = int((im.height - sh) * 0.3); im = im.crop((0, y0, im.width, y0 + sh))
+    return im.resize((w, h), Image.LANCZOS)
 
 def phong_canh(w, h, seed, troi=((90, 160, 235), (200, 230, 250))):
     im = doc(troi[0], troi[1], w, h); dr = ImageDraw.Draw(im); r = random.Random(seed)
@@ -76,7 +85,7 @@ def bao(w=600, h=860):
     im = Image.new('RGB', (w, h), (244, 236, 214)); dr = ImageDraw.Draw(im)
     chu_giua(dr, 'LE JOURNAL', w / 2, 24, font(78)); dr.line([(30, 120), (w - 30, 120)], fill=INK, width=5); dr.line([(30, 130), (w - 30, 130)], fill=INK, width=2)
     chu_giua(dr, 'LA JOCONDE', w / 2, 150, font(70), (170, 30, 30)); chu_giua(dr, 'A DISPARU !', w / 2, 225, font(70), (170, 30, 30))
-    p = chan_dung('p_lisa', ((150, 185, 190), (205, 200, 150)), 300, 420, phong_lisa(300, 420)); im.paste(p, (150, 320)); dr.rectangle([150, 320, 450, 740], outline=INK, width=6)
+    p = lisa_that(300, 420); im.paste(p, (150, 320)); dr.rectangle([150, 320, 450, 740], outline=INK, width=6)
     for x0 in (36, 470):
         for k in range(24): dr.line([(x0, 330 + k * 17), (x0 + 95, 330 + k * 17)], fill=(140, 130, 115), width=5)
     for k in range(5): dr.line([(36, 760 + k * 18), (w - 36, 760 + k * 18)], fill=(140, 130, 115), width=5)
@@ -86,7 +95,7 @@ def ap_phich(w=600, h=830):
     im = Image.new('RGB', (w, h), (250, 240, 205)); dr = ImageDraw.Draw(im)
     dr.rectangle([12, 12, w - 12, h - 12], outline=INK, width=8)
     chu_giua(dr, 'AVIS', w / 2, 30, font(96), (170, 30, 30)); chu_giua(dr, 'VOLÉE AU LOUVRE', w / 2, 140, font(46))
-    p = chan_dung('p_lisa', None, 320, 450, phong_lisa(320, 450)); im.paste(p, (140, 210)); dr.rectangle([140, 210, 460, 660], outline=INK, width=6)
+    p = lisa_that(320, 450); im.paste(p, (140, 210)); dr.rectangle([140, 210, 460, 660], outline=INK, width=6)
     chu_giua(dr, 'RÉCOMPENSE', w / 2, 690, font(52), (170, 30, 30)); chu_giua(dr, '25 000 F', w / 2, 750, font(46))
     return im
 
@@ -125,7 +134,7 @@ def damask(n=256):   # giấy dán tường hoa văn đỏ rượu (ô lặp li�
 def luu(im, ten): im.save(f'{D}/{ten}.png')
 luu(damask(), 'damask')
 
-luu(chan_dung('p_lisa', None, phong=phong_lisa()), 'tranh_lisa')
+luu(lisa_that(700, 1000), 'tranh_lisa')
 luu(chan_dung('p_lord', ((120, 30, 40), (60, 20, 30)), 800, 600), 'tranh_lord')
 luu(chan_dung('p_mae', ((40, 100, 110), (20, 60, 70)), 960, 680), 'tranh_mae')
 luu(bien(960, 680), 'tranh_bien'); luu(phong_canh(960, 680, 5), 'tranh_doi'); luu(hoa(800, 600), 'tranh_hoa'); luu(thuyen(960, 680), 'tranh_thuyen')

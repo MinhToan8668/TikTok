@@ -17,8 +17,9 @@ def thiet_bi(sc):
     except Exception as e:
         print('Không bật được GPU', loai, e)
 
-def vien_muc(sc, muc=(0.03, 0.025, 0.04, 1), bao_hoa=None):
-    """Viền mực: Sobel trên độ sâu (log) và hướng mặt, trộn màu mực lên ảnh. bao_hoa: tăng độ rực (vd 1.3)."""
+def vien_muc(sc, muc=(0.03, 0.025, 0.04, 1), bao_hoa=None, khu_rang=False):
+    """Viền mực: Sobel trên độ sâu (log) và hướng mặt, trộn màu mực lên ảnh. bao_hoa: tăng độ rực (vd 1.3).
+    khu_rang: làm mượt mặt nạ viền bằng nút Anti-Aliasing (SMAA) để nét không răng cưa (pass Z/Normal không được khử răng cưa)."""
     moi = bpy.app.version >= (5, 0, 0)
     if moi:
         nt = bpy.data.node_groups.new('vien_muc', 'CompositorNodeTree'); sc.compositing_node_group = nt
@@ -52,6 +53,11 @@ def vien_muc(sc, muc=(0.03, 0.025, 0.04, 1), bao_hoa=None):
     bn = N.new('CompositorNodeRGBToBW'); L.new(sn.outputs[0], bn.inputs[0])
     tn = khoang(0.9, 1.8, 0, 0.85); L.new(bn.outputs[0], tn.inputs[0])
     mx = toan('MAXIMUM'); L.new(td.outputs[0], mx.inputs[0]); L.new(tn.outputs[0], mx.inputs[1])
+    vien = mx.outputs[0]
+    if khu_rang:
+        try:
+            aa = N.new('CompositorNodeAntiAliasing'); L.new(vien, aa.inputs[0]); vien = aa.outputs[0]
+        except Exception as e: print('khong co nut AntiAliasing', e)
     anh = rl.outputs['Image']
     if bao_hoa:
         hs = N.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = bao_hoa; L.new(anh, hs.inputs['Image']); anh = hs.outputs[0]
@@ -63,4 +69,4 @@ def vien_muc(sc, muc=(0.03, 0.025, 0.04, 1), bao_hoa=None):
         mix = N.new('CompositorNodeMixRGB'); vA, vB, ra = mix.inputs[1], mix.inputs[2], mix.outputs[0]
         out = N.new('CompositorNodeComposite'); dich = out.inputs[0]
     vB.default_value = muc
-    L.new(mx.outputs[0], mix.inputs[0]); L.new(anh, vA); L.new(ra, dich)
+    L.new(vien, mix.inputs[0]); L.new(anh, vA); L.new(ra, dich)

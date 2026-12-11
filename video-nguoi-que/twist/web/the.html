@@ -6,5 +6,7 @@ import * as T from './toon.js';
 window.ve = (who, o) => { const k = o.k || 2; const c = document.createElement('canvas'); c.width = 600 * k; c.height = 1000 * k; const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
   const pen = new T.Pen(g); pen.lw = o.lw || 1; // o.lw: nét mảnh cho cảnh cận
   T.nguoi(pen, who, { seed: 3, blink: 0, ...o }); return c.toDataURL('image/png'); };
+// ảnh bức Mona Lisa thật cho đạo cụ tranh (dan.js: anhThat)
+globalThis.LISA = new Image(); LISA.src = 'anh/monalisa.jpg'; try { await LISA.decode(); } catch (e) { console.log('ERR thieu anh Mona Lisa'); }
 window.ready = true;
 </script></body></html>
