@@ -25,7 +25,7 @@ def chay(NN, DIEN, shots, K=1.4, xoa=False):
     for (canh, anh), d in DIEN.items():
         t0, t1, cast = shots[canh]
         a, b = next(((x, y) for n, x, y in cast if n == anh), (t0, t1)); a, b = max(a, t0), min(b, t1)
-        who, o0 = base[anh]; rng = np.random.default_rng(int(hashlib.md5(f"{canh}{anh}".encode()).hexdigest()[:8], 16))
+        who, o0 = base[anh]; o0 = {**o0, **d.get("o", {})}; rng = np.random.default_rng(int(hashlib.md5(f"{canh}{anh}".encode()).hexdigest()[:8], 16))
         nhip = sorted(d.get("nhip", []))                       # [(giây, {thay đổi})] đổi tức thì
         chop = set()                                           # khung chớp mắt: lịch ngẫu nhiên + mỗi lần đổi nét
         t = a + rng.uniform(0.2, 1.0)
@@ -50,6 +50,8 @@ def chay(NN, DIEN, shots, K=1.4, xoa=False):
                 if x <= t < y: o["tilt"] = o.get("tilt", 0) + bien * np.sin(2 * np.pi * hz * (t - x))
             for x, y, l0, l1 in d.get("ngo", []):               # đảo mắt nhìn quanh
                 if x <= t < y: u = (t - x) / (y - x); o["look"] = l0 + (l1 - l0) * (0.5 - 0.5 * np.cos(2 * np.pi * u))
+            for x, y, hz in d.get("di", []):                   # đi bộ: chân bước theo nhịp hz bước/giây, người nhún nhẹ
+                if x <= t < y: ph = round(((t - x) * hz / 2) % 1 * 8) / 8 % 1; o["step"] = ph or 0.001; o["bob"] = round(0.012 * abs(np.sin(2 * np.pi * ph)), 3)
             for x, y, ds, chu in d.get("lap", []):              # lặp các tư thế (vùng vẫy, run, răng va lập cập), mỗi tư thế `chu` khung
                 if x <= t < y: o.update(ds[(f // chu) % len(ds)])
             for k in ("tilt", "headTilt", "look", "bob"):

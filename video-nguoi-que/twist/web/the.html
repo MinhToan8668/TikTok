@@ -4,6 +4,7 @@ import * as T from './toon.js';
 // vẽ một nhân vật lên canvas 1200x2000 (khung thiết kế 600x1000, đế chân ở y = 975), trả về PNG
 // o.k: tỉ lệ ảnh (mặc định 2 = 1200x2000)
 window.ve = (who, o) => { const k = o.k || 2; const c = document.createElement('canvas'); c.width = 600 * k; c.height = 1000 * k; const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
-  T.nguoi(new T.Pen(g), who, { seed: 3, blink: 0, ...o }); return c.toDataURL('image/png'); };
+  const pen = new T.Pen(g); pen.lw = o.lw || 1; // o.lw: nét mảnh cho cảnh cận
+  T.nguoi(pen, who, { seed: 3, blink: 0, ...o }); return c.toDataURL('image/png'); };
 window.ready = true;
 </script></body></html>

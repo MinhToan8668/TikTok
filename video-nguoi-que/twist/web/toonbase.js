@@ -148,6 +148,7 @@ export const townsfolk = (v = 0)=>{
 export class Pen {
     g;
     ol = 12;
+    lw = 1; // hệ số nét mực: < 1 cho cảnh cận để nét trên màn hình mảnh như cảnh rộng
     rot = null;
     constructor(g){
         this.g = g;
@@ -174,7 +175,7 @@ export class Pen {
         if (close) g.closePath();
     }
     poly(pts, fill, ol) {
-        const g = this.g, w = ol ?? this.ol;
+        const g = this.g, w = (ol ?? this.ol) * this.lw;
         this.path(pts, true);
         if (fill) {
             g.fillStyle = fill;
@@ -197,7 +198,7 @@ export class Pen {
         if (ink) {
             this.path(pts, false);
             g.strokeStyle = INK;
-            g.lineWidth = w + 2 * this.ol * 0.9;
+            g.lineWidth = w + 2 * this.ol * 0.9 * this.lw;
             g.stroke();
         }
         this.path(pts, false);
@@ -211,7 +212,7 @@ export class Pen {
         g.lineJoin = "round";
         this.path(pts, false);
         g.strokeStyle = fill;
-        g.lineWidth = w;
+        g.lineWidth = fill === INK ? w * this.lw : w;
         g.stroke();
     }
     arc(cx, cy, rx, ry, a0, a1, w, fill = INK) {
@@ -274,6 +275,7 @@ export class Pen {
         g.fill();
     }
     inkRing(pts, w0, thick, k = 0.45, col = INK) {
+        w0 *= this.lw;
         const n = pts.length;
         let cx = 0, cy = 0;
         for (const [x, y] of pts){
@@ -318,7 +320,7 @@ export class Pen {
         g.lineJoin = "round";
         this.path(pts, false);
         g.strokeStyle = INK;
-        g.lineWidth = w + 2 * rim;
+        g.lineWidth = w + 2 * rim * this.lw;
         g.stroke();
         this.path(pts, false);
         g.strokeStyle = fill;

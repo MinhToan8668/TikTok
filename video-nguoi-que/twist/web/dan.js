@@ -36,6 +36,20 @@ export const DAN = {
   laddr: { top: "#d2453a", pants: "#3f4a66", skin: "#f5c9a0", cap: "#f2c14e", moustache: "#5a3a22", shoes: "#3a2a22" },
   icer: { top: "#2f5a8a", pants: "#2c2f3a", skin: SKIN, cap: "#5a4030", beard: "#2a201a", stout: true, shoes: "#22242c", spikes: true },
   tom: { top: "#5d8a3a", pants: "#3b3f52", skin: "#f5c9a0", hair: "#3b2a20" },
+  // phim 13 "The Stolen Smile" (Paris 1911): thợ áo choàng trắng, lính gác, hoạ sĩ, nhà thơ, Picasso trẻ, cảnh sát Pháp / Ý, nhà buôn tranh, Mona Lisa vẽ theo kiểu kênh
+  peru: { top: "#f4f1e8", pants: "#3a3a44", skin: "#f0c8a0", hair: "#1e1714", moustache: "#1e1714", shoes: "#3a2a22" },
+  gac: { top: "#2f4a7a", pants: "#2a3148", skin: "#f3d6bb", cap: "#2a3a66", moustache: "#8a8a92", stout: true, shoes: "#1f1a1a" },
+  hoasi: { top: "#c0603a", pants: "#4a4238", skin: SKIN, hair: "#8a5a2a", beard: "#8a5a2a", shoes: "#3a2a22" },
+  apol: { top: "#6a4a3a", pants: "#3a3238", skin: "#f5c9a0", hair: "#3a2a20", moustache: "#3a2a20", stout: true, tie: "#2f5f6a", shoes: "#1f1a1a" },
+  pica: { top: "#eef0f4", pants: "#2c2c38", skin: "#e0b088", hair: "#121014", shoes: "#1f1a1a" },
+  canh: { top: "#26324e", pants: "#26324e", skin: "#f5c9a0", cap: "#1b2440", moustache: "#2a201a", stout: true, shoes: "#111111" },
+  cara: { top: "#1c1c24", pants: "#1c1c24", skin: "#e8bf94", cap: "#c0353a", moustache: "#1e1714", shoes: "#111111" },
+  geri: { top: "#4a3a5a", pants: "#2c2438", skin: "#f3d6bb", suit: true, tie: "#d9a441", hair: "#bdb8ae", moustache: "#bdb8ae", glasses: true, stout: true, shoes: "#1f1a1a" },
+  lisa: { top: "#3d3a1e", pants: "#3d3a1e", skin: "#f2d4a8", hair: "#24160e", dress: "#3d3a1e", longhair: true },
+  ba1: { top: "#2f8a72", pants: "#3b3f52", skin: SKIN, hair: "#6b3f2a", dress: "#2f8a72" },
+  ba2: { top: "#e8a33a", pants: "#5a4a3a", skin: "#c99067", hair: "#1e1714", dress: "#c0353a" },
+  ong1: { top: "#3a2f4a", pants: "#2c2438", skin: "#f3d6bb", suit: true, tie: "#c0353a", tophat: true, moustache: "#3a2a20", shoes: "#1f1a1a" },
+  ong2: { top: "#7a8a5a", pants: "#4a4238", skin: "#f5c9a0", cap: "#5a5248", beard: "#5a4030", stout: true, shoes: "#3a2a22" },
 };
 const mu = (p, H, cx, hc, light, thick, ow, col, u) => { // mũ bảo hộ: vòm + vành + gân giữa
   const y0 = hc - H.b * 0.38, bp = ellPts(cx, y0, H.a * 1.08, H.b * 0.78, 180, 360, 0, 48);
@@ -114,6 +128,12 @@ export const nguoi = (p, key, opts = {}) => {
     if (prop === "sack") { p.poly([[hx - 24 * u, hy + 4 * u], [hx - 6 * u, hy - 6 * u], [hx + 22 * u, hy + 2 * u], [hx + 26 * u, hy + 40 * u], [hx - 2 * u, hy + 50 * u], [hx - 26 * u, hy + 38 * u]], "#a89468", 1.8 * u); p.band([[hx - 14 * u, hy + 18 * u], [hx + 14 * u, hy + 30 * u]], "#6a8fb0", 5 * u, 0); }
     if (prop === "broom") { const tp = [hx + side * 14 * u, hy + 150 * u]; p.band([[hx - side * 6 * u, hy - 70 * u], tp], "#a5784a", 6 * u, 1.5 * u, "round"); p.poly([[tp[0] - 34 * u, tp[1] + 34 * u], [tp[0] - 12 * u, tp[1] - 6 * u], [tp[0] + 12 * u, tp[1] - 6 * u], [tp[0] + 34 * u, tp[1] + 34 * u]], "#e2b84a", 1.8 * u); for (const k of [-16, -5, 6, 17]) p.stroke([[tp[0] + k * 0.5 * u, tp[1]], [tp[0] + k * u, tp[1] + 32 * u]], 1.4 * u); p.band([[tp[0] - 14 * u, tp[1] + 2 * u], [tp[0] + 14 * u, tp[1] + 2 * u]], "#c0353a", 5 * u, 1.2 * u); }
     if (prop === "sign") { const tp = [hx + side * 6 * u, hy - 70 * u]; p.band([[hx, hy + 20 * u], tp], "#7a7f88", 5 * u, 1.4 * u, "round"); p.poly(rrect(tp[0] - 46 * u, tp[1] - 34 * u, tp[0] + 46 * u, tp[1] + 10 * u, 4 * u), "#f4f1e8", 2 * u); p.g.save(); const [qx, qy] = p.P(tp[0], tp[1]); p.g.translate(qx, qy); if (p.rot) p.g.rotate(p.rot[0]); /* chữ nghiêng theo thân như tấm biển */ p.g.fillStyle = "#c0353a"; p.g.font = `900 ${12 * u}px sans-serif`; p.g.textAlign = "center"; p.g.fillText("NO", 0, -16 * u); p.g.fillText("LITTERING", 0, 0); p.g.restore(); }
+    // tranh Mona Lisa vẽ theo kiểu kênh: khung vàng, nền xanh rêu, đầu tròn tóc sẫm
+    const tranh = (x, y, w, h) => { p.poly(rrect(x - w / 2, y - h / 2, x + w / 2, y + h / 2, 2 * u), "#d9a441", 2 * u); p.poly(rrect(x - w / 2 + 6 * u, y - h / 2 + 6 * u, x + w / 2 - 6 * u, y + h / 2 - 6 * u, 1 * u), "#5f6e45", 1.2 * u); p.poly(rrect(x - w * 0.28, y + h * 0.05, x + w * 0.28, y + h / 2 - 6 * u, 6 * u), "#3d3a1e", 0); p.ell(x, y - h * 0.1, w * 0.17, h * 0.15, "#24160e", 0); p.ell(x, y - h * 0.08, w * 0.13, h * 0.12, "#f2d4a8", 1 * u); p.stroke([[x - w * 0.05, y - h * 0.03], [x, y - h * 0.015], [x + w * 0.05, y - h * 0.03]], 1.4 * u); };
+    if (prop === "tranh") tranh(hx - side * 10 * u, hy - 20 * u, 58 * u, 80 * u);
+    if (prop === "nhac") tranh(cx, hy - 44 * u, 70 * u, 96 * u);
+    if (prop === "giau") { const gx = tcx + 6 * u, gy = torsoBot - 6 * u; tranh(gx, gy, 50 * u, 72 * u); const f = [[gx - 30 * u, gy - 44 * u], [gx + 30 * u, gy - 44 * u], [gx + 30 * u, torsoBot - 0.03 * HH], [gx - 30 * u, torsoBot - 0.03 * HH]]; p.clip(tp, () => { p.gradFill(f, O.top, mul(O.top, SH_CLOTH), light); p.poly(rrect(gx - 26 * u, gy - 37 * u, gx + 26 * u, torsoBot, 3 * u), null, 1.3 * u); }); }
+    if (prop === "palette") { p.poly(ellPts(hx, hy - 8 * u, 30 * u, 20 * u, 0, 360, 0.2, 24), "#c9a070", 1.8 * u); for (const [dx, dy, c] of [[-14, -14, "#e2453c"], [-2, -18, "#f2c14e"], [10, -14, "#3f6fb5"], [16, -4, "#2f8a72"]]) p.dot(hx + dx * u, hy + dy * u, 4.5 * u, c); p.band([[hx + 20 * u, hy + 4 * u], [hx + 40 * u, hy - 40 * u]], "#8a5a34", 3 * u, 1 * u, "round"); }
     if (prop === "cup") { p.poly([[hx - 10 * u, hy - 26 * u], [hx + 10 * u, hy - 26 * u], [hx + 7 * u, hy + 6 * u], [hx - 7 * u, hy + 6 * u]], "#fbfaf2", 1.6 * u); p.band([[hx - 9 * u, hy - 12 * u], [hx + 9 * u, hy - 12 * u]], "#b5653f", 8 * u, 0); p.poly(rrect(hx - 12 * u, hy - 31 * u, hx + 12 * u, hy - 25 * u, 2 * u), "#3a2a22", 1.2 * u); }
   };
   const drawArm = (a, side) => {
@@ -155,6 +175,7 @@ export const nguoi = (p, key, opts = {}) => {
   p.rot = Ah ? [rad(Ah), cx, chin, cpx - cx, cpy - chin] : null;
   const hat = O.hardhat && !nohat;
   const hp = blobPts(cx, hc, H);
+  if (O.longhair) for (const sd of [-1, 1]) { const st = [[cx + sd * 0.55 * H.a, hc - 0.6 * H.b], [cx + sd * 1.12 * H.a, hc - 0.1 * H.b], [cx + sd * 1.2 * H.a, chin + 0.28 * HH], [cx + sd * 0.95 * H.a, chin + 0.34 * HH], [cx + sd * 0.82 * H.a, hc + 0.5 * H.b]]; p.poly(st, O.hair, ow * 0.7); }   // tóc dài xoã hai bên vai
   if (O.hair && !hat) { const hb = blobPts(cx, hc - 0.03 * HH, { ...H, a: H.a * 1.04, b: H.b * 1.05 }); p.poly(hb, O.hair, 0); }
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
