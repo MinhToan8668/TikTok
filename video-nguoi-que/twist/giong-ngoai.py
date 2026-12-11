@@ -40,7 +40,8 @@ for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [chuan(c) for c in chu]
     if tag in ("equal", "replace") and i2 - i1 == j2 - j1:
         for k in range(i2 - i1): W[j1 + k][0] = chu[i1 + k]; cap[i1 + k] = j1 + k
 json.dump(W, open(f"work/tu{NN}.json", "w"))
-# 3) bảng dời thời gian cũ -> mới theo chữ đầu mỗi câu (chữ khớp được)
+# 3) bảng dời thời gian cũ -> mới theo chữ đầu mỗi câu (chữ khớp được); phim mới dựng thẳng theo giọng này thì không cần
+if not os.path.exists(f"work/tu{NN}_kokoro.json"): print(f"{len(cap)}/{len(chu)} chữ khớp lời, phim dài {len(v) / 16000 + 0.6:.1f} s (không có bản Kokoro, bỏ qua map)"); sys.exit()
 K = json.load(open(f"work/tu{NN}_kokoro.json"))
 moc = [[0.0, 0.0]]
 for i in range(len(chu)):
