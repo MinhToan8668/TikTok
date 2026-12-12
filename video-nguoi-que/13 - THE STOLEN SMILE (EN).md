@@ -53,4 +53,26 @@ He didn't steal the most famous painting in the world. He made it.
 - Mỗi khung hình không quá 3 giây; ít nhất một cảnh đi bộ thật (người thợ bước ra cửa với bức tranh dưới áo).
 - Đông người: đám đông xếp hàng nhìn bức tường trống, sạp báo, cảnh sát.
 - Mỗi câu có hình minh hoạ đúng chữ; không cảnh chỉ có tường trống, trừ chính bức tường trống của câu chuyện (có bốn móc sắt và người đứng xem).
-- Bức tranh trong phim vẽ lại theo phong cách hoạt hình của kênh (người phụ nữ mỉm cười kiểu đầu tròn), không dùng ảnh tranh thật.
+- Bức tranh: bản nháp 2 dùng ảnh tranh thật (`twist/web/anh/monalisa.jpg`, phạm vi công cộng) theo yêu cầu của người dùng, đặt trong khung vàng có viền mực.
+
+## Gói đăng bài
+
+File: `twist/out/the-stolen-smile-nhap2.mp4` (trên Mac, 58.6 s). Rút kinh nghiệm phim 11: video dưới 60 s, tiêu đề không nhồi hashtag, hashtag theo chủ đề.
+
+**Tiêu đề (chọn 1):**
+1. The Theft That Made the Mona Lisa Famous
+2. He Stole the Mona Lisa… and Made Her Famous
+3. Nobody Knew the Mona Lisa Until 1911
+
+**Mô tả:**
+In 1911, a handyman walked out of the Louvre with the Mona Lisa under his coat. Before the theft, most people had never heard of her. After it, crowds lined up just to stare at the empty wall.
+True story: Vincenzo Peruggia kept the painting in a trunk in his Paris room for over two years, until he tried to sell it in Florence in 1913. Dialogue is dramatised.
+#shorts #history #monalisa #truestory #animation
+
+**Bình luận ghim:**
+More people came to see an empty wall than ever came to see the painting. Would you have queued? 👇
+
+**Chữ trên ảnh bìa / giây đầu:** HE STOLE THE MONA LISA
+
+**TikTok / Reels:**
+The theft that made the Mona Lisa famous 🖼️ True story from 1911. #history #monalisa #truestory #animation #fyp
