@@ -59,3 +59,17 @@ Would you drop a can on a perfectly clean street? Be honest 👇
 
 **TikTok / Reels:**
 He took down every "No Littering" sign… and his street got cleaner 🧹 Real psychology study from 1990. #psychology #storytime #animation #fyp #learnontiktok
+
+### Gói đăng lại (theo kiểu các short đã chạy tốt)
+
+Bản đăng đầu (11/12/2026, tiêu đề nhồi 5 hashtag, dài 1:09) chỉ được 2 lượt xem. Đăng lại thì dùng tiêu đề kiểu
+"Why he set fire to his own field?" / "The Town That Removed Its Traffic Lights", không hashtag trong tiêu đề.
+
+**Tiêu đề:** Why did he take down every "No Littering" sign? (dự phòng: The Street That Removed Its "No Littering" Signs)
+
+**Mô tả:**
+Two street captains. Thirty days. One put up forty signs, fines and cameras. The other just picked up a broom.
+Based on a real 1990 study: people litter far more in places that are already dirty. People don't read signs. They read the street.
+#shorts #psychology #animation #storytime
+
+**Bình luận ghim:** Would you drop a can on a perfectly clean street? Be honest 👇
