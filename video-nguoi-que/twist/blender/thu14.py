@@ -383,6 +383,7 @@ def xo(x, y, z, k=1.0):
 xo(-0.58, -0.4, 0.92, 1.0)
 
 # ---------- Takeshi ----------
+_truoc_nv = set(bpy.data.objects)   # KHONG_NGUOI=1: bỏ Takeshi 3D, để ghép nhân vật que 2D
 if LOOK in (1, 4, 7):
     P = dict(hr=0.62, hs=(1.06, 0.96, 0.92), tz=1.05, ts=(0.4, 0.34, 0.5), lr=0.08, hd=0.12, ks=1.0)
 elif LOOK in (2, 5, 6):
@@ -548,6 +549,9 @@ lap = M_phat((1.0, 0.92, 0.4), 6)
 for dx, dz, s in [(-0.35, 0.25, 1.0), (0.32, 0.45, 0.8), (0.4, -0.05, 0.6), (-0.25, 0.65, 0.65), (0.05, 0.78, 0.5)]:
     c = TM + Vector((dx, -0.15, dz)) * k
     hop(c, (0.14 * s, 0.01, 0.018 * s), lap, vat=0); hop(c, (0.018 * s, 0.01, 0.14 * s), lap, vat=0)
+
+if os.environ.get('KHONG_NGUOI') == '1':
+    for _o in [o for o in bpy.data.objects if o not in _truoc_nv]: bpy.data.objects.remove(_o, do_unlink=True)
 
 # ---------- máy quay + ánh sáng ----------
 bpy.ops.object.camera_add(location=(0.12, -5.3, 1.9))
