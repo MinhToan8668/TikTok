@@ -9,7 +9,7 @@
 // ?canh=emo | cast | s7 | s9
 const cv = document.getElementById('c'), g = cv.getContext('2d');
 const CANH = new URLSearchParams(location.search).get('canh') || 'emo';
-const MUC = '#18161d', DA = '#f7d4b8', MIENG = '#a8203a';
+const MUC = '#18161d', DA = '#f7cfb1', MIENG = '#a8203a';
 let ngau = 7; const rnd = () => (ngau = (ngau * 16807) % 2147483647) / 2147483647;
 const PI = Math.PI;
 
@@ -58,9 +58,9 @@ const MAT = {
   nghi:  { mat: 'cham', may: [0.06, -0.06], mieng: 'phang', nhin: [0.6, -0.6] },
 };
 function mat(m, u, lw, huong = 1) {
-  const ex = u * 0.36, ey = -u * 0.04, r = u * 0.082, [lx, ly] = (m.nhin || [0, 0]).map(v => v * u * 0.07);
+  const ex = u * 0.26, ey = -u * 0.02, r = u * 0.075, [lx, ly] = (m.nhin || [0, 0]).map(v => v * u * 0.07);
   g.fillStyle = MUC; g.strokeStyle = MUC; g.lineCap = 'round'; g.lineWidth = lw * 1.05;
-  const cham = (sx, k = 1) => { g.beginPath(); g.ellipse(sx + lx, ey + ly, r * k, r * 1.12 * k, 0, 0, 7); g.fill(); };
+  const cham = (sx, k = 1) => { g.beginPath(); g.ellipse(sx + lx, ey + ly, r * 0.8 * k, r * 1.3 * k, 0, 0, 7); g.fill(); };
   const vom = (sx) => { g.beginPath(); g.arc(sx, ey + r * 0.6, r * 1.35, PI * 1.1, PI * 1.9); g.stroke(); };   // ^ vui
   const lom = (sx) => { g.beginPath(); g.arc(sx, ey - r * 0.7, r * 1.3, PI * 0.15, PI * 0.85); g.stroke(); };   // ∪ nhắm/khóc
   const sides = [-1, 1];
@@ -76,8 +76,8 @@ function mat(m, u, lw, huong = 1) {
   // lông mày: [nâng cả cặp, nâng đầu trong]
   const [len, trong] = m.may || [0, 0];
   for (const s of sides) { let L = len; if (m.may2 && s !== huong) L += 0.12; const sx = s * ex, yb = ey - u * 0.3 - L * u;
-    g.beginPath(); g.moveTo(sx + s * u * 0.14, yb + u * 0.02); g.lineTo(sx - s * u * 0.13, yb - trong * u); g.stroke(); }
-  if (m.ma) { g.fillStyle = 'rgba(255,110,120,0.22)'; for (const s of sides) { g.beginPath(); g.ellipse(s * u * 0.58, u * 0.22, u * 0.13, u * 0.07, 0, 0, 7); g.fill(); } }
+    g.beginPath(); g.moveTo(sx + s * u * 0.11, yb + u * 0.02); g.lineTo(sx - s * u * 0.1, yb - trong * u); g.stroke(); }
+  if (false) { g.fillStyle = 'rgba(255,110,120,0.22)'; for (const s of sides) { g.beginPath(); g.ellipse(s * u * 0.58, u * 0.22, u * 0.13, u * 0.07, 0, 0, 7); g.fill(); } }
   // miệng
   const my = u * 0.36; g.fillStyle = MIENG; g.lineWidth = lw;
   const kieu = m.mieng;
@@ -85,7 +85,7 @@ function mat(m, u, lw, huong = 1) {
     p.ellipse(0, my - u * 0.08, u * 0.36 * k, u * 0.36 * k, 0, 0, PI); p.closePath(); vf(p, MIENG, lw);
     g.save(); g.clip(p); g.fillStyle = '#ff8f9c'; g.beginPath(); g.ellipse(0, my + u * 0.25 * k, u * 0.2 * k, u * 0.12 * k, 0, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.fillRect(-u * 0.3 * k, my - u * 0.08, u * 0.6 * k, u * 0.07); g.restore(); g.lineWidth = lw; g.stroke(p); }
-  else if (kieu === 'cuoi') { g.beginPath(); g.arc(0, my - u * 0.14, u * 0.17, PI * 0.22, PI * 0.78); g.stroke(); }
+  else if (kieu === 'cuoi') { g.beginPath(); g.arc(0, my - u * 0.16, u * 0.17, PI * 0.25, PI * 0.75); g.stroke(); }
   else if (kieu === 'meu') { g.beginPath(); g.arc(0, my + u * 0.2, u * 0.22, PI * 1.22, PI * 1.78); g.stroke(); }
   else if (kieu === 'O') { vf(ov(0, my + u * 0.04, u * 0.11, u * 0.16), MIENG, lw); }
   else if (kieu === 'gao') { const p = new Path2D(); p.moveTo(-u * 0.3, my + u * 0.16); p.quadraticCurveTo(0, my - u * 0.22, u * 0.3, my + u * 0.16); p.quadraticCurveTo(0, my + u * 0.08, -u * 0.3, my + u * 0.16); vf(p, MIENG, lw); }
@@ -96,26 +96,40 @@ function mat(m, u, lw, huong = 1) {
 }
 
 // ---------- tóc / mũ ----------
-function chomDau(u, viTri = -0.12) { // nửa trên đầu, dùng làm nền tóc
-  const p = new Path2D(); p.arc(0, 0, u * 1.06, PI + Math.asin(-viTri) * 0 + 0.1, PI * 2 - 0.1); return p; }
+// Tóc có khối: bồng tròn nằm TRÊN đầu, nhô cao hơn vòng đầu ~15–20%, viền mây mềm, đen bóng đặc.
+// Toạ độ theo bán kính đầu u (tâm đầu = 0,0). lat = -1: lật ngang.
+function tocPath(u, pts, lat = 1) { const p = new Path2D(); const X = v => v * u * lat, Y = v => v * u;
+  p.moveTo(X(pts[0][0]), Y(pts[0][1])); for (const c of pts.slice(1)) p.bezierCurveTo(X(c[0]), Y(c[1]), X(c[2]), Y(c[3]), X(c[4]), Y(c[5])); p.closePath(); return p; }
+const QUIFF = [[-0.97, 0.06],
+  [-1.14, -0.32, -1.1, -0.86, -0.62, -1.06],    // thuỳ trái tròn, bên tai
+  [-0.42, -1.36, 0.2, -1.38, 0.44, -1.14],       // đỉnh bồng
+  [0.74, -1.26, 1.08, -1.02, 0.9, -0.72],        // mái hất ra trước bên phải
+  [0.74, -0.52, 0.4, -0.6, 0.12, -0.5],          // chân tóc cong qua trán
+  [-0.2, -0.42, -0.55, -0.48, -0.72, -0.3],
+  [-0.84, -0.16, -0.8, 0.02, -0.97, 0.06]];      // mép trong thuỳ xuống ngang mắt
+function veToc(p, mau, lw) { g.fillStyle = mau; g.fill(p); g.lineWidth = lw; g.strokeStyle = mau === MUC ? MUC : MUC; g.lineJoin = 'round'; g.stroke(p); }
 const TOC = {
-  takeshi(u, lw) { const p = new Path2D(); p.moveTo(-u * 1.02, -u * 0.05);
-    p.bezierCurveTo(-u * 1.12, -u * 1.25, u * 1.15, -u * 1.25, u * 1.03, -u * 0.08);
-    p.quadraticCurveTo(u * 0.85, -u * 0.62, u * 0.25, -u * 0.62); p.quadraticCurveTo(-u * 0.25, -u * 0.6, -u * 0.55, -u * 0.38);
-    p.quadraticCurveTo(-u * 0.85, -u * 0.32, -u * 1.02, -u * 0.05); p.closePath(); vf(p, MUC, lw); },
-  ngan(u, lw) { const p = new Path2D(); p.moveTo(-u * 1.02, -u * 0.15); p.bezierCurveTo(-u * 1.05, -u * 1.22, u * 1.05, -u * 1.22, u * 1.02, -u * 0.15);
-    p.lineTo(u * 0.8, -u * 0.5); p.lineTo(-u * 0.8, -u * 0.5); p.closePath(); vf(p, MUC, lw); },
-  nau(u, lw) { const p = new Path2D(); p.moveTo(-u * 1.02, -u * 0.15); p.bezierCurveTo(-u * 1.05, -u * 1.22, u * 1.05, -u * 1.22, u * 1.02, -u * 0.15);
-    for (let i = 0; i <= 6; i++) p.lineTo(u * 0.95 - i * u * 0.32, -u * 0.52 + (i % 2) * u * 0.16); p.closePath(); vf(p, '#6e4122', lw); },
-  bob(u, lw, mau = MUC) { const p = new Path2D(); p.moveTo(-u * 1.12, u * 0.55); p.bezierCurveTo(-u * 1.35, -u * 1.45, u * 1.35, -u * 1.45, u * 1.12, u * 0.55);
-    p.lineTo(u * 0.82, u * 0.55); p.quadraticCurveTo(u * 0.9, -u * 0.1, u * 0.6, -u * 0.42); p.lineTo(-u * 0.75, -u * 0.42); p.quadraticCurveTo(-u * 0.92, -u * 0.1, -u * 0.82, u * 0.55); p.closePath(); vf(p, mau, lw); },
-  bui(u, lw) { vf(ov(0, -u * 1.12, u * 0.42, u * 0.36), MUC, lw); TOC.ngan(u, lw); },
-  bim(u, lw) { for (const s of [-1, 1]) vf(ov(s * u * 1.0, -u * 0.55, u * 0.36, u * 0.36), MUC, lw); TOC.ngan(u, lw);
-    for (const s of [-1, 1]) vf(ov(s * u * 0.78, -u * 0.72, u * 0.1, u * 0.1), '#ff5fa2', lw * 0.7); },
-  xoan(u, lw) { ngau = 3; const C = '#ef8a2c';
-    for (let i = 0; i < 15; i++) { const a = PI * (0.92 + i / 14 * 1.16), rr = u * 1.06; vf(ov(Math.cos(a) * rr, Math.sin(a) * rr + u * 0.05, u * 0.32, u * 0.3), C, lw); }
-    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) vf(ov(s * u * 1.08, u * (0.15 + k * 0.33), u * 0.28, u * 0.26), C, lw);
-    for (let i = 0; i < 5; i++) vf(ov(-u * 0.6 + i * u * 0.3, -u * 0.74 + Math.abs(i - 2) * u * 0.08, u * 0.24, u * 0.22), C, lw); },
+  takeshi(u, lw) { veToc(tocPath(u, QUIFF, 1), MUC, lw); },
+  ngan(u, lw) { veToc(tocPath(u, QUIFF, -1), MUC, lw); },
+  nau(u, lw) { const C = '#3a2416'; // tóc xoăn nâu đậm
+    for (let i = 0; i < 8; i++) { const a = PI * (1.02 + i / 7 * 0.96); veToc(ov(Math.cos(a) * u * 0.92, Math.sin(a) * u * 0.92 - u * 0.12, u * 0.36, u * 0.33), C, lw); }
+    veToc(ov(-u * 0.98, -u * 0.08, u * 0.24, u * 0.3), C, lw); veToc(ov(u * 0.98, -u * 0.08, u * 0.24, u * 0.3), C, lw);
+    const p = new Path2D(); p.moveTo(-u * 0.9, -u * 0.3); p.quadraticCurveTo(0, -u * 0.62, u * 0.9, -u * 0.3); p.lineTo(u * 0.9, -u * 0.9); p.lineTo(-u * 0.9, -u * 0.9); p.closePath(); g.fillStyle = C; g.fill(p); },
+  bob(u, lw, mau = MUC) { // tóc bob dài, phồng
+    const p = new Path2D(); p.moveTo(-u * 1.08, u * 0.78); p.bezierCurveTo(-u * 1.42, u * 0.1, -u * 1.4, -u * 1.5, 0, -u * 1.3);
+    p.bezierCurveTo(u * 1.4, -u * 1.5, u * 1.42, u * 0.1, u * 1.08, u * 0.78); p.quadraticCurveTo(u * 0.92, u * 0.86, u * 0.8, u * 0.7);
+    p.bezierCurveTo(u * 0.9, u * 0.2, u * 0.85, -u * 0.25, u * 0.6, -u * 0.42); p.quadraticCurveTo(0, -u * 0.3, -u * 0.6, -u * 0.42);
+    p.bezierCurveTo(-u * 0.85, -u * 0.25, -u * 0.9, u * 0.2, -u * 0.8, u * 0.7); p.quadraticCurveTo(-u * 0.92, u * 0.86, -u * 1.08, u * 0.78); p.closePath(); veToc(p, mau, lw); },
+  bui(u, lw) { // hai búi tròn trên đỉnh
+    for (const s of [-1, 1]) veToc(ov(s * u * 0.55, -u * 1.12, u * 0.36, u * 0.34), MUC, lw);
+    const p = new Path2D(); p.moveTo(-u * 1.02, -u * 0.05); p.bezierCurveTo(-u * 1.1, -u * 1.2, u * 1.1, -u * 1.2, u * 1.02, -u * 0.05);
+    p.quadraticCurveTo(u * 0.85, -u * 0.5, 0, -u * 0.5); p.quadraticCurveTo(-u * 0.85, -u * 0.5, -u * 1.02, -u * 0.05); p.closePath(); veToc(p, MUC, lw); },
+  bim(u, lw) { TOC.bui(u, lw); for (const s of [-1, 1]) vf(ov(s * u * 0.3, -u * 1.25, u * 0.1, u * 0.1), '#ff5fa2', lw * 0.6); },
+  xoan(u, lw) { const C = '#ef8a2c'; ngau = 3; // xoăn cam to + nơ hồng
+    for (let i = 0; i < 13; i++) { const a = PI * (0.85 + i / 12 * 1.3); veToc(ov(Math.cos(a) * u * 1.1, Math.sin(a) * u * 1.05 - u * 0.05, u * 0.36, u * 0.34), C, lw * 0.8); }
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) veToc(ov(s * u * 1.12, u * (0.2 + k * 0.32), u * 0.3, u * 0.28), C, lw * 0.8);
+    for (let i = 0; i < 5; i++) veToc(ov(-u * 0.6 + i * u * 0.3, -u * 0.72 + Math.abs(i - 2) * u * 0.08, u * 0.25, u * 0.23), C, lw * 0.8);
+    const n = new Path2D(); n.moveTo(u * 0.45, -u * 1.15); n.lineTo(u * 0.15, -u * 1.35); n.lineTo(u * 0.15, -u * 0.95); n.closePath(); n.moveTo(u * 0.45, -u * 1.15); n.lineTo(u * 0.75, -u * 1.35); n.lineTo(u * 0.75, -u * 0.95); n.closePath(); vf(n, '#ff5fa2', lw * 0.7); },
   khong() {},
 };
 const MU = {
@@ -144,8 +158,8 @@ function nguoi(o) {
     g.fillStyle = o.mauChan || MUC; net([...chia(Hp, K), ...chia(K, F2).slice(1)], w, 0);
     const hb = (o.ban || [-1, 1])[i]; net(chia([F2[0], F2[1]], [F2[0] + hb * u * 0.32, F2[1]], 3), w * 1.25, 0); }
   // thân: khối đen hẹp từ cổ tới hông, vai rộng hơn một chút; váy chữ A tới gối
-  const th = new Path2D(), sw = u * 0.3, ww = u * 0.19;
-  const dayY = vay ? o.y + u * 1.9 : o.y + u * 0.04, dayW = vay ? u * 0.62 : u * 0.22;
+  const th = new Path2D(), sw = u * 0.17, ww = u * 0.13;
+  const dayY = vay ? o.y + u * 1.9 : o.y + u * 0.04, dayW = vay ? u * 0.58 : u * 0.15;
   th.moveTo(N[0] - sw, N[1] + u * 0.1); th.quadraticCurveTo(N[0], N[1] - u * 0.05, N[0] + sw, N[1] + u * 0.1);
   if (vay) { th.quadraticCurveTo(o.x + ww, o.y - u * 1.0, o.x + ww, o.y - u * 0.2); th.lineTo(o.x + dayW, dayY); th.lineTo(o.x - dayW, dayY); th.lineTo(o.x - ww, o.y - u * 0.2); th.quadraticCurveTo(o.x - ww, o.y - u * 1.0, N[0] - sw, N[1] + u * 0.1); }
   else { th.quadraticCurveTo(o.x + ww + u * 0.02, o.y - u * 1.1, o.x + dayW, dayY); th.lineTo(o.x - dayW, dayY); th.quadraticCurveTo(o.x - ww - u * 0.02, o.y - u * 1.1, N[0] - sw, N[1] + u * 0.1); }
@@ -162,7 +176,7 @@ function nguoi(o) {
   const tilt = (o.dauNg || 0) * PI / 180, C = [N[0] + Math.sin(tilt) * u * 1.08, N[1] - Math.cos(tilt) * u * 1.08];
   g.fillStyle = MUC; net(chia(N, lerp(N, C, 0.12), 2), w, 0);
   g.save(); g.translate(...C); g.rotate(tilt);
-  vf(ov(0, 0, u, u * 0.97), o.da || DA, lw);
+  vf(ov(0, 0, u, u * 0.97), o.da || DA, u * 0.095);
   if (o.rau) rau(u, lw);
   const m = MAT[o.mat || 'cuoi']; mat(m, u, lw, o.huong || 1);
   (TOC[o.toc] || TOC.ngan)(u, lw);
@@ -173,12 +187,13 @@ function nguoi(o) {
   g.restore();
   // tay: nét mảnh; chỗ đè lên thân đen có viền trắng (khe) để vẫn đọc được
   const tay = o.tay || [[-0.42, 2.7], [0.42, 2.7]];
-  for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, S = P(N, [s * 0.26, 0.14]), Hd = P(N, tay[i]);
+  for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, S = P(N, [s * 0.13, 0.06]), Hd = P(N, tay[i]);
     const pole = o.cucTay && o.cucTay[i] ? P(N, o.cucTay[i]) : P(N, [s * 1.6, 1.4]);
-    const [E, H2] = ik(S, Hd, u * 1.45, u * 1.35, pole); const pts = [...chia(S, E), ...chia(E, H2).slice(1)];
+    const [E, H2] = o.khuyu && o.khuyu[i] ? [P(N, o.khuyu[i]), Hd] : ik(S, Hd, u * 1.45, u * 1.35, pole); const pts = [...chia(S, E), ...chia(E, H2).slice(1)];
     g.save(); g.clip(th); g.fillStyle = '#fff'; net(pts, w + u * 0.12, 0); g.restore();
     g.fillStyle = MUC; net(pts, w, 0);
     if (o.cam && o.cam[i]) { o.cam[i](H2[0], H2[1]); g.fillStyle = MUC; g.beginPath(); g.arc(H2[0], H2[1], u * 0.11, 0, 7); g.fill(); }
+    else if (o.tay && !(o.ngon && o.ngon[i])) { const a = Math.atan2(H2[1] - E[1], H2[0] - E[0]); g.fillStyle = MUC; g.beginPath(); g.ellipse(H2[0] + Math.cos(a) * u * 0.06, H2[1] + Math.sin(a) * u * 0.06, u * 0.13, u * 0.1, a, 0, 7); g.fill(); } // bàn tay găng nhỏ khi cử động
     if (o.ngon && o.ngon[i]) { const [dx, dy] = o.ngon[i]; g.fillStyle = MUC; net(chia(H2, [H2[0] + dx * u * 0.3, H2[1] + dy * u * 0.3], 2), w * 0.9, 0); } }
   return { C, N };
 }
@@ -219,7 +234,7 @@ const TU = { // tư thế (đích tay theo cổ, đích chân theo hông)
   hong: { tay: [[-0.3, 2.0], [0.3, 2.0]], cucTay: [[-2.2, 1.0], [2.2, 1.0]], chan: [[-0.6, 4.45], [0.6, 4.45]] },
   omDau: { tay: [[-1.0, -1.05], [1.0, -1.05]], cucTay: [[-2.0, 0.6], [2.0, 0.6]] },
   gaiDau: { tay: [[-0.42, 2.7], [0.55, -1.95]], cucTay: [null, [2.2, -0.3]], dauNg: 6 },
-  cam: { tay: [[0.2, 1.5], [-0.02, 0.02]], cucTay: [[-1.6, 1.2], [0.6, 2.6]], dauNg: 6 },
+  cam: { tay: [[-0.42, 2.7], [0.1, -0.12]], khuyu: [null, [0.78, 1.35]], dauNg: 5 },
   chi: { tay: [[-0.42, 2.7], [2.5, 0.45]] },
   di: { tay: [[-0.85, 2.45], [0.75, 2.5]], cucTay: [[-0.5, 2], [1.5, 1.2]], chan: [[0.95, 4.35], [-0.9, 4.35]], ban: [1, 1], goi: 0.6 },
 };
@@ -303,7 +318,7 @@ function castSheet() {
   nhan('chicken-man statue', 840, 775);
   const yg = 1250;
   nguoi({ x: 220, y: HONG(yg, u), u, mau: '#2c3550', soMi: true, caVat: '#2e6fd6', toc: 'ngan', kinh: true, mat: 'vui', ...TU.hoan2 });
-  nguoi({ x: 500, y: HONG(yg, u), u, mau: MUC, than: 'vay', toc: 'bui', mat: 'vui', ...TU.hoan2 });
+  nguoi({ x: 500, y: HONG(yg, u), u, mau: MUC, than: 'vay', toc: 'bob', mat: 'vui', ...TU.hoan2 });
   nguoi({ x: 770, y: HONG(yg, u * 0.7), u: u * 0.7, mau: '#ffcc33', than: 'vay', toc: 'bim', mat: 'sung', ...TU.hoan2 });
   nhan('Japanese family', 500, yg + 60);
   ngau = 4; g.fillStyle = '#cfe6ff'; for (let i = 0; i < 50; i++) { g.beginPath(); g.arc(rnd() * 1080, 1370 + rnd() * 430, 3 + rnd() * 4, 0, 7); g.fill(); }
@@ -359,7 +374,7 @@ function canh9() {
   const u = 44, chan = 1800;
   const giaDinh = [
     { x: 650, u, mau: '#2c3550', soMi: true, caVat: '#2e6fd6', toc: 'ngan', kinh: true, mat: 'vui', dauNg: -10, ...TU.hong },
-    { x: 850, u, mau: MUC, than: 'vay', toc: 'bui', mat: 'vui', dauNg: -12, ...TU.xoaTay },
+    { x: 850, u, mau: MUC, than: 'vay', toc: 'bob', mat: 'vui', dauNg: -12, ...TU.xoaTay },
     { x: 470, u: u * 0.7, mau: '#ffcc33', than: 'vay', toc: 'bim', mat: 'sung', dauNg: -8, ...TU.hoan2 },
   ];
   for (const o of giaDinh) { const r = nguoi({ ...o, y: HONG(chan, o.u) });
