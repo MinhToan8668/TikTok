@@ -115,7 +115,7 @@ def quay(sh):
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = float(os.environ.get('PHOI', '0.2'))
     vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.pass_alpha_threshold = 0.5
     vien_muc(sc, muc=(0.03, 0.03, 0.08, 1), bao_hoa=1.1, khu_rang=True)
-    r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = True
+    r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = False   # bị ngắt giữa chừng thì khung đó render lại
     bpy.ops.render.render(animation=True); print('XONG', sh['id'])
 
 os.makedirs(OUT, exist_ok=True)
