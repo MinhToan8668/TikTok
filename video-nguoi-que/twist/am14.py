@@ -88,7 +88,7 @@ def tb(x, k): c = np.cumsum(np.concatenate([np.zeros(k // 2 + 1), x, np.zeros(k 
 k = int(0.02 * SR); env = np.sqrt(np.maximum(tb(voice ** 2, k), 0)); gate = env > 0.25 * np.percentile(env, 90)
 vref = np.sqrt(np.mean(voice[gate] ** 2))
 rms = lambda x: np.sqrt(np.mean(x[np.abs(x) > 1e-4] ** 2))
-music *= vref * 10 ** (-14 / 20) / rms(music)
+music *= vref * 10 ** (-11 / 20) / rms(music)
 sm = int(0.25 * SR); duck = 1 - 0.5 * np.clip(tb(gate.astype(float), sm), 0, 1); music *= duck
 sfx *= vref * 10 ** (-9 / 20) / rms(sfx); pk = np.abs(sfx).max(); vpk = np.abs(voice).max()
 if pk > 0.8 * vpk: sfx *= 0.8 * vpk / pk
