@@ -621,5 +621,6 @@ else:
             L.new(cur, kw.inputs[0]); cur = kw.outputs[0]
         except Exception as e: print('khong co Kuwahara', e)
         L.new(cur, out.inputs[0])
-bpy.ops.render.render(write_still=True)
-print('XONG', OUT)
+if os.environ.get('KHONG_RENDER') != '1':   # phim14_3d.py dùng lại cảnh, tự render
+    bpy.ops.render.render(write_still=True)
+    print('XONG', OUT)
