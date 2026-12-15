@@ -212,7 +212,7 @@ def pho_dem(f0, f1):
 def tiem(f0, f1, mood='am'):
     """Trong tiệm gà: quầy sọc đỏ trắng, bảng thực đơn, áp phích, nồi chiên bốc hơi, dây đèn. mood: am | lanh | hoang_hon | le_hoi."""
     WY, XL, XR, TR = 3.0, -3.2, 3.2, 3.2
-    troi({'am': 'dem', 'lanh': 'xam', 'hoang_hon': 'hoang_hon', 'le_hoi': 'dem'}[mood], 0.5)
+    troi({'am': 'dem', 'lanh': 'xam', 'hoang_hon': 'hoang_hon', 'le_hoi': 'dem'}[mood], 0.35)
     TUONG = {'am': '#f2dcae', 'lanh': '#a8b4c4', 'hoang_hon': '#f4d0a8', 'le_hoi': '#f6e0b0'}[mood]
     hop((0, -1, -0.05), (7, 9, 0.1), mat('#9a6a46', 0.6, 0.18))
     for i in range(-6, 7): hop((i * 0.5, -1, 0.002), (0.02, 9, 0.005), mat('#8a5228', 0.7), col=KM)
@@ -246,13 +246,13 @@ def tiem(f0, f1, mood='am'):
     hop((-0.7, -0.35, 1.12), (0.18, 0.12, 0.14), mat('#c8ccd4', 0.2, kim=1.0)); hop((-0.7, -0.35, 1.2), (0.14, 0.03, 0.06), mat('#ffffff', 0.8))   # hộp khăn giấy
     day_den(XL + 0.2, XR - 0.2, WY - 0.2, 3.05, 24, f0, f1, 0.2, 7)
     # đèn treo
-    sang_ = {'am': (1.0, '#ffb060'), 'lanh': (0.45, '#cfe0ff'), 'hoang_hon': (0.8, '#ffb070'), 'le_hoi': (1.3, '#ffb060')}[mood]
+    sang_ = {'am': (1.0, '#ffdcb0'), 'lanh': (0.45, '#cfe0ff'), 'hoang_hon': (0.8, '#ffc890'), 'le_hoi': (1.3, '#ffe2c0')}[mood]
     dens = []
     for x in (-0.9, 1.0):
         tru((x, 0.0, TR), (x, 0.0, TR - 0.7), 0.01, mat('#1a1a1a', 0.5)); tru((x, 0.0, TR - 0.7), (x, 0.0, TR - 0.95), 0.05, mat(DO, 0.4), r2=0.3)
         cau((x, 0.0, TR - 0.98), 0.07, mat('#fff0c0', 0.3, sang=15 * sang_[0])); dens.append(den('POINT', (x, 0.0, TR - 1.05), mau=sang_[1], w=350 * sang_[0], kt=0.1))
     if mood == 'lanh': nhap_nhay(dens[1], f0, f1, 20, 260, 6, 9); dens[0].data.energy = 0
-    den('AREA', (0, -3.5, TR - 0.1), (0, 0, 0.5), mau={'am': '#ffd0a0', 'lanh': '#a8c0e8', 'hoang_hon': '#ff9a70', 'le_hoi': '#ffc890'}[mood], w=500 * sang_[0], kt=4)
+    den('AREA', (0, -3.5, TR - 0.1), (0, 0, 0.5), mau={'am': '#fff0dc', 'lanh': '#a8c0e8', 'hoang_hon': '#ffb890', 'le_hoi': '#fff2e0'}[mood], w=500 * sang_[0], kt=4)
     if mood == 'hoang_hon': den('AREA', (1.6, WY + 0.6, 2.0), (0, -2, 0.8), mau='#ff8a50', w=900, kt=1.6)
     else: den('AREA', (1.6, WY + 0.6, 2.0), (0.5, -1, 0.8), mau='#6a8aff', w=200, kt=1.6)
     return {}
@@ -345,11 +345,15 @@ def toa_nha(f0, f1):
     """Toà văn phòng giữa trời nắng: cửa sổ đầy người làm việc tí hon (ảnh), một ô cửa lớn là phòng giám đốc của Takeshi."""
     troi('ngay', 1.0)
     hop((0, 10, -0.1), (60, 60, 0.2), mat('#7a9a6a', 0.9, 0.2))
-    hop((0, 4.5, 10), (8, 3, 20), mat('#e8e0d0', 0.7, 0.1))
+    vo = mat('#e8e0d0', 0.7, 0.1); hop((0, 7.5, 10), (8, 5, 20), vo)
+    oz0 = 1.2 + 4 * 1.2
+    for c, kt in [((-2.4, 3.05, 10), (3.2, 0.1, 20)), ((2.4, 3.05, 10), (3.2, 0.1, 20)), ((0, 3.05, (oz0 - 0.7) / 2), (1.6, 0.1, oz0 - 0.7)), ((0, 3.05, (oz0 + 0.7 + 20) / 2), (1.6, 0.1, 20 - oz0 - 0.7))]: hop(c, kt, vo)
+    for s_ in (-1, 1): hop((s_ * 3.95, 5.0, 10), (0.1, 4, 20), vo)
     anh_cs = mat_anh(os.path.join(GOC, 'stills', 's14', 'the', 'cuaso.png'), 1.2)
     for r_ in range(16):
         for c in range(7):
-            if r_ == 4 and c in (3,): continue
+            if c == 3 and abs(r_ - 4) <= 0: continue
+            if c == 3 and r_ in (3, 5): pass
             tam((-3.0 + c * 1.0, 2.99, 1.2 + r_ * 1.2), (0.8, 0.9), anh_cs)
     # phòng giám đốc (tầng 5, ô giữa): hộp phòng phía sau một ô cửa trống lớn
     oy, oz = 2.99, 1.2 + 4 * 1.2

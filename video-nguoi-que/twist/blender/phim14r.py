@@ -26,7 +26,7 @@ def the(ten, thu, x, y, z0, k, nam=False):
     fs = sorted(os.listdir(thu)); im = bpy.data.images.load(os.path.join(thu, fs[0])); im.source = 'SEQUENCE'; tx.image = im
     iu = tx.image_user; iu.frame_start = int(fs[0][1:5]); iu.frame_offset = iu.frame_start - 1; iu.frame_duration = len(fs) + 9999; iu.use_auto_refresh = True
     bs = N.new('ShaderNodeBsdfPrincipled'); bs.inputs['Roughness'].default_value = 1.0; bs.inputs['Specular IOR Level'].default_value = 0.0
-    L.new(tx.outputs['Color'], bs.inputs['Base Color']); L.new(tx.outputs['Color'], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = 0.32
+    L.new(tx.outputs['Color'], bs.inputs['Base Color']); L.new(tx.outputs['Color'], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = 0.5
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); L.new(tx.outputs['Alpha'], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(bs.outputs[0], mx.inputs[2])
     out = N.new('ShaderNodeOutputMaterial'); L.new(mx.outputs[0], out.inputs[0]); me.materials.append(m)
     if nam: c = o.constraints.new('DAMPED_TRACK'); c.target = sc.camera; c.track_axis = 'TRACK_NEGATIVE_Y'   # cảnh nhìn từ trên xuống: thẻ ngả về máy quay
@@ -114,7 +114,7 @@ def quay(sh):
     r.resolution_x = RONG; r.resolution_y = RONG * 16 // 9
     sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Punchy'; sc.view_settings.exposure = float(os.environ.get('PHOI', '0.2'))
     vl = sc.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.pass_alpha_threshold = 0.5
-    vien_muc(sc, muc=(0.03, 0.03, 0.08, 1), bao_hoa=1.25, khu_rang=True)
+    vien_muc(sc, muc=(0.03, 0.03, 0.08, 1), bao_hoa=1.1, khu_rang=True)
     r.image_settings.file_format = 'PNG'; r.filepath = os.path.abspath(OUT) + '/f'; r.use_file_extension = True; r.use_overwrite = False; r.use_placeholder = True
     bpy.ops.render.render(animation=True); print('XONG', sh['id'])
 
