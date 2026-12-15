@@ -93,7 +93,7 @@ def tuyet_roi(vung, n, f0, f1, toc=0.6, cao=7.0, seed=3):
     """Tuyết rơi: hạt tròn nhỏ dưới một gốc chung, gốc trượt xuống theo thời gian (đủ cao để không hết hạt)."""
     x0, x1, y0, y1 = vung; m = bpy.data.materials.new('tuyet'); m.use_nodes = True; N_ = m.node_tree.nodes; L_ = m.node_tree.links
     for n_ in list(N_): N_.remove(n_)
-    e_ = N_.new('ShaderNodeEmission'); e_.inputs['Strength'].default_value = 2.5; t_ = N_.new('ShaderNodeBsdfTransparent'); mx_ = N_.new('ShaderNodeMixShader'); mx_.inputs[0].default_value = 0.45
+    e_ = N_.new('ShaderNodeEmission'); e_.inputs['Strength'].default_value = 2.5; t_ = N_.new('ShaderNodeBsdfTransparent'); mx_ = N_.new('ShaderNodeMixShader'); mx_.inputs[0].default_value = 0.62
     L_.new(t_.outputs[0], mx_.inputs[1]); L_.new(e_.outputs[0], mx_.inputs[2]); o_ = N_.new('ShaderNodeOutputMaterial'); L_.new(mx_.outputs[0], o_.inputs[0])
     bpy.ops.object.empty_add(location=(0, 0, 0)); goc = bpy.context.object; r = random.Random(seed)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=8, ring_count=5, location=(0, 0, -50)); mau_ = bpy.context.object; mau_.data.materials.append(m)
@@ -413,8 +413,8 @@ def phong_khach(f0, f1, mood='tv'):
     em = man.data.materials[0].node_tree.nodes['Emission']; r = random.Random(4); f = f0
     while f <= f1: em.inputs['Strength'].default_value = r.uniform(1.3, 1.9); em.inputs['Strength'].keyframe_insert('default_value', frame=f); f += r.randint(2, 5)
     mo_hinh('mantel_clock_01', (tx + 0.55, ty, 0.56), k=1.2)
-    tv = den('AREA', (tx - 0.1, 0.5, 1.0), (0.5, -1.2, 1.0), mau='#5a9aff', w=160 if mood == 'tv' else 40, kt=0.6)
-    nhap_nhay(tv, f0, f1, 110 if mood == 'tv' else 30, 200 if mood == 'tv' else 50, 4, 3)
+    tv = den('AREA', (tx - 0.1, 0.5, 1.0), (0.5, -1.2, 1.0), mau='#5a9aff', w=260 if mood == 'tv' else 40, kt=0.6)
+    nhap_nhay(tv, f0, f1, 200 if mood == 'tv' else 30, 320 if mood == 'tv' else 50, 4, 3)
     # kotatsu: chăn đỏ hoa văn + mặt bàn gỗ, xô gà và chén trà
     hop((0.4, -0.9, 0.2), (1.25, 1.05, 0.4), mat('#c8503a', 0.95, 0.22), vat=0.06)
     mo_hinh('chinese_tea_table', (0.4, -0.9, 0.0), k=1.08)
@@ -426,7 +426,7 @@ def phong_khach(f0, f1, mood='tv'):
     mo_hinh('wall_clock', (-0.2, WY - 0.09, 2.3), k=1.0)
     day_den(-2.8, 2.8, WY - 0.12, 2.6, 22, f0, f1, 0.1, 5)
     if mood == 'yes': den('AREA', (0.3, -1.5, 2.7), (0.3, 0.3, 0), mau='#ffb070', w=900, kt=3); den('POINT', (2.5, 1.2, 1.2), mau='#ff6aa0', w=200, kt=0.5)
-    else: den('AREA', (0.3, -1.5, 2.7), (0.3, 0.3, 0), mau='#3a4a8a', w=80, kt=3)
+    else: den('AREA', (0.3, -1.5, 2.7), (0.3, 0.3, 0), mau='#4a5aa0', w=260, kt=3); den('AREA', (-1.0, -2.5, 1.8), (-1.2, 0.5, 1.0), mau='#6a7ac0', w=120, kt=2)
     return {}
 
 def toa_nha(f0, f1):
