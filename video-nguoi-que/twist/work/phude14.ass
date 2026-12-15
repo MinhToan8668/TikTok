@@ -1,0 +1,110 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Chu,Inter ExtraBold,96,&H00FFFFFF,&H00FFFFFF,&H00141018,&H00000000,-1,0,0,0,100,100,0,0,1,6,0,5,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:00.32,Chu,,0,0,0,,{\pos(540,1290)}Every
+Dialogue: 0,0:00:00.32,0:00:00.68,Chu,,0,0,0,,{\pos(540,1290)}Christmas
+Dialogue: 0,0:00:00.68,0:00:01.02,Chu,,0,0,0,,{\pos(540,1290)}in Japan
+Dialogue: 0,0:00:01.48,0:00:01.92,Chu,,0,0,0,,{\pos(540,1290)}people queue
+Dialogue: 0,0:00:01.92,0:00:02.18,Chu,,0,0,0,,{\pos(540,1290)}for
+Dialogue: 0,0:00:02.18,0:00:02.56,Chu,,0,0,0,,{\pos(540,1290)}hours
+Dialogue: 0,0:00:02.56,0:00:02.94,Chu,,0,0,0,,{\pos(540,1290)}in the
+Dialogue: 0,0:00:02.94,0:00:03.20,Chu,,0,0,0,,{\pos(540,1290)}snow…
+Dialogue: 0,0:00:03.20,0:00:03.78,Chu,,0,0,0,,{\pos(540,1290)}for
+Dialogue: 0,0:00:03.78,0:00:04.20,Chu,,0,0,0,,{\pos(540,1290)}a bucket
+Dialogue: 0,0:00:04.20,0:00:04.58,Chu,,0,0,0,,{\pos(540,1290)}of fried
+Dialogue: 0,0:00:04.58,0:00:04.90,Chu,,0,0,0,,{\pos(540,1290)}chicken
+Dialogue: 0,0:00:05.36,0:00:05.70,Chu,,0,0,0,,{\pos(540,1290)}And it all
+Dialogue: 0,0:00:05.70,0:00:06.00,Chu,,0,0,0,,{\pos(540,1290)}started
+Dialogue: 0,0:00:06.00,0:00:06.32,Chu,,0,0,0,,{\pos(540,1290)}with
+Dialogue: 0,0:00:06.32,0:00:06.54,Chu,,0,0,0,,{\pos(540,1290)}one
+Dialogue: 0,0:00:06.54,0:00:06.94,Chu,,0,0,0,,{\pos(540,1290)}very
+Dialogue: 0,0:00:06.94,0:00:07.46,Chu,,0,0,0,,{\pos(540,1290)}nervous
+Dialogue: 0,0:00:07.46,0:00:07.76,Chu,,0,0,0,,{\pos(540,1290)}chicken
+Dialogue: 0,0:00:07.76,0:00:08.06,Chu,,0,0,0,,{\pos(540,1290)}shop
+Dialogue: 0,0:00:08.06,0:00:08.40,Chu,,0,0,0,,{\pos(540,1290)}manager
+Dialogue: 0,0:00:08.90,0:00:09.20,Chu,,0,0,0,,{\pos(540,1290)}It's 1970
+Dialogue: 0,0:00:10.18,0:00:10.44,Chu,,0,0,0,,{\pos(540,1290)}In Japan
+Dialogue: 0,0:00:10.92,0:00:11.20,Chu,,0,0,0,,{\pos(540,1290)}Christmas
+Dialogue: 0,0:00:11.20,0:00:11.78,Chu,,0,0,0,,{\pos(540,1290)}is just
+Dialogue: 0,0:00:11.78,0:00:12.08,Chu,,0,0,0,,{\pos(540,1290)}a normal
+Dialogue: 0,0:00:12.08,0:00:12.92,Chu,,0,0,0,,{\pos(540,1290)}workday
+Dialogue: 0,0:00:12.92,0:00:13.20,Chu,,0,0,0,,{\pos(540,1290)}No turkey
+Dialogue: 0,0:00:13.68,0:00:14.08,Chu,,0,0,0,,{\pos(540,1290)}No family
+Dialogue: 0,0:00:14.08,0:00:14.76,Chu,,0,0,0,,{\pos(540,1290)}dinner
+Dialogue: 0,0:00:14.76,0:00:15.28,Chu,,0,0,0,,{\pos(540,1290)}And Takeshi's
+Dialogue: 0,0:00:15.28,0:00:15.66,Chu,,0,0,0,,{\pos(540,1290)}brand new
+Dialogue: 0,0:00:15.66,0:00:15.90,Chu,,0,0,0,,{\pos(540,1290)}chicken
+Dialogue: 0,0:00:15.90,0:00:16.60,Chu,,0,0,0,,{\pos(540,1290)}shop?
+Dialogue: 0,0:00:16.60,0:00:16.70,Chu,,0,0,0,,{\pos(540,1290)}Empty
+Dialogue: 0,0:00:17.44,0:00:17.84,Chu,,0,0,0,,{\pos(540,1290)}Then
+Dialogue: 0,0:00:17.84,0:00:18.78,Chu,,0,0,0,,{\pos(540,1290)}legend says
+Dialogue: 0,0:00:18.78,0:00:18.92,Chu,,0,0,0,,{\pos(540,1290)}two
+Dialogue: 0,0:00:18.92,0:00:19.34,Chu,,0,0,0,,{\pos(540,1290)}foreigners
+Dialogue: 0,0:00:19.34,0:00:19.72,Chu,,0,0,0,,{\pos(540,1290)}walk
+Dialogue: 0,0:00:19.72,0:00:20.22,Chu,,0,0,0,,{\pos(540,1290)}in
+Dialogue: 0,0:00:20.22,0:00:20.46,Chu,,0,0,0,,{\pos(540,1290)}"Christmas
+Dialogue: 0,0:00:20.46,0:00:20.82,Chu,,0,0,0,,{\pos(540,1290)}without
+Dialogue: 0,0:00:20.82,0:00:21.14,Chu,,0,0,0,,{\pos(540,1290)}turkey…
+Dialogue: 0,0:00:21.14,0:00:21.80,Chu,,0,0,0,,{\pos(540,1290)}just
+Dialogue: 0,0:00:21.80,0:00:22.12,Chu,,0,0,0,,{\pos(540,1290)}isn't
+Dialogue: 0,0:00:22.12,0:00:22.36,Chu,,0,0,0,,{\pos(540,1290)}Christmas."
+Dialogue: 0,0:00:23.02,0:00:23.32,Chu,,0,0,0,,{\pos(540,1290)}There's no
+Dialogue: 0,0:00:23.32,0:00:23.62,Chu,,0,0,0,,{\pos(540,1290)}turkey
+Dialogue: 0,0:00:23.62,0:00:24.10,Chu,,0,0,0,,{\pos(540,1290)}anywhere
+Dialogue: 0,0:00:24.10,0:00:24.54,Chu,,0,0,0,,{\pos(540,1290)}in Japan
+Dialogue: 0,0:00:25.00,0:00:25.44,Chu,,0,0,0,,{\pos(540,1290)}Takeshi
+Dialogue: 0,0:00:25.44,0:00:25.80,Chu,,0,0,0,,{\pos(540,1290)}looks at
+Dialogue: 0,0:00:25.80,0:00:26.48,Chu,,0,0,0,,{\pos(540,1290)}his chicken
+Dialogue: 0,0:00:26.48,0:00:26.80,Chu,,0,0,0,,{\pos(540,1290)}"Chicken…
+Dialogue: 0,0:00:26.80,0:00:27.58,Chu,,0,0,0,,{\pos(540,1290)}is basically
+Dialogue: 0,0:00:27.58,0:00:28.02,Chu,,0,0,0,,{\pos(540,1290)}a tiny
+Dialogue: 0,0:00:28.02,0:00:28.34,Chu,,0,0,0,,{\pos(540,1290)}turkey!"
+Dialogue: 0,0:00:28.34,0:00:29.02,Chu,,0,0,0,,{\pos(540,1290)}Four
+Dialogue: 0,0:00:29.02,0:00:29.26,Chu,,0,0,0,,{\pos(540,1290)}years
+Dialogue: 0,0:00:29.26,0:00:29.78,Chu,,0,0,0,,{\pos(540,1290)}later
+Dialogue: 0,0:00:29.78,0:00:30.04,Chu,,0,0,0,,{\pos(540,1290)}it's on
+Dialogue: 0,0:00:30.04,0:00:30.84,Chu,,0,0,0,,{\pos(540,1290)}TV all
+Dialogue: 0,0:00:30.84,0:00:31.14,Chu,,0,0,0,,{\pos(540,1290)}over
+Dialogue: 0,0:00:31.14,0:00:31.40,Chu,,0,0,0,,{\pos(540,1290)}Japan
+Dialogue: 0,0:00:32.24,0:00:32.62,Chu,,0,0,0,,{\pos(540,1290)}"Kentucky for
+Dialogue: 0,0:00:32.62,0:00:32.98,Chu,,0,0,0,,{\pos(540,1290)}Christmas!"
+Dialogue: 0,0:00:33.52,0:00:33.76,Chu,,0,0,0,,{\pos(540,1290)}And Japan
+Dialogue: 0,0:00:33.76,0:00:34.66,Chu,,0,0,0,,{\pos(540,1290)}says…
+Dialogue: 0,0:00:34.66,0:00:34.94,Chu,,0,0,0,,{\pos(540,1290)}yes
+Dialogue: 0,0:00:35.40,0:00:35.74,Chu,,0,0,0,,{\pos(540,1290)}Families
+Dialogue: 0,0:00:35.74,0:00:36.08,Chu,,0,0,0,,{\pos(540,1290)}order
+Dialogue: 0,0:00:36.08,0:00:36.44,Chu,,0,0,0,,{\pos(540,1290)}weeks
+Dialogue: 0,0:00:36.44,0:00:37.16,Chu,,0,0,0,,{\pos(540,1290)}ahead
+Dialogue: 0,0:00:37.16,0:00:37.46,Chu,,0,0,0,,{\pos(540,1290)}Shops
+Dialogue: 0,0:00:37.46,0:00:37.70,Chu,,0,0,0,,{\pos(540,1290)}sell
+Dialogue: 0,0:00:37.70,0:00:37.92,Chu,,0,0,0,,{\pos(540,1290)}out
+Dialogue: 0,0:00:38.42,0:00:38.66,Chu,,0,0,0,,{\pos(540,1290)}Even the old
+Dialogue: 0,0:00:38.66,0:00:38.92,Chu,,0,0,0,,{\pos(540,1290)}chicken
+Dialogue: 0,0:00:38.92,0:00:39.16,Chu,,0,0,0,,{\pos(540,1290)}man
+Dialogue: 0,0:00:39.16,0:00:39.44,Chu,,0,0,0,,{\pos(540,1290)}statue
+Dialogue: 0,0:00:39.44,0:00:39.74,Chu,,0,0,0,,{\pos(540,1290)}gets
+Dialogue: 0,0:00:39.74,0:00:40.24,Chu,,0,0,0,,{\pos(540,1290)}a Santa
+Dialogue: 0,0:00:40.24,0:00:40.82,Chu,,0,0,0,,{\pos(540,1290)}suit
+Dialogue: 0,0:00:40.82,0:00:41.70,Chu,,0,0,0,,{\pos(540,1290)}And Takeshi?
+Dialogue: 0,0:00:41.70,0:00:42.04,Chu,,0,0,0,,{\pos(540,1290)}He becomes
+Dialogue: 0,0:00:42.04,0:00:42.28,Chu,,0,0,0,,{\pos(540,1290)}the
+Dialogue: 0,0:00:42.28,0:00:42.54,Chu,,0,0,0,,{\pos(540,1290)}boss
+Dialogue: 0,0:00:42.54,0:00:42.86,Chu,,0,0,0,,{\pos(540,1290)}of the
+Dialogue: 0,0:00:42.86,0:00:43.06,Chu,,0,0,0,,{\pos(540,1290)}whole
+Dialogue: 0,0:00:43.06,0:00:43.88,Chu,,0,0,0,,{\pos(540,1290)}company
+Dialogue: 0,0:00:43.88,0:00:44.10,Chu,,0,0,0,,{\pos(540,1290)}He didn't
+Dialogue: 0,0:00:44.10,0:00:44.42,Chu,,0,0,0,,{\pos(540,1290)}follow
+Dialogue: 0,0:00:44.42,0:00:44.78,Chu,,0,0,0,,{\pos(540,1290)}a Christmas
+Dialogue: 0,0:00:44.78,0:00:45.12,Chu,,0,0,0,,{\pos(540,1290)}tradition
+Dialogue: 0,0:00:45.66,0:00:45.90,Chu,,0,0,0,,{\pos(540,1290)}He cooked
+Dialogue: 0,0:00:45.90,0:00:46.16,Chu,,0,0,0,,{\pos(540,1290)}one
+Dialogue: 0,0:00:46.16,0:00:46.36,Chu,,0,0,0,,{\pos(540,1290)}up

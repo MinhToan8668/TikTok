@@ -19,7 +19,7 @@ def _nt(m):
     for n in list(nt.nodes): nt.nodes.remove(n)
     return nt.nodes, nt.links
 
-def pbr(ten, co=1.0, tint=None, rough_k=1.0, coat=0.0):
+def pbr(ten, co=1.0, tint=None, rough_k=1.0, coat=0.0, don=None):
     """Vật liệu ảnh Poly Haven (màu, pháp tuyến, độ nhám), chiếu hộp theo toạ độ vật thể."""
     m = bpy.data.materials.new(ten); N, L = _nt(m)
     b = N.new('ShaderNodeBsdfPrincipled'); o = N.new('ShaderNodeOutputMaterial'); L.new(b.outputs[0], o.inputs[0])
@@ -32,6 +32,8 @@ def pbr(ten, co=1.0, tint=None, rough_k=1.0, coat=0.0):
     if tint:
         mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0
         L.new(out, mx.inputs[6]); mx.inputs[7].default_value = (*tint, 1); out = mx.outputs[2]
+    if don:   # màu đơn sạch, chỉ giữ 15% vân ảnh
+        mx2 = N.new('ShaderNodeMix'); mx2.data_type = 'RGBA'; mx2.inputs[0].default_value = 0.15; mx2.inputs[6].default_value = (*don, 1); L.new(out, mx2.inputs[7]); out = mx2.outputs[2]
     L.new(out, b.inputs['Base Color'])
     if os.path.exists(os.path.join(TAI, f'{ten}_nham.jpg')):
         r = anh('nham', False); mr = N.new('ShaderNodeMath'); mr.operation = 'MULTIPLY'; mr.inputs[1].default_value = rough_k
@@ -150,11 +152,12 @@ def the_gioi(col, manh):
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (*col, 1); bg.inputs['Strength'].default_value = manh
 
-def troi_dem(y=22, x=0):
+def troi_ve(y=22, x=0, ngay=False):
     bpy.ops.mesh.primitive_plane_add(size=70, location=(x, y, 12), rotation=(math.pi / 2, 0, 0)); bt = bpy.context.object
     m = bpy.data.materials.new('troi'); N, L = _nt(m); tc = N.new('ShaderNodeTexCoord'); sp = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Generated'], sp.inputs[0])
     cr = N.new('ShaderNodeValToRGB'); L.new(sp.outputs[1], cr.inputs[0]); el = cr.color_ramp.elements
-    el[0].position = 0.36; el[0].color = (0.35, 0.28, 0.6, 1); el[1].position = 0.62; el[1].color = (0.012, 0.03, 0.16, 1); e = el.new(0.45); e.color = (0.07, 0.1, 0.38, 1)
+    if ngay: el[0].position = 0.33; el[0].color = (0.74, 0.92, 1.0, 1); el[1].position = 0.6; el[1].color = (0.03, 0.22, 0.75, 1); e = el.new(0.42); e.color = (0.25, 0.6, 1.0, 1)
+    else: el[0].position = 0.36; el[0].color = (0.35, 0.28, 0.6, 1); el[1].position = 0.62; el[1].color = (0.012, 0.03, 0.16, 1); e = el.new(0.45); e.color = (0.07, 0.1, 0.38, 1)
     em = N.new('ShaderNodeEmission'); L.new(cr.outputs[0], em.inputs['Color']); em.inputs['Strength'].default_value = 1.0
     o = N.new('ShaderNodeOutputMaterial'); L.new(em.outputs[0], o.inputs[0]); bt.data.materials.append(m)
     try: bt.visible_diffuse = False; bt.visible_glossy = True
@@ -223,7 +226,7 @@ def tiem(sold_out=False, ke_trong=False):
     tran = 3.1; WY = 2.6; XL, XR = -3.0, 3.0
     san = pbr('wood_floor', 0.7, rough_k=0.8)
     hop((0, -1.0, -0.05), (6.2, 7.4, 0.1), san, vat=0)
-    tuong = pbr('painted_plaster_wall', 0.5, tint=(1.0, 0.9, 0.7))
+    tuong = pbr('painted_plaster_wall', 0.5, tint=(1.0, 0.9, 0.7), don=(0.93, 0.78, 0.55))
     op = pbr('brown_planks_05', 0.9, tint=(1.0, 0.85, 0.7), coat=0.3)
     # tường sau có lỗ cửa sổ (x 0.7..2.1, z 1.1..2.4)
     for c, kt in [((-1.15, WY, tran / 2), (3.7, 0.15, tran)), ((2.55, WY, tran / 2), (0.9, 0.15, tran)), ((1.4, WY, 0.55), (1.4, 0.15, 1.1)), ((1.4, WY, 2.75), (1.4, 0.15, 0.7))]:
@@ -244,7 +247,7 @@ def tiem(sold_out=False, ke_trong=False):
     hop((1.4, WY + 0.02, 1.75), (1.36, 0.01, 1.3), kinh(), vat=0)
     # ngoài cửa sổ: phố tuyết ban đêm
     hop((1.5, 8, -0.05), (16, 10, 0.1), pbr('snow_02', 0.5), vat=0)
-    troi_dem(y=24)
+    troi_ve(y=24)
     for i, (x, y, w, h, c) in enumerate([(-0.2, 6.5, 2.2, 5.5, (0.35, 0.3, 0.45)), (2.2, 7.5, 2.4, 4.0, (0.45, 0.28, 0.25)), (4.4, 6.2, 2.0, 6.0, (0.3, 0.38, 0.45))]):
         hop((x, y, h / 2), (w, 1.4, h), mau(c, 0.85), vat=0)
         for r in range(int(h // 0.9)):
@@ -273,6 +276,7 @@ def tiem(sold_out=False, ke_trong=False):
     day_den(-2.9, 2.9, WY - 0.12, 2.98, 26)
     cay_thong(2.55, 1.9, 1.1)
     # quầy: thân men bóng sọc đỏ trắng + mặt gỗ
+    _tq = set(bpy.data.objects)
     trang = mau((0.92, 0.9, 0.86), 0.22, coat=0.8); do2 = mau((0.78, 0.04, 0.05), 0.22, coat=0.8)
     for i in range(9):
         hop((-1.4 + i * 0.35, -0.55, 0.48), (0.35, 0.05, 0.92), do2 if i % 2 == 0 else trang, vat=0.006)
@@ -282,6 +286,7 @@ def tiem(sold_out=False, ke_trong=False):
     mo_hinh('CashRegister_01', (1.05, -0.1, 1.0), k=0.8)
     # hộp khăn giấy kim loại
     hop((-0.55, -0.35, 1.06), (0.16, 0.1, 0.12), mau((0.75, 0.76, 0.78), 0.25, metal=1.0), vat=0.01); hop((-0.55, -0.35, 1.13), (0.13, 0.02, 0.06), mau((0.98, 0.98, 0.98), 0.7), vat=0.002)
+    if 'TRUOC' in globals(): TRUOC.update(o for o in bpy.data.objects if o not in _tq)
     # ghế đẩu quầy: chân kim loại, nệm đỏ
     for xx in (-2.3, 2.15):
         for a in range(4):
@@ -306,7 +311,7 @@ def dien_thoai(x, y, z, rz=0.0):
 # ---------- phố đêm trước tiệm ----------
 def pho_dem():
     hop((0, 4, -0.05), (30, 30, 0.1), pbr('snow_02', 0.4, tint=(0.95, 0.97, 1.0)), vat=0)
-    troi_dem(y=30)
+    troi_ve(y=30)
     gach = pbr('painted_brick', 0.6, tint=(1.0, 0.9, 0.75))
     hop((1.0, 3.35, 2.1), (4.8, 0.4, 4.2), gach, vat=0)
     do_ = mau((0.75, 0.04, 0.05), 0.25, coat=0.7)
@@ -346,7 +351,7 @@ def phong_khach():
     go = mau((0.38, 0.2, 0.09), 0.5, coat=0.25)
     hop((0, WY - 0.09, 0.05), (5.2, 0.04, 0.1), go, vat=0.003)
     # cửa shoji: giấy mờ, đêm xanh phía sau
-    giay = mau((0.95, 0.93, 0.86), 0.9, trans=0.35, ss=0.2)
+    giay = phat((0.8, 0.85, 1.0), 0.9)
     hop((0.9, WY - 0.06, 1.35), (1.8, 0.015, 1.55), giay, vat=0)
     for i in range(7): hop((0.0 + i * 0.3, WY - 0.08, 1.35), (0.03, 0.03, 1.6), go, vat=0.002)
     for j in range(6): hop((0.9, WY - 0.08, 0.6 + j * 0.3), (1.85, 0.03, 0.03), go, vat=0.002)
@@ -381,31 +386,138 @@ def phong_khach():
     the_gioi((0.08, 0.07, 0.06), 0.4)
 
 # ---------- cảnh ----------
-if CANH in ('s02', 's04', 's07', 's10'):
-    tiem(sold_out=(CANH == 's10'), ke_trong=(CANH == 's10'))
+# TAM=1: chỉ dựng "tấm nền" (không thẻ): ghi vị trí nhân vật trên màn hình (JSON) + mặt nạ vật đứng trước nhân vật.
+TAM = os.environ.get('TAM') == '1'
+NEO = []        # neo nhân vật: (tên, x, y, z0)
+TRUOC = set()   # vật đứng trước nhân vật (quầy, bàn...) để ghép lớp phía trước
+class truoc:
+    def __enter__(self): self.t = set(bpy.data.objects)
+    def __exit__(self, *a): TRUOC.update(o for o in bpy.data.objects if o not in self.t)
+_the_goc = the
+def the(ten, x, y, z0=0.0, k=1.0, bong=True):
+    if TAM: NEO.append((ten, x, y, z0)); return None
+    return _the_goc(ten, x, y, z0, k, bong)
+
+def tiem_quay_truoc(**kw):
+    """Tiệm gà; quầy + đồ trên quầy được đánh dấu là lớp trước."""
+    tiem(**kw)
+def van_phong():
+    tran = 3.0; WY = 2.4
+    hop((0, -1.0, -0.05), (7, 7.4, 0.1), pbr('wood_floor', 0.7, rough_k=0.7), vat=0)
+    vt = mau((0.86, 0.84, 0.78), 0.8)
+    for c, kt in [((-1.6, WY, tran / 2), (2.8, 0.15, tran)), ((2.7, WY, tran / 2), (0.6, 0.15, tran)), ((1.0, WY, 0.45), (2.8, 0.15, 0.9)), ((1.0, WY, 2.8), (2.8, 0.15, 0.4))]:
+        hop(c, kt, vt, vat=0)
+    hop((-3.0, -1.0, tran / 2), (0.15, 7.4, tran), vt, vat=0); hop((3.0, -1.0, tran / 2), (0.15, 7.4, tran), vt, vat=0)
+    hop((0, -1.0, tran + 0.05), (7, 7.4, 0.1), mau((0.95, 0.95, 0.93), 0.8), vat=0)
+    khung = mau((0.25, 0.25, 0.27), 0.35, metal=0.6)
+    for c, kt in [((-0.4, WY - 0.02, 1.75), (0.06, 0.2, 1.7)), ((2.4, WY - 0.02, 1.75), (0.06, 0.2, 1.7)), ((1.0, WY - 0.02, 1.75), (0.04, 0.12, 1.7)), ((1.0, WY - 0.06, 0.92), (2.9, 0.3, 0.05))]:
+        hop(c, kt, khung, vat=0.004)
+    hop((1.0, WY + 0.02, 1.75), (2.8, 0.01, 1.7), kinh(), vat=0)
+    troi_ve(y=26, ngay=True)
+    for i, (x, y, w, h, c) in enumerate([(-0.6, 9, 2.0, 9, (0.7, 0.72, 0.78)), (1.4, 12, 2.4, 13, (0.62, 0.66, 0.74)), (3.6, 10, 2.0, 8, (0.78, 0.74, 0.7)), (5.6, 13, 2.6, 15, (0.6, 0.64, 0.72))]):
+        hop((x, y, h / 2), (w, 2, h), mau(c, 0.7), vat=0)
+        for r in range(int(h // 0.9)):
+            for k_ in range(int(w // 0.5)): hop((x - w / 2 + 0.3 + k_ * 0.5, y - 1.01, 0.7 + r * 0.9), (0.3, 0.02, 0.5), mau((0.25, 0.4, 0.6), 0.1, metal=0.3), vat=0)
+    den('SUN', (0, 0, 8), (-1, 3, 0), mau_=(1.0, 0.95, 0.85), w=3.5, kt=0.02)
+    # bảng biểu đồ đi lên
+    hop((-1.7, WY - 0.09, 1.85), (1.1, 0.04, 0.8), mau((0.97, 0.97, 0.95), 0.6), vat=0.01)
+    xanh = mau((0.1, 0.6, 0.25), 0.5)
+    for (a, b) in [((-2.1, 1.6), (-1.8, 1.8)), ((-1.8, 1.8), (-1.6, 1.72)), ((-1.6, 1.72), (-1.3, 2.1))]:
+        tru((a[0], WY - 0.12, a[1]), (b[0], WY - 0.12, b[1]), 0.025, xanh)
+    mo_hinh('potted_plant_01', (2.5, 1.7, 0), k=0.9)
+    # bàn giám đốc
+    gd = pbr('brown_planks_05', 1.2, tint=(0.85, 0.6, 0.4), rough_k=0.5, coat=0.6)
+    with truoc():
+        hop((0.2, -0.2, 0.74), (2.2, 0.9, 0.06), gd, vat=0.01)
+        hop((0.2, -0.63, 0.37), (2.2, 0.05, 0.72), gd, vat=0.01)
+        hop((0.2, -0.45, 0.82), (0.75, 0.12, 0.13), mau((0.85, 0.65, 0.2), 0.25, metal=0.9), vat=0.01, rot=(0.3, 0, 0))
+        chu('BOSS', (0.2, -0.52, 0.84), 0.09, mau((0.08, 0.06, 0.04), 0.4), rot=(math.pi / 2 - 0.3, 0, 0), day=0.004)
+        hop((-0.6, -0.2, 0.79), (0.3, 0.22, 0.04), mau((0.96, 0.96, 0.94), 0.8), vat=0.002)
+        xo_ga(0.95, -0.25, 0.77, 1.2)
+    den('AREA', (0.2, -1.8, 2.9), (0.2, 0, 0.5), mau_=(1.0, 0.95, 0.88), w=320, kt=3)
+    the_gioi((0.5, 0.6, 0.8), 0.6)
+
+def pho_1970():
+    """Phố Tokyo 1970 buổi sáng ngày 25/12 (trời xanh đậm kiểu vẽ), lịch lớn DEC 25 — WORK."""
+    hop((0, 6, -0.05), (30, 30, 0.1), pbr('asphalt_snow', 0.4), vat=0)
+    via = pbr('painted_plaster_wall', 0.8, tint=(0.62, 0.6, 0.58))
+    hop((-1.6, 4, 0.06), (2.4, 30, 0.12), via, vat=0.01)
+    hop((2.6, 4, 0.06), (1.6, 30, 0.12), via, vat=0.01)
+    troi_ve(y=40, ngay=True)
+    tints = [(1.0, 0.85, 0.7), (0.85, 0.8, 0.75), (0.95, 0.75, 0.65), (0.8, 0.85, 0.9), (1.0, 0.9, 0.75)]
+    for side, x in ((-1, -3.6), (1, 4.3)):
+        y = -1
+        for i in range(7):
+            w = 2.2 + (i % 3) * 0.5; h = 6 + (i * 7 % 5); c = (x, y + w / 2, h / 2)
+            hop(c, (2.4, w - 0.05, h), pbr('painted_plaster_wall' if i % 2 else 'painted_brick', 0.5, tint=tints[i % 5]), vat=0)
+            for r in range(int(h // 1.0)):
+                for k_ in range(int(w // 0.7)):
+                    hop((x - side * 1.21, y + 0.35 + k_ * 0.7, 1.2 + r * 1.0), (0.02, 0.4, 0.55), mau((0.3, 0.42, 0.6), 0.08, metal=0.4), vat=0)
+            if i % 2 == 0: hop((x - side * 1.3, y + w / 2, 2.6), (0.08, w * 0.8, 0.5), mau([(0.8, 0.1, 0.1), (0.1, 0.4, 0.8), (0.95, 0.7, 0.1)][i % 3], 0.4), vat=0.01)
+            y += w
+    # lịch lớn trên tường nhà bên trái, hướng ra đường
+    with truoc(): pass
+    bx, by = -2.35, 3.6
+    hop((bx, by, 3.6), (0.08, 2.0, 2.4), mau((0.98, 0.98, 0.96), 0.6), vat=0.02)
+    hop((bx + 0.05, by, 4.55), (0.04, 2.0, 0.5), mau((0.8, 0.05, 0.06), 0.4), vat=0.005)
+    rr = (math.pi / 2, 0, math.pi / 2)   # chữ quay ra phía đường (+X)
+    chu('DEC', (bx + 0.08, by, 4.55), 0.36, mau((1, 1, 1), 0.4), rot=rr, day=0.01)
+    chu('25', (bx + 0.06, by, 3.55), 1.1, mau((0.08, 0.08, 0.08), 0.5), rot=rr, day=0.02)
+    o = chu('WORK', (bx + 0.12, by + 0.1, 2.8), 0.42, mau((0.85, 0.1, 0.1), 0.4), rot=(math.pi / 2, 0.2, math.pi / 2), day=0.01)
+    hop((bx + 0.09, by + 0.1, 2.82), (0.02, 1.35, 0.55), mau((0.98, 0.98, 0.96), 0.6), vat=0.005, rot=(-0.2, 0, 0))
+    chu('1970', (bx + 0.06, by - 0.2, 5.2), 0.3, mau((0.15, 0.15, 0.2), 0.5), rot=rr, day=0.01)
+    for yy in (2, 7, 12): tru((-0.45, yy, 0), (-0.45, yy, 4.2), 0.06, mau((0.35, 0.33, 0.3), 0.6))
+    tru((-0.45, -8, 4.0), (-0.45, 20, 4.0), 0.008, mau((0.1, 0.1, 0.1), 0.6))
+    den('SUN', (0, 0, 8), (1.5, 3, 0), mau_=(1.0, 0.93, 0.82), w=4.0, kt=0.02)
+    the_gioi((0.45, 0.6, 0.9), 0.7)
+
+if CANH.startswith('s0') or CANH.startswith('s1'):
+    pass
+if CANH in ('s02', 's04', 's05', 's06', 's07', 's10a', 's10b', 's12'):
+    tiem(sold_out=CANH.startswith('s10'), ke_trong=CANH.startswith('s10'))
+    with truoc(): xo_ga(-0.95, -0.35, 1.0, 1.4)
     if CANH == 's02':
-        may_quay((0.15, -2.6, 1.32), (0.0, 0.4, 1.32), 34, dof=(0.0, 0.42, 1.3), f=2.8); the('tk_lau', 0.0, 0.42)
-        xo_ga(-0.95, -0.35, 1.0, 1.4)
+        may_quay((0.15, -2.3, 1.6), (0.0, 0.4, 1.45), 34, dof=(0.0, 0.42, 1.3), f=2.8); the('tk', 0.0, 0.42)
     elif CANH == 's04':
-        may_quay((0.3, -3.9, 1.1), (0.25, 0.4, 1.5), 22); the('tk_buon', 0.95, -1.05); the('colan', -0.6, -1.5)
-        xo_ga(-0.95, -0.35, 1.0, 1.4)
+        may_quay((0.3, -3.9, 1.1), (0.25, 0.4, 1.5), 22); the('tk', 0.95, -1.05); the('colan', -0.6, -1.5)
+    elif CANH == 's05':
+        may_quay((0.2, -3.6, 1.3), (0.15, 0.3, 1.35), 25); the('tk', 0.65, 0.42); the('kh1', -0.75, -1.35); the('kh2', -0.15, -1.5)
+    elif CANH == 's06':
+        may_quay((0.4, -1.3, 1.55), (0.6, 2.6, 1.55), 45, dof=(0.4, -0.6, 1.5), f=1.4)
     elif CANH == 's07':
-        may_quay((0.45, -3.3, 0.9), (0.55, -0.4, 1.32), 30, dof=(0.55, -1.0, 1.2), f=2.0); the('tk_cup', 0.55, -1.0)
-        xo_ga(-0.95, -0.35, 1.0, 1.4)
-    else:
-        may_quay((0.55, -3.7, 1.3), (0.15, 0.4, 1.4), 22); the('tk_dt', -0.15, 0.4)
-        dien_thoai(-0.95, -0.3, 1.0); dien_thoai(0.45, -0.32, 1.0)
+        may_quay((0.45, -3.3, 0.9), (0.55, -0.4, 1.32), 30, dof=(0.55, -1.0, 1.2), f=2.0); the('tk', 0.55, -1.0)
+    elif CANH == 's10a':
+        may_quay((0.15, -2.4, 1.4), (0.0, 0.4, 1.4), 26); the('tk', -0.05, 0.42)
+        with truoc(): dien_thoai(-0.9, -0.3, 1.0); dien_thoai(0.55, -0.32, 1.0)
+        the('ph1', -0.9, -0.3, 1.0); the('ph2', 0.55, -0.32, 1.0); the('ke', -2.4, 2.35, 1.6)
+    elif CANH == 's10b':
         hop((1.05, -1.3, 0.15), (0.55, 0.55, 0.3), pbr('painted_plaster_wall', 1.0, tint=(0.75, 0.73, 0.7)), vat=0.02)
-        the('tuong', 1.05, -1.3, z0=0.3, k=0.92)
+        may_quay((0.35, -3.4, 1.1), (1.05, -1.3, 1.25), 34, dof=(1.05, -1.3, 1.2), f=2.2); the('tuong', 1.05, -1.3, z0=0.3)
+    elif CANH == 's12':
+        may_quay((1.7, -0.9, 1.5), (2.55, 1.9, 1.3), 45, dof=(1.75, -0.3, 1.4), f=1.2)
 elif CANH == 's01':
     pho_dem()
-    may_quay((0.25, -3.6, 0.55), (-0.35, 1.1, 2.0), 22)
+    may_quay((0.05, -3.4, 0.5), (-0.4, 1.1, 2.15), 21)
     for ten, x, y in [('q8', 1.65, 2.25), ('q7', 1.15, 1.8), ('q6', 0.6, 1.35), ('q3', 0.08, 0.9), ('q2', -0.4, 0.45), ('q4', -0.85, 0.0), ('q1', -1.15, -0.4), ('q5', -1.25, -0.8)]:
         the(ten, x, y)
-elif CANH == 's09':
-    phong_khach()
-    may_quay((0.05, -3.5, 1.05), (-0.15, 0.7, 1.15), 23)
-    the('be_tv', -0.05, -0.15); the('bo_tv', 0.55, 0.05); the('me_tv', 1.15, 0.3)
+elif CANH == 's03':
+    pho_1970()
+    may_quay((0.6, -5.2, 1.15), (-0.2, 4.0, 3.2), 24)
+    for ten, x, y in [('m1', -1.1, -2.6), ('m2', -1.6, -0.6), ('m3', 2.4, -1.6), ('m4', -1.3, 1.8), ('m5', 2.5, 1.0)]: the(ten, x, y, z0=0.12)
+elif CANH in ('s08', 's09'):
+    with truoc(): phong_khach()
+    if CANH == 's08':
+        may_quay((-1.3, -1.0, 1.05), (-1.6, 0.79, 0.92), 34, dof=(-1.6, 0.79, 0.92), f=2.8)
+    else:
+        may_quay((0.05, -3.5, 1.05), (-0.15, 0.7, 1.15), 23)
+        the('be', -0.05, -0.15); the('bo', 0.55, 0.05); the('me', 1.15, 0.3)
+elif CANH == 's11':
+    van_phong()
+    may_quay((0.25, -3.1, 1.35), (0.2, 0.3, 1.3), 30); the('tk', 0.2, 0.3)
+
+if TAM:   # chỉ giữ lớp trước là đồ ở phía trước nhân vật (s09: bàn trà, gối, xô; tường/sàn phòng không tính)
+    if CANH in ('s08', 's09'):
+        TRUOC = {o for o in TRUOC if o.location.y < -0.4 or (o.parent and o.parent.location.y < -0.4)}
 
 # ---------- render: Cycles CPU, khử nhiễu, glow nhẹ quanh đèn ----------
 r = sc.render; r.engine = 'CYCLES'; r.resolution_x = 1080; r.resolution_y = 1920; r.resolution_percentage = int(os.environ.get('PHAN_TRAM', '50'))
@@ -433,3 +545,25 @@ else:
     except Exception as e: print('khong glare', e)
 bpy.ops.render.render(write_still=True)
 print('XONG', OUT)
+if TAM:
+    import json
+    from bpy_extras.object_utils import world_to_camera_view
+    bpy.context.view_layer.update(); cam_ = sc.camera
+    def chieu(p): v = world_to_camera_view(sc, cam_, Vector(p)); return [v.x * 1080, (1 - v.y) * 1920]
+    neo = {}
+    for ten, x, y, z0 in NEO:
+        f = chieu((x, y, z0)); h = chieu((x, y, z0 + 1.7))
+        neo[ten] = {'x': round(f[0], 1), 'y': round(f[1], 1), 'u': round((f[1] - h[1]) / 9.3, 2)}   # u: bán kính đầu người lớn (px)
+    json.dump(neo, open(OUT[:-4] + '.json', 'w'), indent=1)
+    if TRUOC:   # mặt nạ lớp trước: trắng = vật đứng trước nhân vật
+        sc.render.engine = 'BLENDER_WORKBENCH'; sh = sc.display.shading; sh.light = 'FLAT'; sh.color_type = 'OBJECT'
+        def la_truoc(o):
+            while o:
+                if o in TRUOC: return True
+                o = o.parent
+            return False
+        for o in bpy.data.objects: o.color = (1, 1, 1, 1) if la_truoc(o) else (0, 0, 0, 1)
+        sc.world.color = (0, 0, 0); sc.render.use_compositing = False; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 0
+        try: sc.display.render_aa = '8'
+        except Exception: pass
+        sc.render.filepath = OUT[:-4] + '_mat.png'; bpy.ops.render.render(write_still=True); print('XONG mat')
