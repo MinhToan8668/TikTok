@@ -14,7 +14,7 @@ import canh14
 F = canh14.F; SEQ = os.path.join(GOC, 'work', 'seq14'); DEM = 8   # khung đệm cuối cảnh để hoà sang cảnh sau
 MPX = 1.7 / (9.3 * 170); TW, TH, DAY = 1080 * MPX, 1920 * MPX, 40 * MPX
 
-def the(ten, thu, x, y, z0, k):
+def the(ten, thu, x, y, z0, k, nam=False):
     """Tấm thẻ: gốc ở chân, luôn quay mặt về máy quay (Damped Track), chất liệu = ảnh chuỗi, nhận ánh sáng + tự sáng nhẹ để vẫn đọc rõ."""
     w, h, d = TW * k, TH * k, DAY * k
     me = bpy.data.meshes.new(ten); me.from_pydata([(-w / 2, 0, -d), (w / 2, 0, -d), (w / 2, 0, h - d), (-w / 2, 0, h - d)], [], [(0, 1, 2, 3)])
@@ -29,7 +29,8 @@ def the(ten, thu, x, y, z0, k):
     L.new(tx.outputs['Color'], bs.inputs['Base Color']); L.new(tx.outputs['Color'], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = 0.32
     tr = N.new('ShaderNodeBsdfTransparent'); mx = N.new('ShaderNodeMixShader'); L.new(tx.outputs['Alpha'], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(bs.outputs[0], mx.inputs[2])
     out = N.new('ShaderNodeOutputMaterial'); L.new(mx.outputs[0], out.inputs[0]); me.materials.append(m)
-    c = o.constraints.new('DAMPED_TRACK'); c.target = sc.camera; c.track_axis = 'TRACK_NEGATIVE_Y'
+    if nam: c = o.constraints.new('DAMPED_TRACK'); c.target = sc.camera; c.track_axis = 'TRACK_NEGATIVE_Y'   # cảnh nhìn từ trên xuống: thẻ ngả về máy quay
+    else: c = o.constraints.new('LOCKED_TRACK'); c.target = sc.camera; c.track_axis = 'TRACK_NEGATIVE_Y'; c.lock_axis = 'LOCK_Z'   # đứng thẳng, chỉ xoay quanh trục đứng
     return o
 
 def may(sh):
@@ -56,11 +57,17 @@ def su_kien(sh, cast_objs):
     for ev in sh['su_kien']:
         k = ev[0]
         if k == 'tia':   # bùng sáng vàng: tia toả sau đầu + đèn vàng bật
-            t, c = ev[1], Vector(ev[2]); f = F(t); m = mat('#ffd84a', 0.5, 0.0, sang=6)
+            t, c = ev[1], Vector(ev[2]); f = F(t)
+            ms = []
+            for mau_ in ('#ffd84a', '#ff9a2a'):
+                m_ = bpy.data.materials.new('tia'); m_.use_nodes = True; N_ = m_.node_tree.nodes; L_ = m_.node_tree.links
+                for n_ in list(N_): N_.remove(n_)
+                e_ = N_.new('ShaderNodeEmission'); e_.inputs['Color'].default_value = srgb(mau_); e_.inputs['Strength'].default_value = 2.5; t_ = N_.new('ShaderNodeBsdfTransparent'); x_ = N_.new('ShaderNodeMixShader'); x_.inputs[0].default_value = 0.55
+                L_.new(t_.outputs[0], x_.inputs[1]); L_.new(e_.outputs[0], x_.inputs[2]); o_ = N_.new('ShaderNodeOutputMaterial'); L_.new(x_.outputs[0], o_.inputs[0]); ms.append(m_)
             bpy.ops.object.empty_add(location=c); g = bpy.context.object
             for i in range(14):
-                a = i / 14 * 2 * math.pi; me = bpy.data.meshes.new('tia'); me.from_pydata([(0, 0.05, 0), (math.cos(a - 0.08) * 2.2, 0.05, math.sin(a - 0.08) * 2.2), (math.cos(a + 0.08) * 2.2, 0.05, math.sin(a + 0.08) * 2.2)], [], [(0, 1, 2)])
-                me.materials.append(m); o = bpy.data.objects.new('tia', me); KM.objects.link(o); o.parent = g
+                a = i / 14 * 2 * math.pi; me = bpy.data.meshes.new('tia'); me.from_pydata([(0, 0.05, 0), (math.cos(a - 0.07) * 1.5, 0.05, math.sin(a - 0.07) * 1.5), (math.cos(a + 0.07) * 1.5, 0.05, math.sin(a + 0.07) * 1.5)], [], [(0, 1, 2)])
+                me.materials.append(ms[i % 2]); o = bpy.data.objects.new('tia', me); KM.objects.link(o); o.parent = g
             g.scale = (0.01,) * 3; g.keyframe_insert('scale', frame=max(0, f - 1)); g.scale = (1, 1, 1); g.keyframe_insert('scale', frame=f + 6)
             g.rotation_euler = (0, 0, 0); g.keyframe_insert('rotation_euler', frame=f); g.rotation_euler = (0, math.radians(25), 0); g.keyframe_insert('rotation_euler', frame=f + 60)
             l = den('POINT', tuple(c + Vector((0, -0.6, 0.2))), mau='#ffc040', w=0, kt=0.3); l.data.keyframe_insert('energy', frame=max(0, f - 1)); l.data.energy = 900; l.data.keyframe_insert('energy', frame=f + 3)
@@ -91,7 +98,7 @@ def quay(sh):
     for ten, x, y, z0, k, path in sh['cast']:
         thu = os.path.join(SEQ, f"{sh['id']}_{ten}")
         if not os.path.isdir(thu) or not os.listdir(thu): print('THIEU THE', thu); continue
-        o = the(ten, thu, x, y, z0, k); objs.setdefault(ten, o)
+        o = the(ten, thu, x, y, z0, k, nam=sh['id'] == 's01'); objs.setdefault(ten, o)
         for t, px, py in (path or []): o.location = (px, py, z0); o.keyframe_insert('location', frame=F(t))
     su_kien(sh, objs)
     if sh['dof'] and sh['dof'][0] in objs:
