@@ -55,26 +55,59 @@ def vl(ten, mau, nham=0.5, sss=0.0, sheen=0.0, coat=0.0, kim=0.0, nhieu=0.0, nhi
     return m
 
 
-def vl_toc(ten, mau, bong=(0.25, 0.22, 0.2)):
-    """Tóc: khối nhẵn, vệt sợi kéo dài theo chiều dọc, có ánh bóng mềm."""
+def vl_toc(ten, mau, bong=None):
+    """Tóc: bóng mềm (không bóng nhựa), ánh sheen nhẹ xanh-nâu, vân sợi nhỏ dọc lọn."""
     if ten in _vl:
         return _vl[ten]
-    m = vl(ten + '_g', mau, nham=0.55, coat=0.06)
-    m.name = ten
+    m = bpy.data.materials.new(ten)
+    m.use_nodes = True
     nt = m.node_tree
     p = nt.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value = (*mau, 1)
+    p.inputs['Roughness'].default_value = 0.42
+    p.inputs['Specular IOR Level'].default_value = 0.35
+    p.inputs['Sheen Weight'].default_value = 0.35
+    p.inputs['Sheen Tint'].default_value = (0.75, 0.8, 1.0, 1)
+    p.inputs['Coat Weight'].default_value = 0.0
     tc = nt.nodes.new('ShaderNodeTexCoord')
-    mp = nt.nodes.new('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (90, 90, 12)
-    wv = nt.nodes.new('ShaderNodeTexNoise')
-    wv.inputs['Scale'].default_value = 1.0
-    wv.inputs['Detail'].default_value = 3
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 260
+    nz.inputs['Detail'].default_value = 2
     bp = nt.nodes.new('ShaderNodeBump')
     bp.inputs['Strength'].default_value = 0.12
-    nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
-    nt.links.new(mp.outputs['Vector'], wv.inputs['Vector'])
-    nt.links.new(wv.outputs['Fac'], bp.inputs['Height'])
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    nt.links.new(nz.outputs['Fac'], bp.inputs['Height'])
     nt.links.new(bp.outputs['Normal'], p.inputs['Normal'])
+    _vl[ten] = m
+    return m
+
+
+def vl_da(ten, mau, hong=0.0):
+    """Da: tán xạ dưới bề mặt, ửng hồng ở má / mũi / tai / môi (thuộc tính 'hong' của lưới hoặc hằng số 'hong')."""
+    if ten in _vl:
+        return _vl[ten]
+    m = bpy.data.materials.new(ten)
+    m.use_nodes = True
+    nt = m.node_tree
+    p = nt.nodes['Principled BSDF']
+    p.inputs['Roughness'].default_value = 0.48
+    p.inputs['Subsurface Weight'].default_value = 0.4
+    p.inputs['Subsurface Radius'].default_value = (1.0, 0.38, 0.22)
+    p.inputs['Subsurface Scale'].default_value = 0.02
+    p.inputs['Specular IOR Level'].default_value = 0.4
+    at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'hong'
+    ad = nt.nodes.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'
+    ad.inputs[1].default_value = 0.5; ad.inputs[2].default_value = hong * 0.5
+    nt.links.new(at.outputs['Fac'], ad.inputs[0])
+    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.clamp_factor = True
+    mx.inputs[6].default_value = (*mau, 1)
+    mx.inputs[7].default_value = (mau[0] * 0.98, mau[1] * 0.55, mau[2] * 0.5, 1)
+    nt.links.new(ad.outputs[0], mx.inputs[0])
+    nt.links.new(mx.outputs[2], p.inputs['Base Color'])
+    nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 300
+    mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value = 0.4; mr.inputs['To Max'].default_value = 0.56
+    nt.links.new(nz.outputs['Fac'], mr.inputs['Value'])
+    nt.links.new(mr.outputs['Result'], p.inputs['Roughness'])
     _vl[ten] = m
     return m
 
@@ -354,7 +387,7 @@ class NhanVat:
         c = s.c
         n = s.ten
         k = c['cao']
-        da = vl('da_' + n, c['da'], nham=0.42, sss=0.25)
+        da = vl_da('da_' + n, c['da'])
         ao = vl('ao_' + n, c['ao'], nham=0.75, sheen=0.15, nhieu=0.05, nhieu_co=180)
         quan = vl('quan_' + n, c['quan'], nham=0.7, sheen=0.12, nhieu=0.04, nhieu_co=180)
         giay = vl('giay_' + n, c['giay'], nham=0.25, coat=0.6)
@@ -484,28 +517,64 @@ class NhanVat:
         # túi tạp dề
         s.them(elip('tapde_tui', s.P(0, -0.135, 0.78), (0.075, 0.008, 0.05), m, sub=2), 'chest')
 
-    # -------- đầu
+    # -------- đầu (bản 2: sọ to + mặt thon, hốc mắt, mí dày, mũi có sống, môi có khối, tóc từng lọn)
     def dau_mat(s):
         c = s.c
         n = s.ten
         hs = c['hs']
         rx, ry, rz = (v * hs for v in c['dau'])
+        s.rx, s.ry, s.rz = rx, ry, rz
         H = s.goc + V((0, 0, s.zhw))
         s.H = H
+        re = c['mat_r'] * hs
+        ex, ez = c['mat_x'] * hs, c['mat_z'] * hs
+        s.re, s.ex, s.ez = re, ex, ez
+        G = lambda d2, sg: math.exp(-d2 / (2 * sg * sg))
         bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=48, radius=1.0)
+        bmesh.ops.create_uvsphere(bm, u_segments=128, v_segments=96, radius=1.0)
+        hong = {}
+        goc_mat = {-1: (9, 0.0), 1: (9, 0.0)}
         for v in bm.verts:
             x, y, z = v.co
-            if z < 0:
-                k = (-z) ** 1.5
-                x *= 1 - 0.26 * k
-                y *= 1 - 0.08 * k
-                if z < -0.4:
-                    y -= 0.08 * (-z - 0.4)
-            if z > 0.2:    # trán / sọ rộng hơn một chút
-                x *= 1 + 0.04 * (z - 0.2)
-            v.co = V((x * rx, y * ry, z * rz))
+            # sọ to, mặt thon dần xuống cằm nhỏ
+            if z < 0.05:
+                t = min(1.0, (0.05 - z) / 1.05)
+                x *= 1 - 0.42 * t ** 1.5
+                y *= 1 - 0.16 * t ** 1.7
+            if z > 0.15:
+                x *= 1 + 0.05 * (z - 0.15)
+            if z < -0.55 and y < 0:
+                y -= 0.12 * (-z - 0.55)          # cằm nhô ra trước
+            q = V((x * rx, y * ry, z * rz))
+            nr = V((q.x / rx ** 2, q.y / ry ** 2, q.z / rz ** 2)).normalized()
+            truoc = max(0.0, -nr.y) ** 1.5
+            dz = 0.0
+            for sx in (-1, 1):
+                # khe mắt hình hạnh nhân: da lõm sâu ra sau nhãn cầu, viền mí hơi dày
+                ddx = (q.x - sx * ex) / (0.97 * re)
+                ddz = (q.z - ez) / ((0.47 if q.z > ez else 0.5) * re)
+                r2 = ddx * ddx + ddz * ddz
+                if truoc > 0.2:
+                    d2e = (q.x - sx * ex) ** 2 + (q.z - ez) ** 2
+                    if d2e < goc_mat[sx][0]:
+                        goc_mat[sx] = (d2e, q.y)
+                    if r2 < 1.0:
+                        t = 1.0 - r2
+                        dz -= 1.15 * re * t * t * (3 - 2 * t) * truoc
+                    dz += 0.07 * re * math.exp(-((math.sqrt(r2) - 1.0) / 0.18) ** 2) * truoc
+                d2 = (q.x - sx * (ex + 0.35 * re)) ** 2 + (q.z - (ez - 1.75 * re)) ** 2
+                dz += 0.011 * hs * G(d2, 0.03 * hs) * truoc                                 # gò má
+                d2 = (q.x - sx * rx * 0.86) ** 2 + (q.z - (ez + 0.03 * hs)) ** 2
+                dz -= 0.005 * hs * G(d2, 0.025 * hs)                                        # thái dương
+                hong[v.index] = max(hong.get(v.index, 0.0), G((q.x - sx * (ex + 0.3 * re)) ** 2 + (q.z - (ez - 1.9 * re)) ** 2, 0.026 * hs) * truoc)
+            dz += 0.006 * hs * G((q.z - (ez + 1.5 * re)) ** 2, 0.011 * hs) * G(q.x ** 2, 0.08 * hs) * truoc   # cung mày
+            dz += 0.006 * hs * G(q.x ** 2 + (q.z - (ez - 0.1 * hs)) ** 2, 0.028 * hs) * truoc              # vùng miệng
+            dz += 0.006 * hs * G(q.x ** 2 + (q.z + rz * 0.86) ** 2, 0.018 * hs) * truoc                    # cằm
+            v.co = q + nr * dz
         dau = tao_ob('dau', bm)
+        at = dau.data.color_attributes.new('hong', 'FLOAT', 'POINT')
+        for i in range(len(dau.data.vertices)):
+            at.data[i].value = hong.get(i, 0.0)
         dau.location = H
         gan(dau, s.vl_da, sub=2)
         s.them(dau, 'head')
@@ -513,27 +582,32 @@ class NhanVat:
         bpy.context.view_layer.update()
         dg = bpy.context.evaluated_depsgraph_get()
 
+        def be_mat(x, z):
+            """Toạ độ y (cục bộ quanh tâm đầu) của da mặt phía trước tại (x, z)."""
+            ok, loc, nor, _ = dau.ray_cast(V((x, -1.0, z)), V((0, 1, 0)), depsgraph=dg)
+            return loc.y if ok else -ry * 0.5
+        s.be_mat = be_mat
+
         def mat_ngoai(x, z, lui=0.0):
-            """Điểm trên mặt da theo (x, z) tương đối tâm đầu, nhìn từ phía trước; trả về (điểm thế giới, pháp tuyến)."""
             ok, loc, nor, _ = dau.ray_cast(V((x, -1.0, z)), V((0, 1, 0)), depsgraph=dg)
             if not ok:
                 return H + V((x, -ry, z)), V((0, -1, 0))
-            return dau.matrix_world @ loc, (dau.matrix_world.to_3x3() @ nor).normalized()
+            return H + loc, nor.normalized()
         s.mat_ngoai = mat_ngoai
-        re = c['mat_r'] * hs
-        ex, ez = c['mat_x'] * hs, c['mat_z'] * hs
-        lid_m = vl('mi_' + n, c['da'], nham=0.45, sss=0.2)
-        mi_den = vl('mi_den', (0.03, 0.018, 0.015), nham=0.5)
+        # mắt nằm trong hốc, mí dày ôm nhãn cầu
+        lid_m = vl_da('mi_' + n, c['da'])
+        mi_den = vl('mi_den', (0.035, 0.02, 0.018), nham=0.5)
+        nep = vl('nep_' + n, tuple(v * 0.78 for v in c['da']), nham=0.5)
         for sx in (-1, 1):
-            p, nr = mat_ngoai(sx * ex, ez)
-            tam = p + V((0, re * 0.6, 0))
+            y0 = goc_mat[sx][1]
+            tam = H + V((sx * ex, y0 + 0.86 * re, ez))
             m = elip('mat', tam, (re, re, re), vl_mat('mat_' + n + str(sx), c['mong'], re), seg=48, ring=32, sub=1)
             m.rotation_euler = (0, 0, sx * math.radians(4))
             s.them(m, 'head')
             mis = []
             for tren in (True, False):
                 bm = bmesh.new()
-                bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=re * 1.07)
+                bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=32, radius=re * 1.008)
                 xoa = [v for v in bm.verts if (v.co.z < -1e-4 if tren else v.co.z > 1e-4)]
                 bmesh.ops.delete(bm, geom=xoa, context='VERTS')
                 mi = tao_ob('mi_tren' if tren else 'mi_duoi', bm)
@@ -542,7 +616,7 @@ class NhanVat:
                 for f in mi.data.polygons:
                     f.use_smooth = True
                 sd = mi.modifiers.new('day', 'SOLIDIFY')
-                sd.thickness = re * (0.13 if tren else 0.07)
+                sd.thickness = re * (0.035 if tren else 0.03)
                 sd.offset = 1.0
                 sd.material_offset_rim = 1 if tren else 0
                 sb = mi.modifiers.new('sub', 'SUBSURF'); sb.levels = 1; sb.render_levels = 2
@@ -550,36 +624,31 @@ class NhanVat:
                 mi.rotation_mode = 'XYZ'
                 s.them(mi, 'head')
                 mis.append(mi)
+            # viền mi trên (đậm) và nếp mí
+            pts, pts2 = [], []
+            for i in range(11):
+                a = math.radians(-78 + 156 * i / 10)
+                px = sx * ex + math.sin(a) * re * 1.0
+                pz = ez + math.cos(a) * re * 0.47 * 0.98
+                pts.append(H + V((px, be_mat(px, pz + 0.0012 * hs) - 0.0012 * hs, pz + 0.0012 * hs)))
+                px2 = sx * ex + math.sin(a) * re * 1.08
+                pz2 = ez + math.cos(a) * re * 0.75
+                pts2.append(H + V((px2, be_mat(px2, pz2) - 0.0006, pz2)))
+            rr = [0.0012 * hs * (0.5 + 0.5 * math.sin(math.pi * i / 10)) + 0.0008 * hs for i in range(11)]
+            s.them(ong('vien_mi', pts, rr, mi_den, n=6, sub=1), 'head')
+            s.them(ong('nep_mi', pts2[1:-1], [0.001 * hs] * 9, nep, n=6, sub=1), 'head')
             s.mat[sx] = dict(mat=m, mi_tren=mis[0], mi_duoi=mis[1], tam=tam)
-        # mũi
-        mui = c['mui']
-        p, nr = mat_ngoai(0, -0.042 * hs)
-        bk = {'nho': (0.02, 0.018, 0.022), 'dai': (0.024, 0.03, 0.03), 'to': (0.035, 0.03, 0.03)}[mui]
-        mm = vl('mui_' + n, tuple(min(1, v * (1.02, 0.95, 0.95)[i]) for i, v in enumerate(c['da'])) if mui != 'to'
-                else (0.95, 0.55, 0.48), nham=0.4, sss=0.25)
-        s.them(elip('mui', p + V((0, -bk[1] * 0.35, 0.004)), bk, mm, xoay=(math.radians(-10), 0, 0)), 'head')
-        # tai
+        s.mui_moi(hs)
         for sx in (-1, 1):
-            s.them(elip('tai', H + V((sx * rx * 0.97, ry * 0.05, -0.012 * hs)), (0.014 * hs, 0.03 * hs, 0.042 * hs), s.vl_da,
-                        xoay=(0, 0, sx * math.radians(-18))), 'head')
-        # lông mày (có shape key)
-        may_m = vl_toc('may_' + n, c['mau_toc'] if c['toc'] not in ('bac',) else (0.9, 0.9, 0.9))
-        for sx in (-1, 1):
-            pts = []
-            for i in range(6):
-                t = i / 5
-                x = sx * (0.024 + 0.08 * t) * hs
-                z = ez + (0.064 + 0.014 * math.sin(math.pi * t) - 0.006 * t) * hs
-                p, nr = mat_ngoai(x, z)
-                pts.append(p + nr * 0.004)
-            dayr = 0.013 if c['rau'] != 'santa' else 0.02
-            bks = [((0.006, dayr * (1 - 0.45 * i / 5) * hs)) for i in range(6)]
-            may = ong('may', pts, bks, may_m, n=12, truc=V((0, 1, 0)), mo_dau=0.5, mo_cuoi=0.7)
-            s.them(may, 'head')
-            s.shape_may(may, sx, hs)
-            s.mat[sx]['may'] = may
-        # miệng: lòng miệng + răng + lưỡi (3 tấm dán trên da, cùng shape key)
-        s.mieng(mat_ngoai, hs)
+            zt = ez - 0.7 * re
+            xt = rx * 0.86
+            yt = 0.022 * hs
+            tai = elip('tai', H + V((sx * xt, yt, zt)), (0.012 * hs, 0.026 * hs, 0.038 * hs), vl_da('tai_' + n, c['da'], hong=0.55),
+                       xoay=(0, 0, sx * math.radians(-18)))
+            s.them(tai, 'head')
+            s.them(elip('tai_trong', H + V((sx * (xt + 0.006 * hs), yt - 0.004 * hs, zt)), (0.005 * hs, 0.018 * hs, 0.032 * hs),
+                        vl_da('tai_tr_' + n, tuple(v * 0.8 for v in c['da']), hong=0.7), xoay=(0, 0, sx * math.radians(-18))), 'head')
+        s.may_moi(hs)
         s.toc(H, rx, ry, rz)
         if c['kinh']:
             s.kinh(c['kinh'], re)
@@ -588,49 +657,76 @@ class NhanVat:
         if c['mu_noel']:
             s.mu_noel(H, rx, rz)
 
-    def shape_may(s, may, sx, hs):
-        me = may.data
-        may.shape_key_add(name='Basis')
-        x0 = may.location
-        xs = [abs(v.co.x) for v in me.vertices]
-        a, b = min(xs), max(xs)
-        for ten, f in (('len', lambda t: (0, 0, 0.016 * hs)),
-                       ('gian', lambda t: (0, 0, (-0.014 * (1 - t) + 0.004 * t) * hs)),
-                       ('buon', lambda t: (0, 0, (0.016 * (1 - t) - 0.005 * t) * hs))):
-            k = may.shape_key_add(name=ten)
-            for i, v in enumerate(me.vertices):
-                t = (abs(v.co.x) - a) / max(1e-6, b - a)
-                d = f(t)
-                k.data[i].co = v.co + V(d)
+    def vong_ong(s, tam, u, w, ru, rw, n):
+        return [tam + u * (ru * math.cos(2 * math.pi * k / n)) + w * (rw * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
-    def mieng(s, mat_ngoai, hs):
+    def luoi_ong(s, ten, cac_vong, m, nap=True, sub=2):
+        """Lưới ống từ danh sách vòng điểm (toạ độ cục bộ quanh s.H); trả về vật thể đặt tại s.H."""
+        bm = bmesh.new()
+        n = len(cac_vong[0])
+        vs = [[bm.verts.new(p) for p in vg] for vg in cac_vong]
+        for i in range(len(vs) - 1):
+            for k in range(n):
+                bm.faces.new((vs[i][k], vs[i][(k + 1) % n], vs[i + 1][(k + 1) % n], vs[i + 1][k]))
+        if nap:
+            for vg in (vs[0], vs[-1]):
+                c = bm.verts.new(sum((v.co for v in vg), V()) / n)
+                for k in range(n):
+                    f = (vg[(k + 1) % n], vg[k], c) if vg is vs[0] else (vg[k], vg[(k + 1) % n], c)
+                    bm.faces.new(f)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        ob = tao_ob(ten, bm)
+        ob.location = s.H
+        return gan(ob, m, sub=sub)
+
+    def mui_moi(s, hs):
         n = s.ten
-        zm = -0.088 * hs
-        if s.c['rau'] == 'santa':
-            zm = -0.092 * hs
-        p, nr = mat_ngoai(0, zm)
-        W = 0.04 * hs
-        Hm = 0.0035 * hs
+        c = s.c
+        ez, re = s.ez, s.re
+        to = {'nho': 1.0, 'dai': 1.25, 'to': 1.5}[c['mui']]
+        mm = vl_da('mui_' + n, c['da'], hong=0.35 if c['mui'] != 'to' else 0.9)
+        # sống mũi -> đầu mũi -> chân mũi
+        zs = [ez - 0.55 * re, ez - 0.85 * re, ez - 1.12 * re, ez - 1.32 * re, ez - 1.48 * re]
+        nho = [0.0, 0.004, 0.011, 0.014, 0.008]
+        rw = [0.006, 0.009, 0.0135, 0.0145, 0.011]
+        rd = [0.003, 0.006, 0.01, 0.011, 0.007]
+        vong = []
+        for i, z in enumerate(zs):
+            y = s.be_mat(0, z) - nho[i] * hs * to
+            vong.append(s.vong_ong(V((0, y + rd[i] * hs * to * 0.6, z)), V((0, -1, 0)), V((1, 0, 0)), rd[i] * hs * to, rw[i] * hs * to, 16))
+        s.them(s.luoi_ong('mui', vong, mm), 'head')
+        for sx in (-1, 1):
+            x = sx * 0.016 * hs * to
+            z = ez - 1.42 * re
+            s.them(elip('canh_mui', s.H + V((x, s.be_mat(x, z) - 0.004 * hs, z)), (0.0085 * hs * to, 0.007 * hs, 0.0075 * hs * to), mm), 'head')
+        s.mieng(hs)
+
+    def mieng(s, hs):
+        n = s.ten
+        ez, re = s.ez, s.re
+        zm = ez - 2.25 * re - (0.004 * hs if s.c['rau'] == 'santa' else 0)
+        s.zm = zm
+        W = 0.036 * hs
+        Hm = 0.0025 * hs
 
         def hinh(ten, u, v):
-            vt = math.sqrt(max(0.0, 1 - u * u))
             if ten == 'Basis':
                 return u * W, v * Hm
             if ten == 'cuoi':
-                return u * W * 1.08, v * Hm * 1.2 + 0.011 * hs * u * u - 0.003 * hs
+                return u * W * 1.1, v * Hm * 1.2 + 0.010 * hs * u * u - 0.003 * hs
             if ten == 'cuoi_to':
-                z = (v * 0.006 if v > 0 else v * 0.032) * hs + 0.012 * hs * u * u - 0.004 * hs
+                z = (v * 0.005 if v > 0 else v * 0.028) * hs + 0.012 * hs * u * u - 0.003 * hs
                 return u * W * 1.15, z
             if ten == 'buon':
-                return u * W * 0.95, v * Hm - 0.01 * hs * u * u + 0.004 * hs
+                return u * W * 0.92, v * Hm - 0.009 * hs * u * u + 0.003 * hs
             if ten == 'A':
-                return u * W * 0.85, v * 0.032 * hs - 0.008 * hs
+                return u * W * 0.85, v * 0.024 * hs - 0.007 * hs
             if ten == 'E':
-                return u * W * 1.15, v * 0.009 * hs
+                return u * W * 1.15, v * 0.008 * hs
             if ten == 'O':
-                return u * W * 0.5, v * 0.03 * hs - 0.006 * hs
+                return u * W * 0.52, v * 0.02 * hs - 0.006 * hs
             if ten == 'M':
-                return u * W * 0.9, v * 0.0008 * hs
+                return u * W * 0.9, v * 0.0006 * hs
             return u * W, v * Hm
         KEYS = ['Basis', 'cuoi', 'cuoi_to', 'buon', 'A', 'E', 'O', 'M']
         uv = []
@@ -639,11 +735,11 @@ class NhanVat:
             for j in range(40 if i else 1):
                 ph = 2 * math.pi * j / 40
                 uv.append((r * math.cos(ph), r * math.sin(ph)))
+        be = s.be_mat
 
-        def tam_dan(ten_ob, m, kieu, offset):
+        def dan(ten_ob, m, kieu, lui):
             bm = bmesh.new()
             vs = [bm.verts.new((0, 0, 0)) for _ in uv]
-            # vòng: chỉ số 0 là tâm, vòng i có 40 điểm bắt đầu tại 1 + 40*(i-1)
             for j in range(40):
                 bm.faces.new((vs[0], vs[1 + j], vs[1 + (j + 1) % 40]))
             for i in range(1, 8):
@@ -655,8 +751,8 @@ class NhanVat:
             ob.data.materials.append(m)
             for f in ob.data.polygons:
                 f.use_smooth = True
-            ob.location = p + V((0, -0.003, 0))
-            for ki, kt in enumerate(KEYS):
+            ob.location = s.H
+            for kt in KEYS:
                 key = ob.shape_key_add(name=kt)
                 for idx, (u, v) in enumerate(uv):
                     x, z = hinh(kt, u, v)
@@ -665,34 +761,93 @@ class NhanVat:
                         _, ztop = hinh(kt, u, vt)
                         _, zbot = hinh(kt, u, -vt)
                         h = ztop - zbot
-                        band = max(0.0, (0.3 if kieu == 'rang' else 0.35) * (h - 0.009 * hs))
+                        band = max(0.0, (0.3 if kieu == 'rang' else 0.33) * (h - 0.008 * hs))
                         f = (vt - v) / (2 * vt) if vt > 1e-6 else 0.0
-                        if kieu == 'rang':
-                            z = ztop - band * f
-                        else:
-                            z = zbot + band * (1 - f)
-                        x *= 0.86
-                    key.data[idx].co = V((x, 0, z))
-            sw = ob.modifiers.new('dan', 'SHRINKWRAP')
-            sw.target = s.dau
-            sw.wrap_method = 'NEAREST_SURFACEPOINT'
-            sw.offset = offset
+                        z = ztop - band * f if kieu == 'rang' else zbot + band * (1 - f)
+                        x *= 0.84
+                    X, Z = x, zm + z
+                    key.data[idx].co = V((X, be(X, Z) - lui, Z))
             s.them(ob, 'head')
             return ob
-        long = tam_dan('mieng', vl('long_mieng', (0.16, 0.025, 0.03), nham=0.6), 'long', 0.0012)
-        rang = tam_dan('rang', vl('rang', (0.95, 0.94, 0.9), nham=0.3), 'rang', 0.0016)
-        luoi = tam_dan('luoi', vl('luoi', (0.75, 0.25, 0.28), nham=0.45), 'luoi', 0.0015)
-        s.mieng_ob = [long, rang, luoi]
+        ob_list = [dan('mieng', vl('long_mieng', (0.14, 0.02, 0.025), nham=0.6), 'long', 0.0009),
+                   dan('rang', vl('rang', (0.95, 0.94, 0.9), nham=0.3), 'rang', 0.0013),
+                   dan('luoi', vl('luoi', (0.75, 0.25, 0.28), nham=0.45), 'luoi', 0.0011)]
+        # môi trên / dưới: ống chạy theo mép miệng, cùng shape key
+        moi_m = vl_da('moi_' + n, s.c['da'], hong=0.75)
+        N_U, N_V = 26, 10
+        for tren in (True, False):
+            def vong_cho(kt):
+                out = []
+                for i in range(N_U):
+                    u = -1 + 2 * i / (N_U - 1)
+                    vt = math.sqrt(max(0.0, 1 - u * u))
+                    x, z = hinh(kt, u, vt if tren else -vt)
+                    tap = 0.25 + 0.75 * math.sqrt(max(0.0, 1 - u * u))
+                    ru = (0.0042 if tren else 0.0058) * hs * tap
+                    rw = (0.0038 if tren else 0.005) * hs * tap
+                    Z = zm + z + (rw * 0.75 if tren else -rw * 0.75)
+                    y = be(x, Z) + ru * 0.25
+                    out.append(s.vong_ong(V((x * 1.03, y, Z)), V((0, -1, 0)), V((0, 0, 1)), ru, rw, N_V))
+                return out
+            ob = s.luoi_ong('moi_tren' if tren else 'moi_duoi', vong_cho('Basis'), moi_m)
+            for kt in KEYS:
+                key = ob.shape_key_add(name=kt)
+                pts = [p for vg in vong_cho(kt) for p in vg]
+                for idx in range(len(pts)):
+                    key.data[idx].co = pts[idx]
+                # hai đỉnh nắp giữ theo tâm hai đầu
+                nv = len(ob.data.vertices)
+                if nv > len(pts):
+                    key.data[len(pts)].co = sum(pts[:N_V], V()) / N_V
+                    key.data[len(pts) + 1].co = sum(pts[-N_V:], V()) / N_V
+            ob_list.append(ob)
+        s.mieng_ob = ob_list
 
-    def mu_toc(s, m, truoc, ben, sau, to=1.05, phong=0.06):
-        """Mũ tóc ôm sọ: chép lưới đầu, phóng to, cắt theo đường chân tóc (cao ở trán, thấp ở gáy)."""
-        rx, ry, rz = (v * s.c['hs'] for v in s.c['dau'])
+    def may_moi(s, hs):
+        """Lông mày nằm trên cung mày, thon ở đuôi; shape key len/gian/buon tính lại theo mặt da."""
+        n = s.ten
+        ex, ez, re = s.ex, s.ez, s.re
+        mau = s.c['mau_toc'] if s.c['toc'] not in ('bac',) else (0.92, 0.92, 0.92)
+        may_m = vl('may_' + n, mau, nham=0.75)
+        day = (0.0115 if s.c['rau'] != 'santa' else 0.017) * hs
+        N_U, N_V = 12, 10
+        for sx in (-1, 1):
+            def vong_cho(kt):
+                out = []
+                for i in range(N_U):
+                    t = i / (N_U - 1)
+                    x = sx * (0.32 * re + (ex + 1.2 * re - 0.32 * re) * t)
+                    z = ez + 1.55 * re + 0.012 * hs * math.sin(math.pi * min(1, t * 1.25)) - 0.006 * hs * t
+                    if kt == 'len':
+                        z += 0.014 * hs
+                    elif kt == 'gian':
+                        z += (-0.013 * (1 - t) + 0.003 * t) * hs
+                    elif kt == 'buon':
+                        z += (0.015 * (1 - t) - 0.005 * t) * hs
+                    rw = day * (1 - 0.6 * t) * (0.6 + 0.4 * min(1, t * 5))
+                    ru = 0.0035 * hs
+                    out.append(s.vong_ong(V((x, s.be_mat(x, z) + ru * 0.2, z)), V((0, -1, 0)), V((0, 0, 1)), ru, rw, N_V))
+                return out
+            ob = s.luoi_ong('may', vong_cho('Basis'), may_m)
+            ob.shape_key_add(name='Basis')
+            for kt in ('len', 'gian', 'buon'):
+                key = ob.shape_key_add(name=kt)
+                pts = [p for vg in vong_cho(kt) for p in vg]
+                for idx in range(len(pts)):
+                    key.data[idx].co = pts[idx]
+                key.data[len(pts)].co = sum(pts[:N_V], V()) / N_V
+                key.data[len(pts) + 1].co = sum(pts[-N_V:], V()) / N_V
+            s.them(ob, 'head')
+            s.mat[sx]['may'] = ob
+
+    def mu_toc(s, m, truoc, ben, sau, to=1.01, phong=0.02):
+        """Lớp tóc nền ôm sọ: chép lưới đầu, cắt theo đường chân tóc (cao ở trán, thấp ở gáy)."""
+        rx, ry, rz = s.rx, s.ry, s.rz
         bm = bmesh.new()
         bm.from_mesh(s.dau.data)
         xoa = []
         for v in bm.verts:
             nx, ny, nz = v.co.x / rx, v.co.y / ry, v.co.z / rz
-            # đường chân tóc: trước (ny=-1) -> 'truoc', hai bên -> 'ben', sau gáy -> 'sau'
             h = ben + (truoc - ben) * max(0.0, -ny) + (sau - ben) * max(0.0, ny)
             if nz < h:
                 xoa.append(v)
@@ -701,15 +856,53 @@ class NhanVat:
                 v.co = V((v.co.x * k, v.co.y * k, v.co.z * k))
         bmesh.ops.delete(bm, geom=xoa, context='VERTS')
         bien = [v for v in bm.verts if v.is_boundary]
-        for _ in range(8):
+        for _ in range(10):
             bmesh.ops.smooth_vert(bm, verts=bien, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
         ob = tao_ob('mu_toc', bm)
+        for a in list(ob.data.color_attributes):
+            ob.data.color_attributes.remove(a)
         ob.location = s.H
         ob.data.materials.append(m)
         for f in ob.data.polygons:
             f.use_smooth = True
-        sd = ob.modifiers.new('day', 'SOLIDIFY'); sd.thickness = 0.012; sd.offset = -1
+        sd = ob.modifiers.new('day', 'SOLIDIFY'); sd.thickness = 0.008; sd.offset = -1
         sb = ob.modifiers.new('sub', 'SUBSURF'); sb.levels = 1; sb.render_levels = 2
+        s.them(ob, 'head')
+        return ob
+
+    def diem_toc(s, th, ph, nang):
+        """Điểm trên vỏ tóc: th = góc quanh trục đứng (0 phía trước, 90 bên trái nhân vật, 180 sau gáy), ph = góc ngẩng."""
+        a, b = math.radians(th), math.radians(ph)
+        d = V((math.sin(a) * abs(math.cos(b)), -math.cos(a) * math.cos(b), math.sin(b)))
+        k = 1.0 + nang
+        return V((d.x * s.rx * k, d.y * s.ry * k, d.z * s.rz * k))
+
+    def lon_toc(s, ten, duong, rong, m, day=0.45, n=10):
+        """Một lọn tóc: dải dẹt chạy theo đường (th, ph, nâng), bề rộng thon dần về ngọn."""
+        pts = [s.diem_toc(*p) for p in duong]
+        # làm mịn đường bằng nội suy Catmull-Rom
+        min_pts = []
+        for i in range(len(pts) - 1):
+            p0 = pts[max(i - 1, 0)]; p1 = pts[i]; p2 = pts[i + 1]; p3 = pts[min(i + 2, len(pts) - 1)]
+            for k in range(4):
+                t = k / 4
+                min_pts.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+        min_pts.append(pts[-1])
+        rr = []
+        for i in range(len(min_pts)):
+            t = i / (len(min_pts) - 1)
+            j = t * (len(rong) - 1)
+            a = int(min(j, len(rong) - 2))
+            rr.append(rong[a] + (rong[a + 1] - rong[a]) * (j - a))
+        vong = []
+        for i, p in enumerate(min_pts):
+            tg = (min_pts[min(i + 1, len(min_pts) - 1)] - min_pts[max(i - 1, 0)]).normalized()
+            nr = V((p.x / s.rx ** 2, p.y / s.ry ** 2, p.z / s.rz ** 2)).normalized()
+            nr = (nr - tg * nr.dot(tg)).normalized()
+            w = tg.cross(nr)
+            r = rr[i] * s.c['hs']
+            vong.append(s.vong_ong(p, nr, w, r * day, r, n))
+        ob = s.luoi_ong(ten, vong, m)
         s.them(ob, 'head')
         return ob
 
@@ -717,57 +910,85 @@ class NhanVat:
         c = s.c
         kieu = c['toc']
         m = vl_toc('toc_' + s.ten, c['mau_toc'])
-        T = lambda x, y, z: H + V((x, y, z))
-        cau = []
+        L = lambda d, r, mm=m, day=0.45: s.lon_toc('lon', d, r, mm, day=day)
+        import random
+        rnd = random.Random(11)
         if kieu in ('vuot', 'vuot_bac'):
-            s.mu_toc(m, 0.78, -0.12, -0.7, 1.05, 0.07)
-            cau += [(T(0.0, -0.01, rz * 0.8), (0.085, 0.08, 0.05)),
-                    (T(-0.045, -0.055, rz * 0.86), (0.055, 0.055, 0.05)),
-                    (T(0.025, -0.075, rz * 0.96), (0.06, 0.055, 0.05)),
-                    (T(0.07, -0.095, rz * 0.93), (0.042, 0.042, 0.035)),
-                    (T(0.1, -0.105, rz * 0.8), (0.03, 0.03, 0.026)),
-                    (T(-0.03, -0.095, rz * 0.78), (0.04, 0.04, 0.03))]
+            s.mu_toc(m, 0.62, -0.12, -0.72)
+            cao = 1.0 if kieu == 'vuot' else 0.7
+            for i, th0 in enumerate((-38, -26, -14, -3, 8, 19, 30, 40)):
+                dl = rnd.uniform(-0.03, 0.03)
+                dt = rnd.uniform(-5, 5)
+                L([(th0, 37, 0.015), (th0 * 1.05 + dt, 46, (0.09 + dl) * cao), (th0 * 1.0 + dt + 8, 60, (0.19 + dl) * cao),
+                   (th0 * 0.85 + 14, 80, (0.2 + dl) * cao), (th0 * 0.75 + 18, 104, 0.12), (th0 * 0.65 + 20, 128, 0.05),
+                   (th0 * 0.6 + 22, 146, 0.015)],
+                  [0.022, 0.036, 0.04, 0.036, 0.028, 0.016, 0.004])
+            for sx in (-1, 1):
+                for ph0 in (34, 18):
+                    L([(sx * 72, ph0 + 4, 0.008), (sx * 92, ph0 + 2, 0.03), (sx * 118, ph0, 0.035), (sx * 142, ph0 - 6, 0.03),
+                       (sx * 162, ph0 - 12, 0.01)], [0.02, 0.026, 0.026, 0.02, 0.005])
+                mt = m if kieu == 'vuot' else vl_toc('toc_bac_' + s.ten, (0.5, 0.5, 0.52))
+                L([(sx * 74, 14, 0.012), (sx * 77, 0, 0.012), (sx * 78, -14, 0.006)], [0.016, 0.014, 0.006], mt)
+            for th in (150, 165, 180, 195, 210):
+                L([(th, 72, 0.05), (th, 45, 0.05), (th, 15, 0.04), (th, -15, 0.02), (th, -32, 0.006)],
+                  [0.03, 0.034, 0.03, 0.022, 0.006])
         elif kieu == 'ngan_nau':
-            s.mu_toc(m, 0.72, -0.12, -0.65, 1.05, 0.05)
-            cau += [(T(-0.03, -0.07, rz * 0.72), (0.06, 0.05, 0.035)), (T(0.05, -0.06, rz * 0.75), (0.055, 0.05, 0.035))]
+            s.mu_toc(m, 0.58, -0.12, -0.68)
+            for th0 in (-40, -27, -14, -1, 12, 25, 38):
+                L([(th0 + 40, 92, 0.05), (th0 + 10, 72, 0.07), (th0, 54, 0.065), (th0 - 4, 40, 0.035)], [0.03, 0.034, 0.03, 0.006])
+            for sx in (-1, 1):
+                for ph0 in (40, 22):
+                    L([(sx * 60, ph0, 0.03), (sx * 95, ph0, 0.04), (sx * 130, ph0 - 6, 0.03), (sx * 155, ph0 - 12, 0.01)], [0.024, 0.026, 0.02, 0.005])
+            for th in (140, 160, 180, 200, 220):
+                L([(th, 75, 0.05), (th, 40, 0.045), (th, 5, 0.03), (th, -22, 0.008)], [0.03, 0.032, 0.024, 0.006])
         elif kieu == 're_ngoi':
-            s.mu_toc(m, 0.74, -0.1, -0.65, 1.05, 0.05)
-            cau += [(T(-0.05, -0.065, rz * 0.74), (0.07, 0.05, 0.04)), (T(0.06, -0.05, rz * 0.8), (0.05, 0.05, 0.035))]
+            s.mu_toc(m, 0.6, -0.1, -0.66)
+            for ph0 in (44, 56, 68, 80, 90):
+                L([(-34, ph0, 0.035), (-5, ph0 + 2, 0.06), (35, ph0 - 3, 0.055), (75, ph0 - 14, 0.035), (105, ph0 - 26, 0.01)],
+                  [0.026, 0.032, 0.032, 0.026, 0.006])
+            for ph0 in (40, 25):
+                L([(-40, ph0 + 8, 0.03), (-75, ph0, 0.035), (-115, ph0 - 6, 0.02), (-145, ph0 - 12, 0.006)], [0.022, 0.024, 0.018, 0.005])
+            for th in (140, 160, 180, 200, 220):
+                L([(th, 75, 0.05), (th, 40, 0.045), (th, 5, 0.03), (th, -22, 0.008)], [0.03, 0.032, 0.024, 0.006])
         elif kieu == 'bob':
-            s.mu_toc(m, 0.62, -0.72, -0.85, 1.1, 0.04)
-            cau += [(T(0, -0.09, rz * 0.45), (0.11, 0.04, 0.04))]
-            for sx in (-1, 1):
-                cau.append((T(sx * rx * 1.0, 0.0, -rz * 0.45), (0.04, 0.08, 0.06)))
-            cau.append((T(0, 0.1, -rz * 0.45), (0.1, 0.04, 0.06)))
+            s.mu_toc(m, 0.58, -0.75, -0.9, to=1.03)
+            for th0 in range(-42, 43, 12):
+                L([(th0, 92, 0.07), (th0, 70, 0.1), (th0 * 1.08, 50, 0.09), (th0 * 1.12, 38, 0.05)], [0.036, 0.042, 0.04, 0.012])
+            for th in list(range(55, 306, 18)):
+                L([(th, 85, 0.07), (th, 50, 0.13), (th, 10, 0.17), (th, -30, 0.17), (th, -52, 0.12)], [0.04, 0.05, 0.052, 0.05, 0.02], day=0.35)
         elif kieu == 'hai_bui':
-            s.mu_toc(m, 0.72, -0.15, -0.6, 1.05, 0.03)
+            s.mu_toc(m, 0.6, -0.15, -0.62)
+            for th0 in range(-36, 37, 12):
+                L([(th0, 92, 0.05), (th0, 66, 0.08), (th0 * 1.05, 46, 0.065), (th0 * 1.08, 38, 0.03)], [0.032, 0.036, 0.032, 0.01])
+            for th in (140, 160, 180, 200, 220):
+                L([(th, 75, 0.05), (th, 40, 0.045), (th, 5, 0.03), (th, -22, 0.008)], [0.03, 0.032, 0.024, 0.006])
             for sx in (-1, 1):
-                cau.append((T(sx * rx * 0.62, 0.0, rz * 1.02), 0.055))
+                tam = s.H + s.diem_toc(sx * 55, 70, 0.28)
+                s.them(elip('bui', tam, (0.055 * s.c['hs'],) * 3, m), 'head')
+                for k in range(6):
+                    a = 2 * math.pi * k / 6
+                    L([(sx * 55 + 18 * math.cos(a), 70 + 18 * math.sin(a), 0.32), (sx * 55 + 6 * math.cos(a + 1), 70 + 6 * math.sin(a + 1), 0.42)],
+                      [0.02, 0.008])
         elif kieu == 'xoan_cam':
-            s.mu_toc(m, 0.72, -0.3, -0.8, 1.06, 0.04)
-            import random
-            rnd = random.Random(3)
-            for i in range(80):
-                th = rnd.uniform(0, 2 * math.pi)
-                ph = rnd.uniform(-0.7, 1.45)
-                rr = 1.08 + rnd.uniform(0, 0.16)
-                x = math.cos(ph) * math.sin(th) * rx * rr
-                y = math.cos(ph) * math.cos(th) * ry * rr
-                z = math.sin(ph) * rz * rr + 0.01
-                if y < -ry * 0.5 and z < rz * 0.42:     # chừa khuôn mặt
+            s.mu_toc(m, 0.6, -0.35, -0.85, to=1.05)
+            for i in range(95):
+                th = rnd.uniform(-180, 180)
+                ph = rnd.uniform(-55, 88)
+                if abs(th) < 55 and ph < 40:
                     continue
-                if z < -rz * 0.45 and y < 0.0 and abs(x) < rx * 0.9:
+                if abs(th) < 95 and ph < -10:
                     continue
-                cau.append((T(x, y + 0.01, z), rnd.uniform(0.032, 0.048)))
+                nang = 0.12 + rnd.uniform(0, 0.14) + (0.08 if ph < 10 else 0)
+                r0 = rnd.uniform(9, 14)
+                pts = []
+                for k in range(9):
+                    a = 2 * math.pi * 1.6 * k / 8 + rnd.uniform(0, 6)
+                    pts.append((th + r0 * math.cos(a), ph + r0 * math.sin(a) - k * 1.2, nang + 0.012 * k))
+                L(pts, [0.022, 0.024, 0.022, 0.018, 0.008], day=0.7)
         elif kieu == 'bac':
-            s.mu_toc(m, 0.8, -0.15, -0.55, 1.05, 0.02)
-        if cau:
-            tc = bong_meta('Toc' + s.ten.capitalize().replace('_', ''), cau, m, res=0.008 if kieu != 'xoan_cam' else 0.01)
-            s.them(tc, 'head')
-        if kieu == 'vuot_bac':     # tóc mai bạc
-            bac = vl_toc('toc_bac_' + s.ten, (0.55, 0.55, 0.57))
-            bm2 = bong_meta('TocBac' + s.ten.capitalize(), [(T(sx * rx * 0.96, -0.01, 0.0), (0.03, 0.05, 0.055)) for sx in (-1, 1)], bac)
-            s.them(bm2, 'head')
+            s.mu_toc(m, 0.75, -0.15, -0.55)
+            for th in (110, 140, 170, 190, 220, 250):
+                L([(th, 30, 0.05), (th, 10, 0.06), (th, -12, 0.04), (th, -25, 0.01)], [0.03, 0.034, 0.026, 0.008])
 
     def kinh(s, kinh, re):
         kieu, day = kinh
@@ -788,7 +1009,7 @@ class NhanVat:
             ln = elip('trong', tam + V((0, 0.002, 0)), (R, 0.002, R * (0.82 if kieu == 'vuong' else 1)), kinh_m, sub=1)
             s.them(ln, 'head')
             # càng kính về tai
-            s.them(ong('cang', [tam + V((sx * R, 0, 0)), s.H + V((sx * s.c['dau'][0] * 1.0, 0.0, s.mat[sx]['tam'].z - s.H.z + 0.005))],
+            s.them(ong('cang', [tam + V((sx * R, 0, 0)), s.H + V((sx * s.rx * 0.95, 0.0, s.mat[sx]['tam'].z - s.H.z + 0.005))],
                        [day * 0.8] * 2, m, n=8), 'head')
         a = s.mat[-1]['tam'] + V((R, -re * 1.25, 0.004))
         b = s.mat[1]['tam'] + V((-R, -re * 1.25, 0.004))
@@ -965,22 +1186,22 @@ class NhanVat:
     def bieu_cam(s, ten, nhin=(0, 0)):
         """Đặt biểu cảm: mí mắt, lông mày (shape key), miệng (shape key), hướng nhìn."""
         E = dict(
-            vui_nhe=dict(mi=(-38, 64, 0), may=dict(), mieng=dict(cuoi=0.7)),
-            vui=dict(mi=(-14, 12, 0), may=dict(len=0.45), mieng=dict(cuoi_to=1.0)),
-            lo=dict(mi=(-44, 64, 6), may=dict(buon=0.9, len=0.35), mieng=dict(buon=0.55, E=0.45)),
-            buon=dict(mi=(-14, 50, 14), may=dict(buon=1.0), mieng=dict(buon=1.0)),
-            soc=dict(mi=(-56, 68, 0), may=dict(len=1.0), mieng=dict(O=1.0)),
-            gian=dict(mi=(-18, 50, -14), may=dict(gian=1.0), mieng=dict(buon=0.6, M=0.4)),
-            y_tuong=dict(mi=(-44, 62, 0), may=dict(len=0.8), mieng=dict(cuoi_to=0.75)),
-            nghi=dict(mi=(-36, 64, 0), may=dict(), mieng=dict()),
-            nhay=dict(mi=(-36, 64, 0), may=dict(len=0.3), mieng=dict(cuoi=1.0)),
+            vui_nhe=dict(mi=(-75, 75, 0), may=dict(), mieng=dict(cuoi=0.7)),
+            vui=dict(mi=(-55, 22, 0), may=dict(len=0.45), mieng=dict(cuoi_to=1.0)),
+            lo=dict(mi=(-75, 75, 6), may=dict(buon=0.9, len=0.35), mieng=dict(buon=0.55, E=0.45)),
+            buon=dict(mi=(-22, 75, 16), may=dict(buon=1.0), mieng=dict(buon=1.0)),
+            soc=dict(mi=(-80, 80, 0), may=dict(len=1.0), mieng=dict(O=1.0)),
+            gian=dict(mi=(-26, 75, -16), may=dict(gian=1.0), mieng=dict(buon=0.6, M=0.4)),
+            y_tuong=dict(mi=(-75, 75, 0), may=dict(len=0.8), mieng=dict(cuoi_to=0.75)),
+            nghi=dict(mi=(-75, 75, 0), may=dict(), mieng=dict()),
+            nhay=dict(mi=(-75, 75, 0), may=dict(len=0.3), mieng=dict(cuoi=1.0)),
         )[ten]
         tren, duoi, nghieng = E['mi']
         for sx in (-1, 1):
             d = s.mat[sx]
             t, du = tren, duoi
             if ten == 'nhay' and sx == 1:   # nháy mắt trái
-                t, du = 4, -4
+                t, du = 12, -10
             d['mi_tren'].rotation_euler = (math.radians(t), sx * math.radians(nghieng), 0)
             d['mi_duoi'].rotation_euler = (math.radians(du), sx * math.radians(-nghieng * 0.4), 0)
             d['mat'].rotation_euler = (math.radians(nhin[1]), 0, sx * math.radians(4) + math.radians(nhin[0]))
@@ -1221,6 +1442,22 @@ if CHE_DO == 'sheet':
     xo = xo_ga('xo', V((8, 0, 0.8)), to=1.6)
     may_quay((8, -1.6, 1.35), (8, 0, 1.0), 85)
     chup('5b_xo', 500, 500)
+elif CHE_DO == 'mat':     # cận mặt: thẳng, 3/4, nghiêng + biểu cảm
+    nv = NhanVat(NV[TEN])
+    rig = nv.xuong()
+    H = nv.H
+    for sx in (-1, 1):
+        nv.tay_nam(sx, False)
+    dmat = 0.25 / math.tan(math.atan(18 / 85))
+    may_quay((0, -dmat, H.z + 0.015), (0, 0, H.z + 0.015), 85)
+    rz = float(os.environ.get('W', '420'))
+    for ten, goc, bc in (('m_thang', 0, 'vui_nhe'), ('m_34', -35, 'vui_nhe'), ('m_nghieng', -88, 'vui_nhe'),
+                         ('m_lo', 0, 'lo'), ('m_vui', 0, 'vui'), ('m_soc', 0, 'soc'), ('m_buon', 0, 'buon'), ('m_nhay', 0, 'nhay')):
+        if ten in os.environ.get('BO', ''):
+            continue
+        rig.rotation_euler = (0, 0, math.radians(goc))
+        nv.bieu_cam(bc, nhin=(0, -8) if bc == 'buon' else (0, 0))
+        chup(ten, int(rz), int(rz))
 elif CHE_DO == 'thu':     # thử nhanh: toàn thân + cận mặt
     nv = NhanVat(NV[TEN])
     rig = nv.xuong()
