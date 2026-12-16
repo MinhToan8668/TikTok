@@ -1346,6 +1346,14 @@ def cai_render(w, h):
     r = sc.render
     r.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
+    gpu = os.environ.get('TMXK_GPU')   # METAL trên Mac: nhanh hơn CPU nhiều lần
+    if gpu:
+        pr = bpy.context.preferences.addons['cycles'].preferences
+        pr.compute_device_type = gpu
+        pr.get_devices()
+        for dv in pr.devices:
+            dv.use = True
+        sc.cycles.device = 'GPU'
     sc.cycles.samples = MAU
     sc.cycles.use_denoising = True
     sc.cycles.max_bounces = 6
