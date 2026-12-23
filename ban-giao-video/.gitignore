@@ -1,0 +1,8 @@
+proxy/
+*.dang-tai
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.mxf
+.DS_Store
