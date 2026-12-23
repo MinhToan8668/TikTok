@@ -1,0 +1,10 @@
+# Kho video tạm (R2) để bàn giao giữa Claude trên Mac và Claude trên cloud. Worker RIÊNG, không đụng flat-wave-6907.
+# Cài: xem HUONG-DAN.md cùng thư mục.
+name = "kho-video"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "KHO"
+bucket_name = "kho-video"
