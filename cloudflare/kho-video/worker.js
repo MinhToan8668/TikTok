@@ -34,10 +34,11 @@ async function traFile(req, env, ten) {
   const h = new Headers({ 'accept-ranges': 'bytes', etag: o.httpEtag, 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' });
   o.writeHttpMetadata(h);
   if (o.customMetadata?.sha256) h.set('x-sha256', o.customMetadata.sha256);
+  /* R2 trả cả file khi range bắt đầu quá cuối file: tự báo 416 */
+  if (coRange && Number(/^bytes=(\d+)-/.exec(req.headers.get('range'))?.[1] ?? -1) >= o.size) { await o.body.cancel(); return new Response(null, { status: 416, headers: { 'content-range': `bytes */${o.size}` } }); }
   if (!coRange || !o.range) { h.set('content-length', String(o.size)); return new Response(o.body, { headers: h }); }
   const dai = o.range.suffix ?? o.range.length ?? o.size - (o.range.offset || 0);
   const dau = o.range.suffix != null ? o.size - dai : o.range.offset || 0;
-  if (dau >= o.size) { await o.body.cancel(); return new Response(null, { status: 416, headers: { 'content-range': `bytes */${o.size}` } }); }
   h.set('content-range', `bytes ${dau}-${dau + dai - 1}/${o.size}`); h.set('content-length', String(dai));
   return new Response(o.body, { status: 206, headers: h });
 }
