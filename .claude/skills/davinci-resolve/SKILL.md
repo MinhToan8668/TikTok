@@ -5,7 +5,8 @@ description: Trả lời câu hỏi về DaVinci Resolve 20 và 21 (dựng, ch�
 
 # Trợ lý DaVinci Resolve
 
-Ghi chú trong `ghi-chu/` viết lại từ ba cuốn của Blackmagic Design. Repo không chứa PDF gốc.
+Ghi chú trong `ghi-chu/` viết lại từ ba cuốn của Blackmagic Design. PDF gốc nằm ở `docs/sach-davinci/`:
+cần xem hình hay chi tiết ghi chú không có thì mở đúng trang trong đó (Read với `pages`).
 
 | Tệp | Nguồn | Nội dung |
 |---|---|---|
@@ -23,7 +24,7 @@ Ghi chú trong `ghi-chu/` viết lại từ ba cuốn của Blackmagic Design. R
    mảng thì tìm ở mọi tệp. Luôn dò thêm `moi-resolve-21.md`: bản 21 có thể đã đổi cách làm của bản 20.
 2. Trả lời đúng điều được hỏi: đường dẫn menu, thứ tự bấm, giá trị nên thử, lý do. Giữ tên nút tiếng Anh như trên giao diện.
 3. Dẫn nguồn ngắn: "Colorist Guide, tr. PDF 212". Số trang in: Beginner's = PDF − 25, Colorist = PDF − 26, bản 21 trùng nhau.
-4. Ghi chú không có thì nói rõ là sách không nêu, rồi mới dùng kiến thức chung hoặc tra web, tách bạch hai nguồn.
+4. Ghi chú không có thì tìm trong PDF gốc (`pdftotext` rồi `grep`). Sách cũng không có thì nói rõ là sách không nêu, rồi mới dùng kiến thức chung hoặc tra web, tách bạch hai nguồn.
 5. Chỗ ghi "(ngoài sách)" hay "chưa chắc" thì nói lại đúng như vậy với người hỏi.
 
 ## Dễ sai
@@ -31,5 +32,5 @@ Ghi chú trong `ghi-chu/` viết lại từ ba cuốn của Blackmagic Design. R
 - Sách bản 21 viết ở giai đoạn public beta và không ghi tính năng nào cần bản Studio. Đừng khẳng định bản miễn phí
   dùng được; kiểm trên trang chính thức của Blackmagic.
 - Cả ba cuốn không đưa thông số xuất riêng cho TikTok (bitrate, mức LUFS), chỉ nhắc có preset TikTok.
-- Sách có bản quyền, repo công khai: không chép nguyên đoạn sách vào repo.
+- Sách thuộc bản quyền Blackmagic Design: ghi chú thêm thì viết lại bằng lời mình, không chép nguyên đoạn.
   Tải PDF chính thức miễn phí tại https://www.blackmagicdesign.com/products/davinciresolve/training
